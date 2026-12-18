@@ -223,19 +223,6 @@ final class PanelBehaviorTests: XCTestCase {
     XCTAssertTrue(OtherApp.isFrontmost)
   }
 
-  func test_closingClipboardByClickingAnotherAppLeavesTheKeyboardWithThatApp() {
-    OtherApp.bringToFront()
-    pressShortcut("s")
-    snippets.waitUntilVisible()
-    openClipboardInTheTopLeftCorner()
-    Mouse.click(at: point(in: OtherApp.window.frame, outside: snippets.window.frame, clipboard.window.frame))
-    clipboard.waitUntilHidden()
-    Wait.until("the click made the other app frontmost") { OtherApp.isFrontmost }
-    Keyboard.type("nginx")
-    XCTAssertTrue(snippets.searchTextStays("", for: 1), "closing Clipboard gave the keyboard to Snippets")
-    XCTAssertTrue(OtherApp.isFrontmost)
-  }
-
   // MARK: - Helpers
 
   private func openClipboardInTheTopLeftCorner() {
@@ -244,8 +231,8 @@ final class PanelBehaviorTests: XCTestCase {
     clipboard.waitUntilVisible()
   }
 
-  /// A point just inside one corner of `frame` that none of `covering` covers.
-  private func point(in frame: CGRect, outside covering: CGRect..., file: StaticString = #filePath, line: UInt = #line) -> CGPoint {
+  /// A point just inside one corner of `frame` that is not covered by `other`.
+  private func point(in frame: CGRect, outside other: CGRect, file: StaticString = #filePath, line: UInt = #line) -> CGPoint {
     let inset: CGFloat = 8
     let corners = [
       CGPoint(x: frame.maxX - inset, y: frame.maxY - inset),
@@ -253,8 +240,8 @@ final class PanelBehaviorTests: XCTestCase {
       CGPoint(x: frame.maxX - inset, y: frame.minY + inset),
       CGPoint(x: frame.minX + inset, y: frame.minY + inset),
     ]
-    guard let corner = corners.first(where: { point in !covering.contains { $0.contains(point) } }) else {
-      XCTFail("every corner of \(frame) is covered by one of \(covering)", file: file, line: line)
+    guard let corner = corners.first(where: { !other.contains($0) }) else {
+      XCTFail("every corner of \(frame) is covered by \(other)", file: file, line: line)
       return .zero
     }
     return corner

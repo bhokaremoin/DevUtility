@@ -35,10 +35,7 @@ final class ToolPanelController: NSObject {
       tool: tool,
       panel: panel,
       ownStatusItemWindow: { [weak self] in self?.statusItem.button?.window },
-      closePanel: { [weak self] clickLocation in
-        // A click in another app gave that app the keyboard; it keeps it.
-        self?.hide(handingKeyboardBack: clickLocation != .otherApp)
-      }
+      closePanel: { [weak self] in self?.hide() }
     )
     if let shortcutName = ToolShortcuts.name(for: tool.id) {
       KeyboardShortcuts.onKeyDown(for: shortcutName) { [weak self] in self?.toggle() }
@@ -79,14 +76,14 @@ final class ToolPanelController: NSObject {
     NotificationCenter.default.post(name: .toolPanelDidOpen, object: tool.id)
   }
 
-  func hide(handingKeyboardBack: Bool = true) {
+  func hide() {
     guard panel.isVisible else { return }
     dismissal.stop()
     let previousPanel = panelThatHadTheKeyboard
     panelThatHadTheKeyboard = nil
     // The keyboard goes back where it was before this panel opened: to the other tool's panel if
     // that had it, otherwise to the app that was in front.
-    if handingKeyboardBack, let previousPanel, previousPanel.isVisible {
+    if let previousPanel, previousPanel.isVisible {
       presenter.hideKeepingFocus()
       previousPanel.makeKeyAndOrderFront(nil)
     } else {
