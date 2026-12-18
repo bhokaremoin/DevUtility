@@ -115,6 +115,23 @@ final class SettingsTests: XCTestCase {
     XCTAssertTrue(clipboard.isVisible)
   }
 
+  // Recording a shortcut makes it a live hotkey, which would swallow the same keys in the other recorder.
+  func test_aShortcutJustRecordedCanBeMovedToTheOtherToolWithoutReopeningSettings() {
+    let settings = ClipboardPanel(app: app).open().openSettings()
+    settings.recordShortcut(for: "clipboard", "k", modifiers: [.control, .option], shownAs: "⌃⌥K")
+    settings.recordShortcut(for: "snippets", "k", modifiers: [.control, .option], shownAs: "⌃⌥K")
+    Wait.until("Clipboard lost ⌃⌥K") { settings.currentShortcutText(for: "clipboard") == "Not set" }
+  }
+
+  func test_aDefaultJustResetCanBeMovedToTheOtherToolWithoutReopeningSettings() {
+    let settings = ClipboardPanel(app: app).open().openSettings()
+    settings.recordShortcut(for: "clipboard", "k", modifiers: [.control, .option], shownAs: "⌃⌥K")
+    settings.resetShortcut(for: "clipboard")
+    Wait.until("Clipboard has ⌃⌥V again") { settings.currentShortcutText(for: "clipboard") == "⌃⌥V" }
+    settings.recordShortcut(for: "snippets", "v", modifiers: [.control, .option], shownAs: "⌃⌥V")
+    Wait.until("Clipboard lost ⌃⌥V") { settings.currentShortcutText(for: "clipboard") == "Not set" }
+  }
+
   func test_clearingAShortcutLeavesTheToolWithoutOne() {
     let settings = SnippetsPanel(app: app).open().openSettings()
     settings.clearShortcut(for: "clipboard")
