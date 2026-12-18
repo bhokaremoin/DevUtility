@@ -14,6 +14,8 @@ final class ToolPanelController: NSObject {
   private var statusItem: NSStatusItem!
   private var dismissal: PanelDismissal!
   private var lastToggleTime: TimeInterval = 0
+  /// The other tool's panel that had the keyboard when this one opened; it gets it back on close.
+  private var panelThatHadTheKeyboard: ToolPanel?
 
   init(tool: ToolDefinition, rootView: NSView) {
     self.tool = tool
@@ -33,7 +35,10 @@ final class ToolPanelController: NSObject {
       tool: tool,
       panel: panel,
       ownStatusItemWindow: { [weak self] in self?.statusItem.button?.window },
-      closePanel: { [weak self] in self?.hide() }
+      closePanel: { [weak self] clickLocation in
+        // A click in another app gave that app the keyboard; it keeps it.
+        self?.hide(handingKeyboardBack: clickLocation != .otherApp)
+      }
     )
     if let shortcutName = ToolShortcuts.name(for: tool.id) {
       KeyboardShortcuts.onKeyDown(for: shortcutName) { [weak self] in self?.toggle() }
@@ -68,18 +73,22 @@ final class ToolPanelController: NSObject {
     let frame = PanelFrameCalculator.frame(
       for: tool.openingPosition, size: tool.size, mouse: mouse, visibleFrame: visibleFrame)
     panel.setFrame(frame, display: false)
+    panelThatHadTheKeyboard = ToolPanels.shared.keyPanel(excluding: tool.id)
     presenter.show(at: frame.origin)
     dismissal.start()
     NotificationCenter.default.post(name: .toolPanelDidOpen, object: tool.id)
   }
 
-  func hide() {
+  func hide(handingKeyboardBack: Bool = true) {
     guard panel.isVisible else { return }
     dismissal.stop()
-    // Another open tool panel takes the keyboard; focus goes back to another app only when none is open.
-    if let otherPanel = ToolPanels.shared.visiblePanels(excluding: tool.id).first {
+    let previousPanel = panelThatHadTheKeyboard
+    panelThatHadTheKeyboard = nil
+    // The keyboard goes back where it was before this panel opened: to the other tool's panel if
+    // that had it, otherwise to the app that was in front.
+    if handingKeyboardBack, let previousPanel, previousPanel.isVisible {
       presenter.hideKeepingFocus()
-      otherPanel.makeKeyAndOrderFront(nil)
+      previousPanel.makeKeyAndOrderFront(nil)
     } else {
       presenter.hide()
     }

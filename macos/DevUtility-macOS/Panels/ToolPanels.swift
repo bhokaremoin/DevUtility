@@ -23,8 +23,8 @@ import Cocoa
     controllers.first { $0.tool.id == toolId }
   }
 
-  func visiblePanels(excluding toolId: String) -> [ToolPanel] {
-    controllers.filter { $0.tool.id != toolId && $0.isVisible }.map(\.panel)
+  func keyPanel(excluding toolId: String) -> ToolPanel? {
+    controllers.first { $0.tool.id != toolId && $0.panel.isKeyWindow }?.panel
   }
 
   @objc func showFirstTool() {
