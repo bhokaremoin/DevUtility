@@ -13,6 +13,7 @@ final class ToolPanelController: NSObject {
   private let presenter: PanelPresenter
   private var statusItem: NSStatusItem!
   private var dismissal: PanelDismissal!
+  private var clickInAnotherAppMonitor: Any?
   private var lastToggleTime: TimeInterval = 0
   /// The other tool's panel that had the keyboard when this one opened; it gets it back on close.
   private var panelThatHadTheKeyboard: ToolPanel?
@@ -37,6 +38,10 @@ final class ToolPanelController: NSObject {
       ownStatusItemWindow: { [weak self] in self?.statusItem.button?.window },
       closePanel: { [weak self] in self?.hide() }
     )
+    clickInAnotherAppMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+      guard let self, self.panel.isVisible, self.panel.isKeyWindow else { return }
+      self.presenter.giveKeyboardToAnotherApp()
+    }
     if let shortcutName = ToolShortcuts.name(for: tool.id) {
       KeyboardShortcuts.onKeyDown(for: shortcutName) { [weak self] in self?.toggle() }
     }

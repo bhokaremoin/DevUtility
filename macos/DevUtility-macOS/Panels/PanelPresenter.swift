@@ -32,7 +32,7 @@ final class PanelPresenter {
 
   func hide() {
     panel.orderOut(nil)
-    returnFocusIfThePanelTookIt()
+    giveKeyboardToAnotherApp()
   }
 
   /// Hides the panel without handing focus back, for when another DevUtility panel takes the keyboard.
@@ -40,12 +40,19 @@ final class PanelPresenter {
     panel.orderOut(nil)
   }
 
-  private func returnFocusIfThePanelTookIt() {
-    // A click on another app makes that app frontmost before the panel hides, so this also
-    // leaves the focus that click gave it.
-    guard NSWorkspace.shared.frontmostApplication == .current,
-          let previousApp = appInFrontBeforeShow,
-          !previousApp.isTerminated else { return }
+  /// Hands the keyboard to the app in front, or to the app that was in front before the panel
+  /// opened if a click inside the panel activated DevUtility.
+  ///
+  /// A non-activating panel keeps the keyboard when the user clicks a window of the app that is
+  /// already active, and macOS hands it to another visible DevUtility panel when this one hides.
+  /// Activating the app in front takes it back in both cases.
+  func giveKeyboardToAnotherApp() {
+    let frontmostApp = NSWorkspace.shared.frontmostApplication
+    if let frontmostApp, frontmostApp != .current {
+      frontmostApp.activate(options: [])
+      return
+    }
+    guard let previousApp = appInFrontBeforeShow, !previousApp.isTerminated else { return }
     previousApp.activate(options: [])
   }
 }
