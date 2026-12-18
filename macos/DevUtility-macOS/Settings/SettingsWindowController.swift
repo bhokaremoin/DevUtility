@@ -34,6 +34,11 @@ private final class SettingsPanel: NSPanel {
     window.becomesKeyOnlyIfNeeded = false
     window.setAccessibilityIdentifier("settings.window")
     window.delegate = self
+    // Recording or resetting a shortcut registers it straight away, so it is switched off again.
+    NotificationCenter.default.addObserver(forName: .toolShortcutDidChange, object: nil, queue: .main) { [weak self] _ in
+      guard let self, self.window.isKeyWindow else { return }
+      KeyboardShortcuts.disable(ToolShortcuts.allNames)
+    }
   }
 
   @objc func setUp(rootView: NSView) {
