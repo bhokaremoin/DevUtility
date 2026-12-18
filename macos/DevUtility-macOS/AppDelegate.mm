@@ -50,17 +50,19 @@ static NSString *const HasShownMultiToolOnboardingKey = @"hasShownMultiToolOnboa
 
   // RCTAppDelegate starts the bridge and puts the first tool's root view in a default window.
   // That root moves into its tool panel; the other roots come from the same bridge.
-  self.moduleName = @"ClipboardTool";
+  self.moduleName = [ToolPanels firstToolModuleName];
   self.initialProps = initialProperties;
   [super applicationDidFinishLaunching:notification];
 
-  NSView *clipboardRootView = [self takeRootViewFromDefaultWindow];
-  if (clipboardRootView == nil) {
+  NSView *firstToolRootView = [self takeRootViewFromDefaultWindow];
+  if (firstToolRootView == nil) {
     NSLog(@"[DevUtility] ERROR: No default window found after super init");
     return;
   }
-  NSView *snippetsRootView = [self.rootViewFactory viewWithModuleName:@"SnippetsTool" initialProperties:initialProperties];
-  [[ToolPanels shared] setUpWithRootViews:@{@"clipboard": clipboardRootView, @"snippets": snippetsRootView}];
+  [[ToolPanels shared] setUpWithFirstToolRootView:firstToolRootView
+                                     makeRootView:^NSView *(NSString *moduleName) {
+    return [self.rootViewFactory viewWithModuleName:moduleName initialProperties:initialProperties];
+  }];
 
   NSView *settingsRootView = [self.rootViewFactory viewWithModuleName:@"Settings" initialProperties:@{}];
   [[SettingsWindowController shared] setUpWithRootView:settingsRootView];

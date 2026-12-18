@@ -6,14 +6,16 @@ import Cocoa
 
   private var controllers: [ToolPanelController] = []
 
-  /// `rootViews` maps a tool id to its React Native root view.
-  @objc func setUp(rootViews: [String: NSView]) {
-    controllers = ToolRegistry.all.compactMap { tool in
-      guard let rootView = rootViews[tool.id] else {
-        NSLog("[DevUtility] no root view for tool %@", tool.id)
-        return nil
-      }
-      return ToolPanelController(tool: tool, rootView: rootView)
+  /// The module RCTAppDelegate starts with: the first tool's React Native root.
+  @objc static var firstToolModuleName: String { ToolRegistry.all[0].moduleName }
+
+  /// Creates a panel for every tool in the registry. `firstToolRootView` is the root
+  /// RCTAppDelegate built for `firstToolModuleName`; `makeRootView` builds a root by module name.
+  @objc func setUp(firstToolRootView: NSView, makeRootView: (String) -> NSView) {
+    let rootViews = ToolRootViews.build(
+      for: ToolRegistry.all, firstToolRootView: firstToolRootView, makeRootView: makeRootView)
+    controllers = ToolRegistry.all.map { tool in
+      ToolPanelController(tool: tool, rootView: rootViews[tool.id]!)
     }
   }
 

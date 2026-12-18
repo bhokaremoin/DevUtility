@@ -16,6 +16,7 @@ COMPILED_EXTENSIONS = %w[.swift .m .mm].freeze
 PURE_APP_SOURCES = %w[
   Tools/ToolDefinition.swift
   Tools/ToolRegistry.swift
+  Tools/ToolRootViews.swift
   Panels/PanelFrameCalculator.swift
   Panels/OutsideClickRule.swift
   Settings/ShortcutConflictResolver.swift
