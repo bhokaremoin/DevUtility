@@ -208,12 +208,21 @@ final class PanelBehaviorTests: XCTestCase {
     snippets.waitForSearchText("nginx")
   }
 
+  func test_clickingAnotherAppTakesTheKeyboardFromSnippets() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    clickTheOtherAppBesideSnippets()
+    Keyboard.type("nginx")
+    XCTAssertTrue(snippets.searchTextStays("", for: 1), "keys typed after clicking another app went into Snippets")
+    XCTAssertTrue(snippets.isVisible, "the click closed Snippets")
+  }
+
   func test_closingClipboardWithEscLeavesTheKeyboardWithTheAppInFrontWhenSnippetsDidNotHaveIt() {
     OtherApp.bringToFront()
     pressShortcut("s")
     snippets.waitUntilVisible()
-    // Snippets stays open beside the other app, which takes the keyboard back.
-    OtherApp.bringToFront()
+    clickTheOtherAppBesideSnippets()
     pressShortcut("v")
     clipboard.waitUntilVisible()
     Keyboard.press(.escape)
@@ -224,6 +233,13 @@ final class PanelBehaviorTests: XCTestCase {
   }
 
   // MARK: - Helpers
+
+  /// The other app is already frontmost while Snippets has the keyboard, so this click activates
+  /// nothing: only the click itself can take the keyboard back from Snippets.
+  private func clickTheOtherAppBesideSnippets() {
+    Mouse.click(at: point(in: OtherApp.window.frame, outside: snippets.window.frame))
+    Wait.until("the other app is frontmost") { OtherApp.isFrontmost }
+  }
 
   private func openClipboardInTheTopLeftCorner() {
     Mouse.move(to: CGPoint(x: Screen.visibleFrame.minX + 10, y: Screen.visibleFrame.minY + 10))
