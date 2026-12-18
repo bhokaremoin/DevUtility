@@ -54,6 +54,10 @@ struct SnippetsPanel: ToolPanelPage {
     XCTAssertEqual(searchText, expected, "search text (search focused: \(isSearchFocused))", file: file, line: line)
   }
 
+  func searchTextStays(_ expected: String, for seconds: TimeInterval) -> Bool {
+    Wait.holds(for: seconds) { self.searchText == expected }
+  }
+
   func search(for text: String) {
     searchField.typeAfterFocusing(text)
   }
