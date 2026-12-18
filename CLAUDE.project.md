@@ -82,5 +82,8 @@ plus a Settings window. Spec: `docs/superpowers/specs/2026-10-21-multi-tool-pane
   `Mouse.rightClick`, and find the icon menu's items by identifier (`statusMenu.*`), because the
   app menu has its own Settings… and Quit items.
 - A registered global shortcut swallows its keys before any window sees them, so Settings switches
-  the tools' shortcuts off while it is the key window (`SettingsWindowController`).
+  the tools' shortcuts off while it is the key window (`SettingsWindowController`). Recording or
+  resetting a shortcut registers it again at once, so Settings switches them off after every change too.
+- A non-activating panel takes the keyboard even from another app's window. When a panel closes,
+  give the keyboard back only to where it was before it opened, never to whatever panel is visible.
 - Type definitions: `react-native` is mapped to `react-native-macos` in `tsconfig.json`.
