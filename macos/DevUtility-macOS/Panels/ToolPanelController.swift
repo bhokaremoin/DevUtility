@@ -36,7 +36,15 @@ final class ToolPanelController: NSObject {
       tool: tool,
       panel: panel,
       ownStatusItemWindow: { [weak self] in self?.statusItem.button?.window },
-      closePanel: { [weak self] in self?.hide() }
+      closePanel: { [weak self] clickLocation in
+        // A click in another DevUtility window, such as the other tool's panel, gives that window
+        // the keyboard itself.
+        if clickLocation == .otherDevUtilityWindow {
+          self?.hideLeavingTheKeyboardToTheClickedWindow()
+        } else {
+          self?.hide()
+        }
+      }
     )
     clickInAnotherAppMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
       guard let self, self.panel.isVisible, self.panel.isKeyWindow else { return }
@@ -96,6 +104,13 @@ final class ToolPanelController: NSObject {
       // hand the keyboard to the other tool's panel instead of the app the user was in.
       ToolPanels.shared.whileOtherPanelsRefuseKey(excluding: tool.id) { presenter.hide() }
     }
+  }
+
+  private func hideLeavingTheKeyboardToTheClickedWindow() {
+    guard panel.isVisible else { return }
+    dismissal.stop()
+    panelThatHadTheKeyboard = nil
+    presenter.hideKeepingFocus()
   }
 
   // MARK: - Menu-bar icon

@@ -8,10 +8,10 @@ final class PanelDismissal {
   private let tool: ToolDefinition
   private let panel: ToolPanel
   private let ownStatusItemWindow: () -> NSWindow?
-  private let closePanel: () -> Void
+  private let closePanel: (ClickLocation) -> Void
   private var monitors: [Any] = []
 
-  init(tool: ToolDefinition, panel: ToolPanel, ownStatusItemWindow: @escaping () -> NSWindow?, closePanel: @escaping () -> Void) {
+  init(tool: ToolDefinition, panel: ToolPanel, ownStatusItemWindow: @escaping () -> NSWindow?, closePanel: @escaping (ClickLocation) -> Void) {
     self.tool = tool
     self.panel = panel
     self.ownStatusItemWindow = ownStatusItemWindow
@@ -45,7 +45,7 @@ final class PanelDismissal {
 
   private func handleClick(at location: ClickLocation) {
     guard panel.isVisible, OutsideClickRule.shouldClose(tool.closingRule, after: location) else { return }
-    closePanel()
+    closePanel(location)
   }
 
   private func location(of window: NSWindow?) -> ClickLocation {
