@@ -36,10 +36,10 @@ final class ToolPanelController: NSObject {
       tool: tool,
       panel: panel,
       ownStatusItemWindow: { [weak self] in self?.statusItem.button?.window },
-      closePanel: { [weak self] clickLocation in
-        // A click in another DevUtility window, such as the other tool's panel, gives that window
-        // the keyboard itself.
-        if clickLocation == .otherDevUtilityWindow {
+      closePanel: { [weak self] clickedWindow in
+        // A click in a DevUtility window that can take the keyboard, such as the other tool's
+        // panel, gives it that window itself. A menu-bar icon can't, so it goes the usual way.
+        if let clickedWindow, clickedWindow.canBecomeKey {
           self?.hideLeavingTheKeyboardToTheClickedWindow()
         } else {
           self?.hide()
