@@ -218,6 +218,18 @@ final class PanelBehaviorTests: XCTestCase {
     XCTAssertTrue(snippets.isVisible, "the click closed Snippets")
   }
 
+  func test_clickingSnippetsToCloseClipboardGivesSnippetsTheKeyboard() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    clickTheOtherAppBesideSnippets()
+    openClipboardInTheTopLeftCorner()
+    Mouse.click(at: point(in: snippets.window.frame, outside: clipboard.window.frame))
+    clipboard.waitUntilHidden()
+    Keyboard.type("nginx")
+    snippets.waitForSearchText("nginx")
+  }
+
   func test_closingClipboardWithEscLeavesTheKeyboardWithTheAppInFrontWhenSnippetsDidNotHaveIt() {
     OtherApp.bringToFront()
     pressShortcut("s")
