@@ -27,6 +27,13 @@ import Cocoa
     controllers.first { $0.tool.id != toolId && $0.panel.isKeyWindow }?.panel
   }
 
+  func whileOtherPanelsRefuseKey(excluding toolId: String, _ action: () -> Void) {
+    let otherPanels = controllers.filter { $0.tool.id != toolId }.map(\.panel)
+    otherPanels.forEach { $0.refusesKey = true }
+    defer { otherPanels.forEach { $0.refusesKey = false } }
+    action()
+  }
+
   @objc func showFirstTool() {
     controllers.first?.show()
   }

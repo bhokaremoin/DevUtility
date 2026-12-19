@@ -27,7 +27,10 @@ final class ToolPanel: NSPanel {
     setAccessibilityIdentifier("\(tool.id).window")
   }
 
-  override var canBecomeKey: Bool { true }
+  /// Set briefly while another tool's panel hides, so AppKit does not make this panel key.
+  var refusesKey = false
+
+  override var canBecomeKey: Bool { !refusesKey }
   override var canBecomeMain: Bool { true }
 
   // Esc reaches KeyEventModule, which lets the tool's JS decide what Esc does.

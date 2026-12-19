@@ -40,7 +40,7 @@ final class ToolPanelController: NSObject {
     )
     clickInAnotherAppMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
       guard let self, self.panel.isVisible, self.panel.isKeyWindow else { return }
-      self.presenter.giveKeyboardToAnotherApp()
+      self.presenter.giveKeyboardToTheAppInFront()
     }
     if let shortcutName = ToolShortcuts.name(for: tool.id) {
       KeyboardShortcuts.onKeyDown(for: shortcutName) { [weak self] in self?.toggle() }
@@ -92,7 +92,9 @@ final class ToolPanelController: NSObject {
       presenter.hideKeepingFocus()
       previousPanel.makeKeyAndOrderFront(nil)
     } else {
-      presenter.hide()
+      // When a key window hides, AppKit makes another visible window of the app key, which would
+      // hand the keyboard to the other tool's panel instead of the app the user was in.
+      ToolPanels.shared.whileOtherPanelsRefuseKey(excluding: tool.id) { presenter.hide() }
     }
   }
 
