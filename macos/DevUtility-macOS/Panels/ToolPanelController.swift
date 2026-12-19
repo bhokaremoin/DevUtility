@@ -36,11 +36,9 @@ final class ToolPanelController: NSObject {
       tool: tool,
       panel: panel,
       ownStatusItemWindow: { [weak self] in self?.statusItem.button?.window },
-      closePanel: { [weak self] clickedWindow in
-        // A click in a DevUtility window that can take the keyboard, such as the other tool's
-        // panel, gives it that window itself. A menu-bar icon can't, so it goes the usual way.
-        if let clickedWindow, clickedWindow.canBecomeKey {
-          self?.hideLeavingTheKeyboardToTheClickedWindow()
+      closePanel: { [weak self] clickLocation in
+        if clickLocation == .otherDevUtilityWindow {
+          self?.hideLeavingTheKeyboardToTheClick()
         } else {
           self?.hide()
         }
@@ -106,11 +104,14 @@ final class ToolPanelController: NSObject {
     }
   }
 
-  private func hideLeavingTheKeyboardToTheClickedWindow() {
+  /// For a click in another DevUtility window, such as the other tool's panel or icon: the click
+  /// decides where the keyboard goes, so this panel neither hands it back nor lets AppKit pass it
+  /// on. Otherwise the Snippets icon would find Snippets already key and close it.
+  private func hideLeavingTheKeyboardToTheClick() {
     guard panel.isVisible else { return }
     dismissal.stop()
     panelThatHadTheKeyboard = nil
-    presenter.hideKeepingFocus()
+    ToolPanels.shared.whileOtherPanelsRefuseKey(excluding: tool.id) { presenter.hideKeepingFocus() }
   }
 
   // MARK: - Menu-bar icon

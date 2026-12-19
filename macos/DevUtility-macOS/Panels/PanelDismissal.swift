@@ -8,11 +8,10 @@ final class PanelDismissal {
   private let tool: ToolDefinition
   private let panel: ToolPanel
   private let ownStatusItemWindow: () -> NSWindow?
-  /// Called with the DevUtility window the click landed in, or nil for a click in another app.
-  private let closePanel: (_ clickedWindow: NSWindow?) -> Void
+  private let closePanel: (ClickLocation) -> Void
   private var monitors: [Any] = []
 
-  init(tool: ToolDefinition, panel: ToolPanel, ownStatusItemWindow: @escaping () -> NSWindow?, closePanel: @escaping (_ clickedWindow: NSWindow?) -> Void) {
+  init(tool: ToolDefinition, panel: ToolPanel, ownStatusItemWindow: @escaping () -> NSWindow?, closePanel: @escaping (ClickLocation) -> Void) {
     self.tool = tool
     self.panel = panel
     self.ownStatusItemWindow = ownStatusItemWindow
@@ -25,13 +24,13 @@ final class PanelDismissal {
 
     let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown]
     if let monitor = NSEvent.addGlobalMonitorForEvents(matching: clicks, handler: { [weak self] _ in
-      self?.handleClick(at: .otherApp, in: nil)
+      self?.handleClick(at: .otherApp)
     }) {
       monitors.append(monitor)
     }
     if let monitor = NSEvent.addLocalMonitorForEvents(matching: clicks, handler: { [weak self] event in
       if let self {
-        self.handleClick(at: self.location(of: event.window), in: event.window)
+        self.handleClick(at: self.location(of: event.window))
       }
       return event
     }) {
@@ -44,9 +43,9 @@ final class PanelDismissal {
     monitors.removeAll()
   }
 
-  private func handleClick(at location: ClickLocation, in window: NSWindow?) {
+  private func handleClick(at location: ClickLocation) {
     guard panel.isVisible, OutsideClickRule.shouldClose(tool.closingRule, after: location) else { return }
-    closePanel(window)
+    closePanel(location)
   }
 
   private func location(of window: NSWindow?) -> ClickLocation {
