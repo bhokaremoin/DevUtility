@@ -230,6 +230,16 @@ final class PanelBehaviorTests: XCTestCase {
     snippets.waitForSearchText("nginx")
   }
 
+  func test_clickingTheSnippetsIconWhileClipboardIsOpenBringsSnippetsToFront() {
+    snippets.open()
+    clipboard.open()
+    Mouse.click(MenuBar(app: app).icon(for: SnippetsPanel.toolId))
+    clipboard.waitUntilHidden()
+    XCTAssertTrue(snippets.staysVisible(for: 1), "clicking its icon closed Snippets")
+    Keyboard.type("nginx")
+    snippets.waitForSearchText("nginx")
+  }
+
   func test_closingClipboardWithEscLeavesTheKeyboardWithTheAppInFrontWhenSnippetsDidNotHaveIt() {
     OtherApp.bringToFront()
     pressShortcut("s")
