@@ -1,67 +1,89 @@
-// AppDelegate.mm
-// DevUtility
-//
-// Description: Application delegate implementation for the DevUtility macOS target.
-// Architecture Role: Entry point for app lifecycle events. Bootstraps the React
-//   Native bridge via super, then transplants the RN root view from the default
-//   NSWindow into PanelManager's custom NSPanel.
-
 #import "AppDelegate.h"
 
 #import <React/RCTBundleURLProvider.h>
-#import "DevUtility-Swift.h"   // Swift–ObjC bridging header for PanelManager
+#import "DevUtility-Swift.h"
 
 @implementation AppDelegate
 
 // MARK: - E2E
 
-// Only the E2E build honors --e2e-reset, so a stray flag can never wipe a user's data.
-- (BOOL)isE2EResetRequested
+// Only the E2E build honors the --e2e-* flags, so a stray flag can never wipe a user's data.
+- (BOOL)isE2EFlagSet:(NSString *)flag
 {
 #if E2E_BUILD
-  return [[[NSProcessInfo processInfo] arguments] containsObject:@"--e2e-reset"];
+  return [[[NSProcessInfo processInfo] arguments] containsObject:flag];
 #else
   return NO;
 #endif
+}
+
+- (BOOL)isE2EResetRequested
+{
+  return [self isE2EFlagSet:@"--e2e-reset"];
+}
+
+// MARK: - Onboarding
+
+static NSString *const HasShownMultiToolOnboardingKey = @"hasShownMultiToolOnboarding";
+
+// The first launch after the update to separate tools opens Settings once, so the new per-tool
+// shortcuts are seen; later launches open nothing.
+- (void)showMultiToolOnboardingIfNeeded
+{
+  NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+  if ([self isE2EFlagSet:@"--e2e-skip-onboarding"] || [defaults boolForKey:HasShownMultiToolOnboardingKey]) {
+    return;
+  }
+  [[SettingsWindowController shared] showWithOpenedFromToolId:nil];
+  [defaults setBool:YES forKey:HasShownMultiToolOnboardingKey];
 }
 
 // MARK: - Lifecycle
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
-  self.moduleName = @"DevUtility";
-  self.initialProps = @{@"isE2EReset": @([self isE2EResetRequested])};
+  NSDictionary *initialProperties = @{@"isE2EReset": @([self isE2EResetRequested])};
   if ([self isE2EResetRequested]) {
     [GlobalShortcutModule resetShortcutsForE2E];
+    [[NSUserDefaults standardUserDefaults] removeObjectForKey:HasShownMultiToolOnboardingKey];
   }
 
-  // Let RCTAppDelegate create the React Native root view inside a default window.
+  // RCTAppDelegate starts the bridge and puts the first tool's root view in a default window.
+  // That root moves into its tool panel; the other roots come from the same bridge.
+  self.moduleName = [ToolPanels firstToolModuleName];
+  self.initialProps = initialProperties;
   [super applicationDidFinishLaunching:notification];
 
-  // Find the plain NSWindow that RCTAppDelegate created (not our NSPanel).
-  NSWindow *defaultWindow = nil;
-  for (NSWindow *w in [NSApp windows]) {
-    if (![w isKindOfClass:[NSPanel class]] && w.contentView != nil) {
-      defaultWindow = w;
-      break;
-    }
-  }
-
-  if (defaultWindow) {
-    // Detach the React Native root view from the default window so we can
-    // hand it to PanelManager without the window interfering with sizing.
-    NSView *rootView = defaultWindow.contentView;
-    defaultWindow.contentView = [[NSView alloc] initWithFrame:NSZeroRect];
-    [defaultWindow setDelegate:nil];
-    [defaultWindow orderOut:nil];
-    [defaultWindow close];
-
-    // Give PanelManager the root view; it will embed it in the floating NSPanel.
-    [[PanelManager shared] setupWith:rootView];
-    [[PanelManager shared] show];
-  } else {
+  NSView *firstToolRootView = [self takeRootViewFromDefaultWindow];
+  if (firstToolRootView == nil) {
     NSLog(@"[DevUtility] ERROR: No default window found after super init");
+    return;
   }
+  [[ToolPanels shared] setUpWithFirstToolRootView:firstToolRootView
+                                     makeRootView:^NSView *(NSString *moduleName) {
+    return [self.rootViewFactory viewWithModuleName:moduleName initialProperties:initialProperties];
+  }];
+
+  NSView *settingsRootView = [self.rootViewFactory viewWithModuleName:@"Settings" initialProperties:@{}];
+  [[SettingsWindowController shared] setUpWithRootView:settingsRootView];
+
+  [self showMultiToolOnboardingIfNeeded];
+}
+
+- (NSView *)takeRootViewFromDefaultWindow
+{
+  for (NSWindow *window in [NSApp windows]) {
+    if ([window isKindOfClass:[NSPanel class]] || window.contentView == nil) {
+      continue;
+    }
+    NSView *rootView = window.contentView;
+    window.contentView = [[NSView alloc] initWithFrame:NSZeroRect];
+    [window setDelegate:nil];
+    [window orderOut:nil];
+    [window close];
+    return rootView;
+  }
+  return nil;
 }
 
 // Keep the app alive even when all windows are closed — the status bar icon
@@ -71,11 +93,11 @@
   return NO;
 }
 
-// Re-show the panel when the user clicks the Dock icon while no window is visible.
+// Opening the app again (for example from Finder) while nothing is visible opens the first tool.
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)sender hasVisibleWindows:(BOOL)flag
 {
   if (!flag) {
-    [[PanelManager shared] show];
+    [[ToolPanels shared] showFirstTool];
   }
   return YES;
 }

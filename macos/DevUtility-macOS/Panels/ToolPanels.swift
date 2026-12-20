@@ -1,0 +1,40 @@
+import Cocoa
+
+/// The controllers of every tool, created once at launch from the registry.
+@objc final class ToolPanels: NSObject {
+  @objc static let shared = ToolPanels()
+
+  private var controllers: [ToolPanelController] = []
+
+  /// The module RCTAppDelegate starts with: the first tool's React Native root.
+  @objc static var firstToolModuleName: String { ToolRegistry.all[0].moduleName }
+
+  /// Creates a panel for every tool in the registry. `firstToolRootView` is the root
+  /// RCTAppDelegate built for `firstToolModuleName`; `makeRootView` builds a root by module name.
+  @objc func setUp(firstToolRootView: NSView, makeRootView: (String) -> NSView) {
+    let rootViews = ToolRootViews.build(
+      for: ToolRegistry.all, firstToolRootView: firstToolRootView, makeRootView: makeRootView)
+    controllers = ToolRegistry.all.map { tool in
+      ToolPanelController(tool: tool, rootView: rootViews[tool.id]!)
+    }
+  }
+
+  func controller(for toolId: String) -> ToolPanelController? {
+    controllers.first { $0.tool.id == toolId }
+  }
+
+  func keyPanel(excluding toolId: String) -> ToolPanel? {
+    controllers.first { $0.tool.id != toolId && $0.panel.isKeyWindow }?.panel
+  }
+
+  func whileOtherPanelsRefuseKey(excluding toolId: String, _ action: () -> Void) {
+    let otherPanels = controllers.filter { $0.tool.id != toolId }.map(\.panel)
+    otherPanels.forEach { $0.refusesKey = true }
+    defer { otherPanels.forEach { $0.refusesKey = false } }
+    action()
+  }
+
+  @objc func showFirstTool() {
+    controllers.first?.show()
+  }
+}

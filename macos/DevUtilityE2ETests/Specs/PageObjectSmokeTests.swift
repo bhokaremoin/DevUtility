@@ -12,10 +12,10 @@ final class PageObjectSmokeTests: XCTestCase {
     app.terminate()
   }
 
-  func test_everyTabOpensFromTheHeader() {
-    let panel = MainPanel(app: app)
-    XCTAssertTrue(panel.openClipboard().emptyState.waitForExistence(timeout: Wait.defaultTimeout))
-    XCTAssertEqual(panel.openSnippets().emptyStateTitle, "No snippets yet")
-    XCTAssertEqual(panel.openSettings().currentShortcutText, "⌃⌥D")
+  func test_everyScreenOpens() {
+    XCTAssertTrue(ClipboardPanel(app: app).open().emptyState.waitForExistence(timeout: Wait.defaultTimeout))
+    let snippets = SnippetsPanel(app: app).open()
+    XCTAssertEqual(snippets.emptyStateTitle, "No snippets yet")
+    XCTAssertEqual(snippets.openSettings().currentShortcutText(for: "clipboard"), "⌃⌥V")
   }
 }
