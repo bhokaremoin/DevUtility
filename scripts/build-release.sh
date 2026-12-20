@@ -6,7 +6,7 @@ WORKSPACE="$PROJECT_ROOT/macos/DevUtility.xcworkspace"
 SCHEME="DevUtility-macOS"
 ARCHIVE_PATH="$PROJECT_ROOT/build/DevUtility.xcarchive"
 EXPORT_PATH="$PROJECT_ROOT/build/export"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-0.0.0-dev}"
 NODE_BINARY="$(which node)"
 
 echo "==> Cleaning previous build artifacts..."
@@ -27,6 +27,13 @@ xcodebuild archive \
 echo "==> Copying .app from archive..."
 mkdir -p "$EXPORT_PATH"
 cp -R "$ARCHIVE_PATH/Products/Applications/DevUtility.app" "$EXPORT_PATH/DevUtility.app"
+
+# Info.plist holds a placeholder version; the release tag is the real one.
+echo "==> Stamping version $VERSION..."
+/usr/libexec/PlistBuddy \
+  -c "Set :CFBundleShortVersionString $VERSION" \
+  -c "Set :CFBundleVersion $VERSION" \
+  "$EXPORT_PATH/DevUtility.app/Contents/Info.plist"
 
 echo "==> Stripping quarantine xattrs..."
 xattr -cr "$EXPORT_PATH/DevUtility.app"

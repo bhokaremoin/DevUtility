@@ -1,5 +1,7 @@
 name: Release
 
+# Publishing a GitHub release (tag vX.Y.Z) builds the DMG, attaches it to the release and
+# points the Homebrew cask at it, so `brew install` and `brew upgrade` pick it up.
 on:
   release:
     types: [published]
@@ -14,6 +16,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Same pin as test.yml: the runner's default Xcode 26.6 cannot compile the fmt pod
+      # bundled with React Native 0.76.
+      - name: Select Xcode 26.3
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          xcodebuild -version
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -21,7 +30,7 @@ jobs:
           cache: "npm"
 
       - name: Install JS dependencies
-        run: npm install
+        run: npm ci
 
       - name: Install CocoaPods dependencies
         run: |
@@ -32,7 +41,7 @@ jobs:
         run: brew install create-dmg
 
       - name: Extract version from tag
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
       - name: Build release DMG
         run: ./scripts/build-release.sh
@@ -44,3 +53,22 @@ jobs:
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The deploy key can push to bhokaremoin/homebrew-tap and nothing else.
+      - name: Check out the Homebrew tap
+        uses: actions/checkout@v4
+        with:
+          repository: bhokaremoin/homebrew-tap
+          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          path: homebrew-tap
+
+      - name: Point the cask at this release
+        run: scripts/release/update-homebrew-cask.sh "$VERSION" "build/DevUtility-$VERSION.dmg" homebrew-tap/Casks/devutility.rb
+
+      - name: Push the cask update
+        working-directory: homebrew-tap
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update devutility to $VERSION"
+          git push

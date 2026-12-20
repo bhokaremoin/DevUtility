@@ -19,6 +19,9 @@ Requires [Homebrew](https://brew.sh).
 brew install --cask bhokaremoin/tap/devutility
 ```
 
+Update to the latest release with `brew upgrade --cask devutility`. It quits DevUtility first; open
+it again afterwards. Your snippets, clipboard history and shortcuts are kept.
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |

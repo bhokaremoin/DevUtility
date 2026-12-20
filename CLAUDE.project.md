@@ -47,6 +47,15 @@ plus a Settings window. Spec: `docs/superpowers/specs/2026-10-21-multi-tool-pane
 - A spec that only characterizes existing behavior must be shown able to fail: break the product
   code on a throwaway branch, run CI on it (`gh workflow run Test --ref <branch>`), then delete it.
 
+## Releasing
+
+Publish a GitHub release tagged `vX.Y.Z` (`gh release create v1.2.0 --generate-notes`).
+`.github/workflows/release.yml` builds the DMG, stamps the tag's version into the app, attaches the
+DMG and updates `Casks/devutility.rb` in `bhokaremoin/homebrew-tap` (version and sha256), so
+`brew upgrade` sees it. It pushes to the tap with a write deploy key on that repo, stored here as the
+`HOMEBREW_TAP_DEPLOY_KEY` secret. The tag is the only place the version is set; `Info.plist` and
+`package.json` hold placeholders.
+
 ## Gotchas
 
 - E2E needs an unlocked, awake screen: with the Mac locked XCUITest sees no windows and every
