@@ -19,6 +19,24 @@ Requires [Homebrew](https://brew.sh).
 brew install --cask bhokaremoin/tap/devutility
 ```
 
+Update to the latest release:
+
+```bash
+brew upgrade --cask bhokaremoin/tap/devutility
+```
+
+Homebrew quits DevUtility before replacing it. If it isn't running afterwards, open it again. Your
+snippets and clipboard history are kept.
+
+**Upgrading from 1.0.x** (installed before December 2026), once:
+
+1. Run `brew trust bhokaremoin/tap`. Newer Homebrew refuses taps it hasn't been told to trust, and
+   until then `brew upgrade` silently skips DevUtility.
+2. Quit DevUtility before upgrading. 1.0.x was installed without the quit step, so this one upgrade
+   can't quit it for you.
+3. The single `⌃⌥D` shortcut is replaced by `⌃⌥V` (Clipboard) and `⌃⌥S` (Snippets); change them in
+   Settings.
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
