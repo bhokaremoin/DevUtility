@@ -40,8 +40,15 @@ jobs:
       - name: Install create-dmg
         run: brew install create-dmg
 
+      # The cask builds its download URL as v<version>, so any other tag shape would publish
+      # a cask that 404s for every user. Fail before the build, not after it.
       - name: Extract version from tag
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tags must look like v1.2.3, got '$GITHUB_REF_NAME'"
+            exit 1
+          fi
+          echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
       - name: Build release DMG
         run: ./scripts/build-release.sh
@@ -54,8 +61,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # The deploy key can push to bhokaremoin/homebrew-tap and nothing else.
+      # The deploy key can push to bhokaremoin/homebrew-tap and nothing else. A prerelease
+      # gets its DMG but stays out of the cask, so `brew upgrade` never offers it.
       - name: Check out the Homebrew tap
+        if: ${{ !github.event.release.prerelease }}
         uses: actions/checkout@v4
         with:
           repository: bhokaremoin/homebrew-tap
@@ -63,9 +72,11 @@ jobs:
           path: homebrew-tap
 
       - name: Point the cask at this release
+        if: ${{ !github.event.release.prerelease }}
         run: scripts/release/update-homebrew-cask.sh "$VERSION" "build/DevUtility-$VERSION.dmg" homebrew-tap/Casks/devutility.rb
 
       - name: Push the cask update
+        if: ${{ !github.event.release.prerelease }}
         working-directory: homebrew-tap
         run: |
           git config user.name "github-actions[bot]"

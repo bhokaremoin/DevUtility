@@ -54,7 +54,10 @@ Publish a GitHub release tagged `vX.Y.Z` (`gh release create v1.2.0 --generate-n
 DMG and updates `Casks/devutility.rb` in `bhokaremoin/homebrew-tap` (version and sha256), so
 `brew upgrade` sees it. It pushes to the tap with a write deploy key on that repo, stored here as the
 `HOMEBREW_TAP_DEPLOY_KEY` secret. The tag is the only place the version is set; `Info.plist` and
-`package.json` hold placeholders.
+`package.json` hold placeholders. A prerelease gets a DMG but no cask update. Homebrew 7 only loads
+casks from taps the user trusts (`brew trust bhokaremoin/tap`); a cask change reaches an installed
+copy's uninstall step only from the upgrade after next, because Homebrew uninstalls with the cask
+stored at install time.
 
 ## Gotchas
 
