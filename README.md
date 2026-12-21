@@ -26,7 +26,13 @@ brew upgrade --cask bhokaremoin/tap/devutility
 ```
 
 Homebrew quits DevUtility before replacing it. If it isn't running afterwards, open it again. Your
-snippets and clipboard history are kept.
+snippets and clipboard history are kept: they live in
+`~/Library/Application Support/org.reactjs.native.DevUtility`, which upgrading and uninstalling
+leave alone. To keep a copy anyway, back that folder up first:
+
+```bash
+cp -R ~/Library/Application\ Support/org.reactjs.native.DevUtility ~/Desktop/DevUtility-backup
+```
 
 **Upgrading from 1.0.x** (installed before December 2026), once:
 
