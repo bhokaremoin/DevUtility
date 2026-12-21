@@ -15,6 +15,9 @@
   `.claude/harness/writing/review-overview.md` before writing one. Republish it to the same
   Artifact when the document changes.
 - Keep project-specific knowledge (commands, gotchas, decisions) in `CLAUDE.project.md`, not here.
+- **Knowledge base** (Notion): when work is finished (PR merged, release shipped, decision made)
+  or I say to wrap up, update it with the `h-kb` skill without being asked. When starting a new
+  project, read it first with the same skill.
 - Use `h-learn` without being asked when I correct you, state how I like something done, a fix
   takes more than one attempt, or a review finds a Critical or High issue.
 - A rule, skill or setting that should change for all projects goes through `h-harness-improve`.
