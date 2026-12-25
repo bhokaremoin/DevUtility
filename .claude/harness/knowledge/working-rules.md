@@ -2,6 +2,8 @@
 
 - **Definition of done**: new behavior has tests, the project's full test command passes, and you
   have run it yourself. Say what you ran and paste failures; never claim done on unverified work.
+- **Tests**: cover user-facing features with automated end-to-end tests that drive the real app (I
+  don't test by hand). Prove each new test can fail by breaking the code it guards, and say how you checked.
 - Never weaken, skip or delete an existing test to get green. Fix the code, or explain why the test is wrong.
 - Work on a branch, never directly on `main`. Before merging a PR, run the `h-pr-review` skill.
 - **Commits** follow Conventional Commits: `type(scope): summary` in the imperative, lowercase,
@@ -14,6 +16,11 @@
   opened and linked in your reply: a 3-minute read with diagrams, no minute detail. Read
   `.claude/harness/writing/review-overview.md` before writing one. Republish it to the same
   Artifact when the document changes.
+- **Work on your own**: run commands and make routine decisions yourself instead of asking me; I often
+  drive sessions from my phone and can't run anything. Commit and push finished work and say you did.
+- **Talking to me**: answer status questions with a short TLDR, the PR links and exactly what you
+  need from me. Explain unfamiliar terms, and why a step is needed, in plain words.
+- **Review findings**: fix only Critical and High; skip Medium and Low unless I ask.
 - Keep project-specific knowledge (commands, gotchas, decisions) in `CLAUDE.project.md`, not here.
 - **Knowledge base** (Notion): when work is finished (PR merged, release shipped, decision made)
   or I say to wrap up, update it with the `h-kb` skill without being asked. When starting a new

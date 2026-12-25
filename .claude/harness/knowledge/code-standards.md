@@ -42,6 +42,7 @@ project's formatter and linter.
 
 ### Quality
 - Handle errors deliberately: validate input at the edges, fail with clear messages, never
-  swallow exceptions silently.
+  swallow exceptions silently. When input is empty or invalid or an action fails, the user sees a
+  message; never clamp, skip or ignore it quietly.
 - Tests read like specifications: descriptive test names, one behavior per test.
 - No dead code, unused imports, debug prints or TODOs left behind; the linter and type checker pass.
