@@ -32,6 +32,9 @@ what matters to *me*, not generic best practice.
 
 - Do the tests prove the new behavior and the failure cases, or only that the code runs?
 - Name each untested behavior concretely (which input, which path).
+- Was each new test shown able to fail (the guarded code broken and the test going red)? A test
+  that still passes with the code removed, or that fires the event by hand instead of the real
+  path, proves nothing: that is High.
 - Were any existing tests weakened, skipped or deleted? That is always a Blocker unless justified.
 - Does the change meet the project's definition of done in `CLAUDE.project.md` (e.g. required
   E2E flows)?

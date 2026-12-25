@@ -5,6 +5,10 @@ description: Use before merging a pull request, when a feature branch is finishe
 
 # PR review
 
+Run the whole review in a separate `general-purpose` agent with no conversation context: give it
+only the PR number and tell it to follow this skill. Relay its verdict, counts and link. (If you
+are that agent, carry on below.)
+
 Pipeline: **superpowers reviewers (one per focus area, in parallel) → triage agent → post to the PR.**
 You are the coordinator: gather context, dispatch, post. Don't review the diff yourself and don't
 change the triage agent's verdicts; if you disagree with one, tell the user separately.
