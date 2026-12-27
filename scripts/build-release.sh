@@ -60,7 +60,7 @@ create-dmg \
   "$EXPORT_PATH/DevUtility.app"
 
 if [ -n "$SIGNING_IDENTITY" ]; then
-  echo "==> Notarizing the DMG (Apple usually takes a few minutes)..."
+  echo "==> Notarizing the DMG (waiting for Apple can take over 30 minutes)..."
   "$PROJECT_ROOT/scripts/release/notarize-dmg.sh" "$PROJECT_ROOT/build/DevUtility-$VERSION.dmg"
   "$PROJECT_ROOT/scripts/release/verify-signed-dmg.sh" "$PROJECT_ROOT/build/DevUtility-$VERSION.dmg"
 else

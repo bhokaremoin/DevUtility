@@ -16,7 +16,7 @@ codesign --force --timestamp --sign "$SIGNING_IDENTITY" "$DMG_PATH"
 RESULT_PATH="$(mktemp)"
 trap 'rm -f "$RESULT_PATH"' EXIT
 xcrun notarytool submit "$DMG_PATH" "${notary_credentials[@]}" \
-  --wait --timeout 45m --output-format plist > "$RESULT_PATH"
+  --wait --timeout 2h --output-format plist > "$RESULT_PATH"
 SUBMISSION_ID="$(/usr/libexec/PlistBuddy -c "Print :id" "$RESULT_PATH")"
 STATUS="$(/usr/libexec/PlistBuddy -c "Print :status" "$RESULT_PATH")"
 
