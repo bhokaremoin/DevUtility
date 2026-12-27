@@ -59,6 +59,19 @@ casks from taps the user trusts (`brew trust bhokaremoin/tap`); a cask change re
 copy's uninstall step only from the upgrade after next, because Homebrew uninstalls with the cask
 stored at install time.
 
+Releases are signed with a Developer ID certificate and notarized by Apple, so they open without a
+Gatekeeper warning. `build-release.sh` runs `scripts/release/sign-app.sh`, `notarize-dmg.sh` and
+`verify-signed-dmg.sh` when `SIGNING_IDENTITY` is set; without it the DMG is unsigned, for local use.
+- Secrets: `SIGNING_CERTIFICATE_P12_BASE64`, `SIGNING_CERTIFICATE_PASSWORD`, `NOTARY_KEY_P8`,
+  `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`. The originals are in `~/.devutility-signing` on the Mac that
+  created them.
+- The certificate expires on 2028-01-25. Renew it before then at developer.apple.com (type Developer
+  ID Application) and replace the two `SIGNING_CERTIFICATE_*` secrets.
+- Never sign with `DevUtility.entitlements`: it turns on the sandbox, which moves the app's data
+  folder and hides existing users' snippets and history. `verify-signed-dmg.sh` fails on it.
+- `errSecInternalComponent` from codesign on a Mac usually means Apple's "Developer ID - G2"
+  intermediate certificate is not installed there; GitHub's runners have it.
+
 ## Gotchas
 
 - E2E needs an unlocked, awake screen: with the Mac locked XCUITest sees no windows and every

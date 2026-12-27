@@ -1,4 +1,7 @@
 #!/bin/bash
+# Builds build/DevUtility-$VERSION.dmg. With SIGNING_IDENTITY set (and the notary variables that
+# scripts/release/notarize-dmg.sh needs) the DMG is signed and notarized, as releases must be;
+# without it the build is unsigned and only good for trying out on this Mac.
 set -e
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -38,6 +41,11 @@ echo "==> Stamping version $VERSION..."
 echo "==> Stripping quarantine xattrs..."
 xattr -cr "$EXPORT_PATH/DevUtility.app"
 
+if [ -n "$SIGNING_IDENTITY" ]; then
+  echo "==> Signing the app..."
+  "$PROJECT_ROOT/scripts/release/sign-app.sh" "$EXPORT_PATH/DevUtility.app"
+fi
+
 echo "==> Creating DMG..."
 rm -f "$PROJECT_ROOT/build/DevUtility-$VERSION.dmg"
 
@@ -50,6 +58,14 @@ create-dmg \
   --hide-extension "DevUtility.app" \
   "$PROJECT_ROOT/build/DevUtility-$VERSION.dmg" \
   "$EXPORT_PATH/DevUtility.app"
+
+if [ -n "$SIGNING_IDENTITY" ]; then
+  echo "==> Notarizing the DMG (Apple usually takes a few minutes)..."
+  "$PROJECT_ROOT/scripts/release/notarize-dmg.sh" "$PROJECT_ROOT/build/DevUtility-$VERSION.dmg"
+  "$PROJECT_ROOT/scripts/release/verify-signed-dmg.sh" "$PROJECT_ROOT/build/DevUtility-$VERSION.dmg"
+else
+  echo "==> SIGNING_IDENTITY is not set: this DMG is UNSIGNED, don't publish it"
+fi
 
 echo ""
 echo "Done! Artifacts:"
