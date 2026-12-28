@@ -52,6 +52,25 @@ final class DevUtilityKeyTests: XCTestCase {
     Wait.until("the add dialog is open") { self.snippets.isAddDialogOpen }
   }
 
+  func test_typingAfterNGoesIntoTheNewSnippetsTitle() {
+    OtherApp.bringToFront()
+    hint.choose("n")
+    snippets.waitUntilAddDialogTitleIsFocused()
+    Keyboard.type("nginx")
+    Wait.until("the title has the typed text") { self.snippets.addDialogTitle == "nginx" }
+    XCTAssertEqual(snippets.searchText, "", "the title was typed into search")
+  }
+
+  func test_nFocusesTheTitleAgainWhenTheAddDialogWasLeftOpen() {
+    snippets.open()
+    _ = snippets.openAddDialog()
+    hint.choose("2")
+    snippets.waitUntilHidden()
+    hint.choose("n")
+    snippets.waitUntilVisible()
+    snippets.waitUntilAddDialogTitleIsFocused()
+  }
+
   func test_slashOpensTheShortcutsOfTheToolInFront() {
     snippets.open()
     hint.choose("/")

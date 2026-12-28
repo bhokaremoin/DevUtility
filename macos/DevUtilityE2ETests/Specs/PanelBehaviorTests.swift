@@ -218,6 +218,19 @@ final class PanelBehaviorTests: XCTestCase {
     XCTAssertTrue(snippets.isVisible, "the click closed Snippets")
   }
 
+  func test_clickingAnotherAppTakesTheKeyboardFromSettings() {
+    let hint = DevUtilityKeyHint(app: app)
+    let settings = SettingsWindow(app: app)
+    OtherApp.bringToFront()
+    hint.choose(",")
+    settings.waitUntilShown()
+    XCTAssertTrue(OtherApp.isFrontmost, "opening Settings activated DevUtility, so the click would not be the one this spec is about")
+    Mouse.click(at: point(in: OtherApp.window.frame, outside: settings.window.frame))
+    // Settings switches the global shortcuts off for as long as it has the keyboard.
+    hint.pressDevUtilityKey()
+    XCTAssertTrue(settings.isShown, "the click closed Settings")
+  }
+
   func test_clickingSnippetsToCloseClipboardGivesSnippetsTheKeyboard() {
     OtherApp.bringToFront()
     pressShortcut("s")

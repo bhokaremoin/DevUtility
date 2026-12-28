@@ -80,6 +80,16 @@ struct SnippetsPanel: ToolPanelPage {
 
   var isAddDialogOpen: Bool { element("snippets.add.title").exists }
 
+  private var addDialogTitleField: XCUIElement { element("snippets.add.title") }
+
+  var addDialogTitle: String { (addDialogTitleField.value as? String) ?? "" }
+
+  func waitUntilAddDialogTitleIsFocused(file: StaticString = #filePath, line: UInt = #line) {
+    Wait.until("the add dialog's title is focused", file: file, line: line) {
+      self.isAddDialogOpen && (self.addDialogTitleField.value(forKey: "hasKeyboardFocus") as? Bool) == true
+    }
+  }
+
   func replaceDetailText(with text: String) {
     detailEditor.focus()
     detailEditor.typeKey("a", modifierFlags: .command)
