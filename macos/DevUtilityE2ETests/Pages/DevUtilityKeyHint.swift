@@ -28,11 +28,15 @@ struct DevUtilityKeyHint {
 
   func pressDevUtilityKey(file: StaticString = #filePath, line: UInt = #line) {
     Keyboard.press("y", modifiers: .maskCommand)
+    Keyboard.releaseCommand()
     Wait.untilBriefly("the DevUtility key's hint is shown", file: file, line: line) { self.isShown }
   }
 
   func choose(_ key: Character, holding modifiers: CGEventFlags = [], file: StaticString = #filePath, line: UInt = #line) {
     pressDevUtilityKey(file: file, line: line)
     Keyboard.press(key, modifiers: modifiers)
+    if modifiers.contains(.maskCommand) {
+      Keyboard.releaseCommand()
+    }
   }
 }

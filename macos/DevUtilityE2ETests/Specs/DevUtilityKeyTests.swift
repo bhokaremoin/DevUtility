@@ -134,6 +134,7 @@ final class DevUtilityKeyTests: XCTestCase {
 
     OtherApp.bringToFront()
     Keyboard.press("y", modifiers: .maskCommand)
+    Keyboard.releaseCommand()
     XCTAssertTrue(hint.staysHidden(for: 1), "⌘Y still showed the hint")
     Keyboard.press("k", modifiers: [.maskControl, .maskAlternate])
     Wait.untilBriefly("the hint is shown") { self.hint.isShown }

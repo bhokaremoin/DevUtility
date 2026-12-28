@@ -282,7 +282,7 @@ final class PanelBehaviorTests: XCTestCase {
     clipboard.waitUntilVisible()
   }
 
-  /// A point just inside one corner of `frame` that is not covered by `other`.
+  /// A point just inside one corner of `frame` that neither `other` nor the Dock covers.
   private func point(in frame: CGRect, outside other: CGRect, file: StaticString = #filePath, line: UInt = #line) -> CGPoint {
     let inset: CGFloat = 8
     let corners = [
@@ -291,8 +291,8 @@ final class PanelBehaviorTests: XCTestCase {
       CGPoint(x: frame.maxX - inset, y: frame.minY + inset),
       CGPoint(x: frame.minX + inset, y: frame.minY + inset),
     ]
-    guard let corner = corners.first(where: { !other.contains($0) }) else {
-      XCTFail("every corner of \(frame) is covered by \(other)", file: file, line: line)
+    guard let corner = corners.first(where: { !other.contains($0) && Screen.visibleFrame.contains($0) }) else {
+      XCTFail("every corner of \(frame) is covered by \(other) or outside \(Screen.visibleFrame)", file: file, line: line)
       return .zero
     }
     return corner
