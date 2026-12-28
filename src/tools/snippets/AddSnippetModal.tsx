@@ -74,6 +74,7 @@ export function AddSnippetModal({visible, titleInputRef, onClose, onSave}: Props
           <TextInput
             testID="snippets.add.title"
             ref={titleInputRef}
+            autoFocus
             style={styles.input}
             value={title}
             onChangeText={setTitle}

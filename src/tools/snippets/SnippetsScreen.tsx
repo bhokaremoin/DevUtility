@@ -78,12 +78,6 @@ export const SnippetsScreen = forwardRef<ScreenHandle>(
       return () => clearTimeout(timer);
     }, []);
 
-    useEffect(() => {
-      if (modalVisible) {
-        addDialogTitleRef.current?.focus();
-      }
-    }, [modalVisible]);
-
     const renderItem = useCallback(
       ({item, index}: {item: Snippet; index: number}) => (
         <SnippetRow
