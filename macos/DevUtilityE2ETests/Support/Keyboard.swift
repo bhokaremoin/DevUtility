@@ -48,11 +48,31 @@ enum Keyboard {
     post(key.rawValue, modifiers: modifiers)
   }
 
+  private static let modifierKeys: [(flag: CGEventFlags, keyCode: CGKeyCode)] = [
+    (.maskControl, 59), (.maskAlternate, 58), (.maskShift, 56), (.maskCommand, 55),
+  ]
+
+  // The modifier keys go down and up themselves, as on a physical keyboard. An event that only
+  // carries the flag leaves macOS thinking the key is still held, and a later click on a menu-bar
+  // icon becomes a ⌘-click, which drags the icon instead of opening its panel.
   private static func post(_ keyCode: CGKeyCode, modifiers: CGEventFlags) {
-    for isKeyDown in [true, false] {
-      let event = CGEvent(keyboardEventSource: nil, virtualKey: keyCode, keyDown: isKeyDown)
-      event?.flags = modifiers
-      event?.post(tap: .cghidEventTap)
+    let heldKeys = modifierKeys.filter { modifiers.contains($0.flag) }
+    var flags: CGEventFlags = []
+    for modifier in heldKeys {
+      flags.insert(modifier.flag)
+      postEvent(modifier.keyCode, isKeyDown: true, flags: flags)
     }
+    postEvent(keyCode, isKeyDown: true, flags: flags)
+    postEvent(keyCode, isKeyDown: false, flags: flags)
+    for modifier in heldKeys.reversed() {
+      flags.remove(modifier.flag)
+      postEvent(modifier.keyCode, isKeyDown: false, flags: flags)
+    }
+  }
+
+  private static func postEvent(_ keyCode: CGKeyCode, isKeyDown: Bool, flags: CGEventFlags) {
+    let event = CGEvent(keyboardEventSource: nil, virtualKey: keyCode, keyDown: isKeyDown)
+    event?.flags = flags
+    event?.post(tap: .cghidEventTap)
   }
 }
