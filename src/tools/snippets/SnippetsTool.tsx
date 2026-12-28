@@ -54,8 +54,15 @@ function Snippets(): React.JSX.Element {
         }
       },
       onSearch: () => screenRef.current?.focusSearch?.(),
-      // Ready for input: Snippets opens with its search focused, whatever had focus before.
-      onPanelShown: () => screenRef.current?.focusSearch?.(),
+      // Ready for input, whatever had focus before: the add dialog if it was left open, else search.
+      onPanelShown: () => {
+        const screen = screenRef.current;
+        if (screen?.isAddDialogOpen?.()) {
+          screen.focusAddDialog?.();
+        } else {
+          screen?.focusSearch?.();
+        }
+      },
       onArrowNavigation: (direction: 'up' | 'down') => {
         if (direction === 'down') {
           screenRef.current?.navigateDown?.();

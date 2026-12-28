@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {RefObject, useState} from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -21,13 +21,15 @@ import {
 interface Props {
   /** When `false` the modal renders nothing (avoids unmount/remount cost). */
   visible: boolean;
+  /** Lets the screen move keyboard focus into the title field. */
+  titleInputRef: RefObject<TextInput>;
   /** Called when the user cancels or after a successful save. */
   onClose: () => void;
   /** Called with the completed snippet data when the user presses "Save Snippet". */
   onSave: (data: Omit<Snippet, 'id' | 'createdAt'>) => void;
 }
 
-export function AddSnippetModal({visible, onClose, onSave}: Props) {
+export function AddSnippetModal({visible, titleInputRef, onClose, onSave}: Props) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [tags, setTags] = useState('');
@@ -71,6 +73,7 @@ export function AddSnippetModal({visible, onClose, onSave}: Props) {
           <Text style={styles.label}>Title *</Text>
           <TextInput
             testID="snippets.add.title"
+            ref={titleInputRef}
             style={styles.input}
             value={title}
             onChangeText={setTitle}

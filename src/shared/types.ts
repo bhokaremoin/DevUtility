@@ -39,6 +39,8 @@ export interface ScreenHandle {
   /** Whether the "Add Snippet" dialog is open. */
   isAddDialogOpen?: () => boolean;
   closeAddDialog?: () => void;
+  /** Move keyboard focus into the open "Add Snippet" dialog. */
+  focusAddDialog?: () => void;
   clearSearch?: () => void;
   /** Move keyboard focus into the screen's search input. */
   focusSearch?: () => void;

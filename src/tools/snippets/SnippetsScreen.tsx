@@ -29,6 +29,7 @@ export const SnippetsScreen = forwardRef<ScreenHandle>(
     } = useSnippets();
     const [modalVisible, setModalVisible] = useState(false);
     const searchInputRef = useRef<TextInput>(null);
+    const addDialogTitleRef = useRef<TextInput>(null);
     const {
       selectedId,
       setSelectedId,
@@ -55,6 +56,9 @@ export const SnippetsScreen = forwardRef<ScreenHandle>(
         focusSearch: () => {
           searchInputRef.current?.focus();
         },
+        focusAddDialog: () => {
+          addDialogTitleRef.current?.focus();
+        },
         openAddModal: () => setModalVisible(true),
         navigateUp: () => navigate(-1),
         navigateDown: () => navigate(1),
@@ -73,6 +77,12 @@ export const SnippetsScreen = forwardRef<ScreenHandle>(
       const timer = setTimeout(() => searchInputRef.current?.focus(), 100);
       return () => clearTimeout(timer);
     }, []);
+
+    useEffect(() => {
+      if (modalVisible) {
+        addDialogTitleRef.current?.focus();
+      }
+    }, [modalVisible]);
 
     const renderItem = useCallback(
       ({item, index}: {item: Snippet; index: number}) => (
@@ -172,6 +182,7 @@ export const SnippetsScreen = forwardRef<ScreenHandle>(
         {modalVisible && (
           <AddSnippetModal
             visible={modalVisible}
+            titleInputRef={addDialogTitleRef}
             onClose={() => setModalVisible(false)}
             onSave={addSnippet}
           />
