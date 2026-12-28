@@ -139,12 +139,14 @@ final class KeyboardNavigationTests: XCTestCase {
     Wait.until("the help sheet is closed") { !clipboard.shortcutsHelpSheet.exists }
   }
 
-  func test_eachHelpSheetListsOnlyItsToolsShortcuts() {
+  func test_eachHelpSheetListsItsToolsShortcutsAndTheDevUtilityKeys() {
+    let devUtilityKeyActions = ["Clipboard", "Snippets", "New snippet", "Settings", "Shortcuts"]
     let clipboard = ClipboardPanel(app: app).open()
     clipboard.openShortcutsHelp()
     XCTAssertEqual(clipboard.shortcutsHelpRows.map(\.action), [
       "Open / close Clipboard", "Move selection", "Copy selected", "Copy stored text", "Stop editing / close", "Open Settings",
-    ])
+    ] + devUtilityKeyActions)
+    XCTAssertEqual(clipboard.shortcutsHelpRows.first { $0.action == "New snippet" }?.keys, "⌘ + Y + N")
     XCTAssertEqual(clipboard.shortcutsHelpRows.first { $0.action == "Open Settings" }?.keys, "⌘ + ,")
     clipboard.closeShortcutsHelp()
 
@@ -153,7 +155,7 @@ final class KeyboardNavigationTests: XCTestCase {
     XCTAssertEqual(snippets.shortcutsHelpRows.map(\.action), [
       "Open / close Snippets", "Move selection", "Focus search", "Copy selected", "Copy stored text",
       "Clear search / stop editing", "Open Settings",
-    ])
+    ] + devUtilityKeyActions)
   }
 
   // MARK: - Esc

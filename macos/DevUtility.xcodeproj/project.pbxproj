@@ -30,6 +30,7 @@
 		514201552437B4B40078DB4F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 514201532437B4B40078DB4F /* Main.storyboard */; };
 		514201582437B4B40078DB4F /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 514201572437B4B40078DB4F /* main.m */; };
 		526B0EB03BA449C0EDB8442C /* ToolDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DEC51B83A3F3E9CD7E06FA /* ToolDefinition.swift */; };
+		530D2BAB2021D076D666AE4E /* DevUtilityKeyHint.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0D29D69835CC0AAE4ECC1D /* DevUtilityKeyHint.swift */; };
 		547B1A837CAD2B7A97DB20D0 /* PanelFrameCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07386466F6C65B1EB21FC1DE /* PanelFrameCalculator.swift */; };
 		5AC18C37536CB8E105909106 /* PanelDismissal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 405B1EB18F1B208347C21D1A /* PanelDismissal.swift */; };
 		6074A04C5BA92B509F4637E0 /* ResetFlagTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D971F53C728C38A0172693A4 /* ResetFlagTests.swift */; };
@@ -50,6 +51,7 @@
 		A4FEBADCC5FD7239DE350FC3 /* XCUIElement+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 156543116F4D53849AFB5136 /* XCUIElement+Text.swift */; };
 		AD797539670ED4C279477222 /* ClipboardPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79C1DF19033DC192837DCD96 /* ClipboardPanel.swift */; };
 		AF6F24B89050162B459B9F27 /* ToolRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368CD29EC7A39FD0AB9979BC /* ToolRegistryTests.swift */; };
+		BA891C8B8C953CABBDC47695 /* DevUtilityKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E16C515CFA959ED152B03D /* DevUtilityKeyTests.swift */; };
 		BB0001000000000000000007 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = CC0001000000000000000002 /* KeyboardShortcuts */; };
 		C5FBB1F6EB08E61ED9A7122E /* ShortcutRecorderViewManagerBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = FF77C29BAF772365458D1462 /* ShortcutRecorderViewManagerBridge.m */; };
 		C872BC57BC83F010BC32AB11 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF5E064F8643A7A4E366D62 /* SettingsWindow.swift */; };
@@ -130,6 +132,7 @@
 		A8F5F26DDB07D6AFCAC99741 /* Pods-DevUtility-macOS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DevUtility-macOS.release.xcconfig"; path = "Target Support Files/Pods-DevUtility-macOS/Pods-DevUtility-macOS.release.xcconfig"; sourceTree = "<group>"; };
 		A9836EED98CF4787348F4CAF /* Pods-DevUtility-macOS.e2e.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DevUtility-macOS.e2e.xcconfig"; path = "Target Support Files/Pods-DevUtility-macOS/Pods-DevUtility-macOS.e2e.xcconfig"; sourceTree = "<group>"; };
 		AA0001000000000000000001 /* DevUtility-macOS-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "DevUtility-macOS-Bridging-Header.h"; sourceTree = "<group>"; };
+		AA0D29D69835CC0AAE4ECC1D /* DevUtilityKeyHint.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyHint.swift; sourceTree = "<group>"; };
 		AC7CBD03203626742CD31CA6 /* MenuBar.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MenuBar.swift; sourceTree = "<group>"; };
 		B30F426746B1CCE5C7CC58C3 /* OutsideClickRuleTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OutsideClickRuleTests.swift; sourceTree = "<group>"; };
 		B46355A765C85B7DA9496741 /* Keyboard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Keyboard.swift; sourceTree = "<group>"; };
@@ -139,6 +142,7 @@
 		C22019E1110D9FC97A1A1D6F /* ToolRootViewsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolRootViewsTests.swift; sourceTree = "<group>"; };
 		C86A7797F223C0DED616C02D /* ToolPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolPanel.swift; sourceTree = "<group>"; };
 		CB0DF0F3B4FD34C0531334E9 /* SettingsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
+		D4E16C515CFA959ED152B03D /* DevUtilityKeyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyTests.swift; sourceTree = "<group>"; };
 		D8907796D47C7CB9E1093827 /* PanelPresenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PanelPresenter.swift; sourceTree = "<group>"; };
 		D971F53C728C38A0172693A4 /* ResetFlagTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ResetFlagTests.swift; sourceTree = "<group>"; };
 		E5BD863C348FE7DA1B292214 /* ShortcutConflictResolverTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShortcutConflictResolverTests.swift; sourceTree = "<group>"; };
@@ -284,6 +288,7 @@
 				32C5DA337FCB7F34C0AB3E87 /* KeyboardFocusTests.swift */,
 				F09605E128548FB7CCB14D38 /* PanelBehaviorTests.swift */,
 				48062AB45E1C4241FEC355E1 /* LaunchTests.swift */,
+				D4E16C515CFA959ED152B03D /* DevUtilityKeyTests.swift */,
 			);
 			name = Specs;
 			path = Specs;
@@ -370,6 +375,7 @@
 				79C1DF19033DC192837DCD96 /* ClipboardPanel.swift */,
 				64B262418B4A3539057BD7E4 /* SnippetsPanel.swift */,
 				23A4799A8790A3C6111108E1 /* ToolPanelPage.swift */,
+				AA0D29D69835CC0AAE4ECC1D /* DevUtilityKeyHint.swift */,
 			);
 			name = Pages;
 			path = Pages;
@@ -653,6 +659,8 @@
 				E4CFADBB3D9B1C3323AD55C5 /* PanelBehaviorTests.swift in Sources */,
 				CA1D68FEE49D1868478B99E0 /* Screen.swift in Sources */,
 				E382975C506F420E57467E5B /* LaunchTests.swift in Sources */,
+				530D2BAB2021D076D666AE4E /* DevUtilityKeyHint.swift in Sources */,
+				BA891C8B8C953CABBDC47695 /* DevUtilityKeyTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
