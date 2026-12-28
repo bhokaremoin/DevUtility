@@ -13,3 +13,15 @@ export interface ShortcutSection {
   /** Rows belonging to this section. */
   rows: ShortcutRow[];
 }
+
+/** What can follow the DevUtility key; the native list is `DevUtilityKeyChoice.all`. */
+export const DEVUTILITY_KEY_SECTION: ShortcutSection = {
+  title: 'DevUtility key, then one more, from any app',
+  rows: [
+    {action: 'Clipboard', keys: ['⌘', 'Y', '1']},
+    {action: 'Snippets', keys: ['⌘', 'Y', '2']},
+    {action: 'New snippet', keys: ['⌘', 'Y', 'N']},
+    {action: 'Settings', keys: ['⌘', 'Y', ',']},
+    {action: 'Shortcuts', keys: ['⌘', 'Y', '/']},
+  ],
+};

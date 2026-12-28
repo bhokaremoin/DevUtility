@@ -20,6 +20,7 @@ PURE_APP_SOURCES = %w[
   Panels/PanelFrameCalculator.swift
   Panels/OutsideClickRule.swift
   Settings/ShortcutConflictResolver.swift
+  DevUtilityKey/DevUtilityKeyChoice.swift
 ].freeze
 
 def compiled_files_under(directory)

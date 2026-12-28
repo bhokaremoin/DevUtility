@@ -1,4 +1,4 @@
-import {ShortcutSection} from '../../shared/shortcuts';
+import {DEVUTILITY_KEY_SECTION, ShortcutSection} from '../../shared/shortcuts';
 
 export const CLIPBOARD_SHORTCUT_SECTIONS: ShortcutSection[] = [
   {
@@ -15,4 +15,5 @@ export const CLIPBOARD_SHORTCUT_SECTIONS: ShortcutSection[] = [
       {action: 'Open Settings', keys: ['⌘', ',']},
     ],
   },
+  DEVUTILITY_KEY_SECTION,
 ];

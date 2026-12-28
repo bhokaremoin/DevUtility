@@ -49,6 +49,7 @@ function Clipboard(): React.JSX.Element {
           screenRef.current?.navigateUp?.();
         }
       },
+      onShowShortcuts: () => setIsShortcutsHelpOpen(true),
     }),
     [isShortcutsHelpOpen],
   );

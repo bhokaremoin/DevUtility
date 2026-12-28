@@ -1,11 +1,11 @@
 import Cocoa
 import KeyboardShortcuts
 
-/// Reads and resets each tool's global shortcut for the Settings screen. The shortcuts themselves
-/// are registered by each tool's ToolPanelController.
+/// Reads and resets the global shortcuts for the Settings screen. The shortcuts themselves are
+/// registered by each tool's ToolPanelController and by DevUtilityKeyController.
 ///
-/// Event `onShortcutChange`, body `{assignedToolId, clearedToolIds}`: the user recorded or cleared
-/// a tool's shortcut, and `clearedToolIds` lost that same shortcut.
+/// Event `onShortcutChange`, body `{assignedShortcutId, clearedShortcutIds}`: the user recorded or cleared
+/// a global shortcut, and `clearedShortcutIds` lost those same keys.
 @objc(GlobalShortcutModule)
 final class GlobalShortcutModule: RCTEventEmitter {
   private var shortcutChangeObserver: NSObjectProtocol?
@@ -16,7 +16,7 @@ final class GlobalShortcutModule: RCTEventEmitter {
 
   override func startObserving() {
     shortcutChangeObserver = NotificationCenter.default.addObserver(
-      forName: .toolShortcutDidChange, object: nil, queue: .main
+      forName: .globalShortcutDidChange, object: nil, queue: .main
     ) { [weak self] notification in
       self?.sendEvent(withName: "onShortcutChange", body: notification.userInfo)
     }
@@ -30,35 +30,34 @@ final class GlobalShortcutModule: RCTEventEmitter {
   }
 
   @objc static func resetShortcutsForE2E() {
-    KeyboardShortcuts.reset(ToolShortcuts.allNames)
+    KeyboardShortcuts.reset(GlobalShortcuts.allNames)
   }
 
-  /// `tools`: every tool in registry order, as `{id, displayName, defaultShortcutLabel}`.
+  /// `shortcuts`: every global shortcut in display order, as `{id, displayName, defaultShortcutLabel}`.
   /// React Native reads constants on the main queue because of requiresMainQueueSetup.
   override func constantsToExport() -> [AnyHashable: Any]! {
-    MainActor.assumeIsolated { ["tools": toolConstants()] }
+    MainActor.assumeIsolated { ["shortcuts": shortcutConstants()] }
   }
 
-  @MainActor private func toolConstants() -> [[String: String]] {
-    ToolRegistry.all.map { tool -> [String: String] in
-      let defaultShortcut = ToolShortcuts.name(for: tool.id)?.defaultShortcut
-      return [
-        "id": tool.id,
-        "displayName": tool.displayName,
-        "defaultShortcutLabel": defaultShortcut?.description ?? "",
+  @MainActor private func shortcutConstants() -> [[String: String]] {
+    GlobalShortcuts.all.map { shortcut in
+      [
+        "id": shortcut.id,
+        "displayName": shortcut.displayName,
+        "defaultShortcutLabel": shortcut.name.defaultShortcut?.description ?? "",
       ]
     }
   }
 
-  /// Resolves with `{keyCode, modifiers, description}`, or `null` when the tool has no shortcut.
+  /// Resolves with `{keyCode, modifiers, description}`, or `null` when the shortcut is not set.
   @objc func getShortcut(
-    _ toolId: String,
+    _ shortcutId: String,
     resolve: @escaping RCTPromiseResolveBlock,
     reject: @escaping RCTPromiseRejectBlock
   ) {
     DispatchQueue.main.async {
-      guard let name = ToolShortcuts.name(for: toolId) else {
-        reject("unknown_tool", "No tool with id \(toolId)", nil)
+      guard let name = GlobalShortcuts.name(for: shortcutId) else {
+        reject("unknown_shortcut", "No global shortcut with id \(shortcutId)", nil)
         return
       }
       guard let shortcut = KeyboardShortcuts.getShortcut(for: name) else {
@@ -76,17 +75,17 @@ final class GlobalShortcutModule: RCTEventEmitter {
     }
   }
 
-  /// A default can clash with a shortcut another tool was given, so the reset goes through the
+  /// A default can clash with keys another shortcut was given, so the reset goes through the
   /// same clash rule as recording.
-  @objc func resetShortcut(_ toolId: String) {
+  @objc func resetShortcut(_ shortcutId: String) {
     DispatchQueue.main.async {
-      guard let name = ToolShortcuts.name(for: toolId) else { return }
+      guard let name = GlobalShortcuts.name(for: shortcutId) else { return }
       KeyboardShortcuts.reset(name)
-      let clearedToolIds = ToolShortcuts.removeFromOtherTools(theShortcutOf: toolId)
+      let clearedShortcutIds = GlobalShortcuts.removeFromOthers(theKeysOf: shortcutId)
       NotificationCenter.default.post(
-        name: .toolShortcutDidChange,
+        name: .globalShortcutDidChange,
         object: nil,
-        userInfo: ["assignedToolId": toolId, "clearedToolIds": clearedToolIds]
+        userInfo: ["assignedShortcutId": shortcutId, "clearedShortcutIds": clearedShortcutIds]
       )
     }
   }

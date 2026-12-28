@@ -7,10 +7,10 @@
 RCT_EXTERN_METHOD(addListener:(NSString *)eventName)
 RCT_EXTERN_METHOD(removeListeners:(double)count)
 
-RCT_EXTERN_METHOD(getShortcut:(NSString *)toolId
+RCT_EXTERN_METHOD(getShortcut:(NSString *)shortcutId
                   resolve:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)
 
-RCT_EXTERN_METHOD(resetShortcut:(NSString *)toolId)
+RCT_EXTERN_METHOD(resetShortcut:(NSString *)shortcutId)
 
 @end

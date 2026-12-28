@@ -1,11 +1,11 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {ShortcutRecorder} from '../shared/native/ShortcutRecorder';
-import {GlobalShortcut, ToolShortcutInfo} from '../shared/native/GlobalShortcut';
+import {GlobalShortcut, GlobalShortcutInfo} from '../shared/native/GlobalShortcut';
 import {colors, spacing, typography, radii} from '../shared/theme';
 
 interface ConflictNote {
-  toolId: string;
+  shortcutId: string;
   text: string;
 }
 
@@ -16,14 +16,14 @@ export function SettingsScreen() {
 
   useEffect(
     () =>
-      GlobalShortcut.onShortcutChange(({assignedToolId, clearedToolIds}) => {
+      GlobalShortcut.onShortcutChange(({assignedShortcutId, clearedShortcutIds}) => {
         setShortcutVersion(version => version + 1);
-        const clearedNames = GlobalShortcut.tools
-          .filter(tool => clearedToolIds.includes(tool.id))
-          .map(tool => tool.displayName);
+        const clearedNames = GlobalShortcut.all
+          .filter(shortcut => clearedShortcutIds.includes(shortcut.id))
+          .map(shortcut => shortcut.displayName);
         setConflictNote(
           clearedNames.length > 0
-            ? {toolId: assignedToolId, text: `Removed this shortcut from ${clearedNames.join(', ')}.`}
+            ? {shortcutId: assignedShortcutId, text: `Removed this shortcut from ${clearedNames.join(', ')}.`}
             : null,
         );
       }),
@@ -36,15 +36,17 @@ export function SettingsScreen() {
       <Text style={styles.sectionTitle}>GLOBAL SHORTCUTS</Text>
       <View style={styles.sectionCard}>
         <Text style={styles.description}>
-          Click a recorder and press a key combination. Each shortcut opens and closes its tool from
-          any app.
+          Press the DevUtility key in any app, then 1 for Clipboard, 2 for Snippets, N for a new
+          snippet, comma for Settings or / for all shortcuts. While it is set, other apps don't get
+          these keys. Each tool can also have a shortcut of its own. To change one, click it and
+          press the new keys.
         </Text>
-        {GlobalShortcut.tools.map(tool => (
-          <ToolShortcutRow
-            key={tool.id}
-            tool={tool}
+        {GlobalShortcut.all.map(shortcut => (
+          <GlobalShortcutRow
+            key={shortcut.id}
+            shortcut={shortcut}
             shortcutVersion={shortcutVersion}
-            conflictNote={conflictNote?.toolId === tool.id ? conflictNote.text : null}
+            conflictNote={conflictNote?.shortcutId === shortcut.id ? conflictNote.text : null}
           />
         ))}
       </View>
@@ -52,59 +54,59 @@ export function SettingsScreen() {
   );
 }
 
-interface ToolShortcutRowProps {
-  tool: ToolShortcutInfo;
+interface GlobalShortcutRowProps {
+  shortcut: GlobalShortcutInfo;
   shortcutVersion: number;
   conflictNote: string | null;
 }
 
 const NOT_SET = 'Not set';
 
-function ToolShortcutRow({tool, shortcutVersion, conflictNote}: ToolShortcutRowProps) {
+function GlobalShortcutRow({shortcut, shortcutVersion, conflictNote}: GlobalShortcutRowProps) {
   // undefined until the first read: show the default label rather than flash "Not set".
   const [currentShortcut, setCurrentShortcut] = useState<string | null | undefined>(undefined);
 
   const refreshShortcut = useCallback(async () => {
     try {
-      const shortcut = await GlobalShortcut.getShortcut(tool.id);
-      setCurrentShortcut(shortcut?.description ?? null);
+      const current = await GlobalShortcut.getShortcut(shortcut.id);
+      setCurrentShortcut(current?.description ?? null);
     } catch (error) {
-      console.warn(`Could not read the ${tool.displayName} shortcut`, error);
+      console.warn(`Could not read the ${shortcut.displayName} shortcut`, error);
       setCurrentShortcut(null);
     }
-  }, [tool]);
+  }, [shortcut]);
 
   useEffect(() => {
     refreshShortcut();
   }, [refreshShortcut, shortcutVersion]);
 
   const resetShortcut = useCallback(() => {
-    GlobalShortcut.resetShortcut(tool.id);
+    GlobalShortcut.resetShortcut(shortcut.id);
     // The native reset runs on the main queue after this call returns.
     setTimeout(refreshShortcut, 100);
-  }, [tool, refreshShortcut]);
+  }, [shortcut, refreshShortcut]);
 
   return (
-    <View style={styles.toolRow}>
+    <View style={styles.shortcutRow}>
       <View style={styles.recorderRow}>
-        <Text style={styles.label}>{tool.displayName}</Text>
-        <ShortcutRecorder toolId={tool.id} style={styles.recorder} />
+        <Text style={styles.label}>{shortcut.displayName}</Text>
+        <ShortcutRecorder shortcutId={shortcut.id} style={styles.recorder} />
       </View>
       <View style={styles.currentShortcutRow}>
         <Text style={styles.currentLabel}>Current:</Text>
-        <Text testID={`settings.shortcut.${tool.id}.current`} accessible style={styles.currentValue}>
-          {currentShortcut === undefined ? tool.defaultShortcutLabel : currentShortcut ?? NOT_SET}
+        <Text testID={`settings.shortcut.${shortcut.id}.current`} accessible style={styles.currentValue}>
+          {currentShortcut === undefined ? shortcut.defaultShortcutLabel : currentShortcut ?? NOT_SET}
         </Text>
         <TouchableOpacity
-          testID={`settings.shortcut.${tool.id}.reset`}
+          testID={`settings.shortcut.${shortcut.id}.reset`}
           style={styles.resetButton}
           onPress={resetShortcut}
           activeOpacity={0.7}>
-          <Text style={styles.resetButtonText}>Reset to {tool.defaultShortcutLabel}</Text>
+          <Text style={styles.resetButtonText}>Reset to {shortcut.defaultShortcutLabel}</Text>
         </TouchableOpacity>
       </View>
       {conflictNote && (
-        <Text testID={`settings.shortcut.${tool.id}.conflictNote`} accessible style={styles.conflictNote}>
+        <Text testID={`settings.shortcut.${shortcut.id}.conflictNote`} accessible style={styles.conflictNote}>
           {conflictNote}
         </Text>
       )}
@@ -141,7 +143,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
     lineHeight: 22,
   },
-  toolRow: {
+  shortcutRow: {
     marginBottom: spacing.lg,
   },
   recorderRow: {

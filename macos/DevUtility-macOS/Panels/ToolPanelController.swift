@@ -48,7 +48,7 @@ final class ToolPanelController: NSObject {
       guard let self, self.panel.isVisible, self.panel.isKeyWindow else { return }
       self.presenter.giveKeyboardToTheAppInFront()
     }
-    if let shortcutName = ToolShortcuts.name(for: tool.id) {
+    if let shortcutName = GlobalShortcuts.toolShortcutName(for: tool.id) {
       KeyboardShortcuts.onKeyDown(for: shortcutName) { [weak self] in self?.toggle() }
     }
   }

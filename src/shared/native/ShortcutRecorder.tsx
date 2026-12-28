@@ -1,9 +1,9 @@
 import {requireNativeComponent} from 'react-native';
 import type {ViewStyle} from 'react-native';
-import {ToolId} from '../toolIds';
+import {GlobalShortcutId} from '../toolIds';
 
 interface ShortcutRecorderProps {
-  toolId: ToolId;
+  shortcutId: GlobalShortcutId;
   style?: ViewStyle;
 }
 

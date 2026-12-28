@@ -11,7 +11,7 @@ private final class SettingsPanel: NSPanel {
 @objc final class SettingsWindowController: NSObject, NSWindowDelegate {
   @objc static let shared = SettingsWindowController()
 
-  private static let size = NSSize(width: 520, height: 440)
+  private static let size = NSSize(width: 520, height: 560)
 
   let window: NSPanel = SettingsPanel(
     contentRect: NSRect(origin: .zero, size: SettingsWindowController.size),
@@ -35,9 +35,9 @@ private final class SettingsPanel: NSPanel {
     window.setAccessibilityIdentifier("settings.window")
     window.delegate = self
     // Recording or resetting a shortcut registers it straight away, so it is switched off again.
-    NotificationCenter.default.addObserver(forName: .toolShortcutDidChange, object: nil, queue: .main) { [weak self] _ in
+    NotificationCenter.default.addObserver(forName: .globalShortcutDidChange, object: nil, queue: .main) { [weak self] _ in
       guard let self, self.window.isKeyWindow else { return }
-      KeyboardShortcuts.disable(ToolShortcuts.allNames)
+      KeyboardShortcuts.disable(GlobalShortcuts.allNames)
     }
   }
 
@@ -67,13 +67,14 @@ private final class SettingsPanel: NSPanel {
   }
 
   // A registered global shortcut swallows its keys before any window sees them, so a recorder
-  // could never record a shortcut another tool already uses. The tools' shortcuts are switched
+  // could never record keys another shortcut already uses. The global shortcuts are switched
   // off while Settings has the keyboard and back on when it lets go.
   func windowDidBecomeKey(_ notification: Notification) {
-    KeyboardShortcuts.disable(ToolShortcuts.allNames)
+    DevUtilityKeyController.shared.stopWaiting()
+    KeyboardShortcuts.disable(GlobalShortcuts.allNames)
   }
 
   func windowDidResignKey(_ notification: Notification) {
-    KeyboardShortcuts.enable(ToolShortcuts.allNames)
+    KeyboardShortcuts.enable(GlobalShortcuts.allNames)
   }
 }

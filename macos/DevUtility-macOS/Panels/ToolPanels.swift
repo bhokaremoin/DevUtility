@@ -23,6 +23,11 @@ import Cocoa
     controllers.first { $0.tool.id == toolId }
   }
 
+  /// The tool panel that has the keyboard, if any.
+  var keyPanel: ToolPanel? {
+    controllers.first { $0.panel.isKeyWindow }?.panel
+  }
+
   func keyPanel(excluding toolId: String) -> ToolPanel? {
     controllers.first { $0.tool.id != toolId && $0.panel.isKeyWindow }?.panel
   }

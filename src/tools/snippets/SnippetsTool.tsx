@@ -1,4 +1,4 @@
-import React, {useMemo, useRef, useState} from 'react';
+import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {SnippetsScreen} from './SnippetsScreen';
 import {snippetsEscapeAction} from './snippetsEscape';
@@ -26,6 +26,11 @@ export function SnippetsTool({isE2EReset = false}: SnippetsToolProps): React.JSX
 function Snippets(): React.JSX.Element {
   const [isShortcutsHelpOpen, setIsShortcutsHelpOpen] = useState(false);
   const screenRef = useRef<ScreenHandle>(null);
+
+  const openShortcutsHelp = useCallback(() => {
+    ToolPanel.endEditing('snippets');
+    setIsShortcutsHelpOpen(true);
+  }, []);
 
   const keyHandlers = useMemo(
     () => ({
@@ -58,15 +63,15 @@ function Snippets(): React.JSX.Element {
           screenRef.current?.navigateUp?.();
         }
       },
+      onShowShortcuts: openShortcutsHelp,
+      onNewSnippet: () => {
+        setIsShortcutsHelpOpen(false);
+        screenRef.current?.openAddModal?.();
+      },
     }),
-    [isShortcutsHelpOpen],
+    [isShortcutsHelpOpen, openShortcutsHelp],
   );
   useKeyboardShortcuts('snippets', keyHandlers);
-
-  const openShortcutsHelp = () => {
-    ToolPanel.endEditing('snippets');
-    setIsShortcutsHelpOpen(true);
-  };
 
   return (
     <View style={styles.root}>

@@ -6,9 +6,10 @@ plus a Settings window. Spec: `docs/superpowers/specs/2026-10-21-multi-tool-pane
 
 - Native code is by feature: `Tools/` (the registry that declares each tool), `Panels/` (one
   `ToolPanelController` per tool, opening and closing rules), `Settings/`, `Bridge/` (React Native
-  modules). JS is by tool: `src/tools/<tool>/`, `src/settings/`, `src/shared/`.
-- Adding a tool: one `ToolRegistry` entry, a shortcut name in `Bridge/ToolShortcuts.swift`, its JS
-  root registered in `index.js` under the registry's `moduleName`, and an icon.
+  modules), `DevUtilityKey/` (⌘Y followed by one more key). JS is by tool: `src/tools/<tool>/`, `src/settings/`, `src/shared/`.
+- Adding a tool: one `ToolRegistry` entry, a shortcut name in `Bridge/GlobalShortcuts.swift`, its JS
+  root registered in `index.js` under the registry's `moduleName`, and an icon. Its DevUtility key number
+  follows from the registry order; add it to `DEVUTILITY_KEY_SECTION` (`src/shared/shortcuts.ts`) for the help sheets.
 
 ## Setup
 
@@ -93,6 +94,8 @@ stored at install time.
 - XCUITest's `rightClick()` on a status item times out waiting for a menu notification; use
   `Mouse.rightClick`, and find the icon menu's items by identifier (`statusMenu.*`), because the
   app menu has its own Settings… and Quit items.
+- The keys after the DevUtility key are global hotkeys registered for 2 seconds (`TemporaryHotKeys`),
+  so nothing takes the keyboard focus. Keys that are not a choice still go to the app in front.
 - A registered global shortcut swallows its keys before any window sees them, so Settings switches
   the tools' shortcuts off while it is the key window (`SettingsWindowController`). Recording or
   resetting a shortcut registers it again at once, so Settings switches them off after every change too.

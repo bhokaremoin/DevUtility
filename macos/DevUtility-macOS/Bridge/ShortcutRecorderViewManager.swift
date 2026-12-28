@@ -1,29 +1,29 @@
 import Cocoa
 import KeyboardShortcuts
 
-/// Hosts the shortcut library's recorder for the tool named by the `toolId` prop. The recorder
+/// Hosts the shortcut library's recorder for the global shortcut named by the `shortcutId` prop. The recorder
 /// stores what the user records itself, so the new shortcut works at once.
 final class ShortcutRecorderView: NSView {
   private var recorder: KeyboardShortcuts.RecorderCocoa?
 
-  @objc var toolId: NSString = "" {
-    didSet { showRecorder(for: toolId as String) }
+  @objc var shortcutId: NSString = "" {
+    didSet { showRecorder(for: shortcutId as String) }
   }
 
-  private func showRecorder(for toolId: String) {
+  private func showRecorder(for shortcutId: String) {
     recorder?.removeFromSuperview()
-    guard let name = ToolShortcuts.name(for: toolId) else { return }
+    guard let name = GlobalShortcuts.name(for: shortcutId) else { return }
 
     let recorder = KeyboardShortcuts.RecorderCocoa(for: name) { _ in
       // The recorder reports changes on the main thread, where it handles the key press.
-      let clearedToolIds = MainActor.assumeIsolated { ToolShortcuts.removeFromOtherTools(theShortcutOf: toolId) }
+      let clearedShortcutIds = MainActor.assumeIsolated { GlobalShortcuts.removeFromOthers(theKeysOf: shortcutId) }
       NotificationCenter.default.post(
-        name: .toolShortcutDidChange,
+        name: .globalShortcutDidChange,
         object: nil,
-        userInfo: ["assignedToolId": toolId, "clearedToolIds": clearedToolIds]
+        userInfo: ["assignedShortcutId": shortcutId, "clearedShortcutIds": clearedShortcutIds]
       )
     }
-    recorder.setAccessibilityIdentifier("settings.shortcut.\(toolId)")
+    recorder.setAccessibilityIdentifier("settings.shortcut.\(shortcutId)")
     recorder.translatesAutoresizingMaskIntoConstraints = false
     addSubview(recorder)
     NSLayoutConstraint.activate([
