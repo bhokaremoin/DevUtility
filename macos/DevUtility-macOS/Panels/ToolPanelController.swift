@@ -46,7 +46,7 @@ final class ToolPanelController: NSObject {
     )
     clickInAnotherAppMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
       guard let self, self.panel.isVisible, self.panel.isKeyWindow else { return }
-      PanelPresenter.giveKeyboardToTheAppInFront()
+      self.presenter.giveKeyboardToTheAppInFront()
     }
     if let shortcutName = GlobalShortcuts.toolShortcutName(for: tool.id) {
       KeyboardShortcuts.onKeyDown(for: shortcutName) { [weak self] in self?.toggle() }

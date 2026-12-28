@@ -23,7 +23,6 @@ private final class SettingsPanel: NSPanel {
   /// The tool whose ⌘, opened Settings, while Settings stays open. That tool's panel treats
   /// clicks in Settings as its own, so they don't close it.
   private(set) var openedFromToolId: String?
-  private var clickInAnotherAppMonitor: Any?
 
   private override init() {
     super.init()
@@ -39,10 +38,6 @@ private final class SettingsPanel: NSPanel {
     NotificationCenter.default.addObserver(forName: .globalShortcutDidChange, object: nil, queue: .main) { [weak self] _ in
       guard let self, self.window.isKeyWindow else { return }
       KeyboardShortcuts.disable(GlobalShortcuts.allNames)
-    }
-    clickInAnotherAppMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-      guard let self, self.window.isVisible, self.window.isKeyWindow else { return }
-      PanelPresenter.giveKeyboardToTheAppInFront()
     }
   }
 
