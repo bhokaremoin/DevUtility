@@ -42,7 +42,7 @@ final class PanelPresenter {
 
   /// A non-activating panel keeps the keyboard when the user clicks a window of the app that is
   /// already active, because that click activates nothing; activating the app hands it back.
-  func giveKeyboardToTheAppInFront() {
+  static func giveKeyboardToTheAppInFront() {
     guard let frontmostApp = NSWorkspace.shared.frontmostApplication, frontmostApp != .current else { return }
     frontmostApp.activate(options: [])
   }
