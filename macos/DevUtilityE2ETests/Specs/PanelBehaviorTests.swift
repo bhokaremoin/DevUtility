@@ -227,7 +227,7 @@ final class PanelBehaviorTests: XCTestCase {
     XCTAssertTrue(OtherApp.isFrontmost, "opening Settings activated DevUtility, so the click would not be the one this spec is about")
     Mouse.click(at: point(in: OtherApp.window.frame, outside: settings.window.frame))
     // Settings switches the global shortcuts off for as long as it has the keyboard.
-    hint.pressDevUtilityKey()
+    hint.waitUntilTheDevUtilityKeyWorks()
     XCTAssertTrue(settings.isShown, "the click closed Settings")
   }
 
@@ -282,17 +282,18 @@ final class PanelBehaviorTests: XCTestCase {
     clipboard.waitUntilVisible()
   }
 
-  /// A point just inside one corner of `frame` that neither `other` nor the Dock covers.
+  /// A point just inside one corner of the part of `frame` above the Dock that `other` does not cover.
   private func point(in frame: CGRect, outside other: CGRect, file: StaticString = #filePath, line: UInt = #line) -> CGPoint {
     let inset: CGFloat = 8
+    let visible = frame.intersection(Screen.visibleFrame)
     let corners = [
-      CGPoint(x: frame.maxX - inset, y: frame.maxY - inset),
-      CGPoint(x: frame.minX + inset, y: frame.maxY - inset),
-      CGPoint(x: frame.maxX - inset, y: frame.minY + inset),
-      CGPoint(x: frame.minX + inset, y: frame.minY + inset),
+      CGPoint(x: visible.maxX - inset, y: visible.maxY - inset),
+      CGPoint(x: visible.minX + inset, y: visible.maxY - inset),
+      CGPoint(x: visible.maxX - inset, y: visible.minY + inset),
+      CGPoint(x: visible.minX + inset, y: visible.minY + inset),
     ]
-    guard let corner = corners.first(where: { !other.contains($0) && Screen.visibleFrame.contains($0) }) else {
-      XCTFail("every corner of \(frame) is covered by \(other) or outside \(Screen.visibleFrame)", file: file, line: line)
+    guard let corner = corners.first(where: { !other.contains($0) }) else {
+      XCTFail("every visible corner of \(frame) is covered by \(other)", file: file, line: line)
       return .zero
     }
     return corner

@@ -32,6 +32,18 @@ struct DevUtilityKeyHint {
     Wait.untilBriefly("the DevUtility key's hint is shown", file: file, line: line) { self.isShown }
   }
 
+  /// Presses the DevUtility key again until its hint shows, because a key pressed right after a click
+  /// can arrive before the app has switched its shortcuts back on.
+  func waitUntilTheDevUtilityKeyWorks(file: StaticString = #filePath, line: UInt = #line) {
+    let deadline = Date().addingTimeInterval(Wait.defaultTimeout)
+    while Date() < deadline {
+      Keyboard.press("y", modifiers: .maskCommand)
+      Keyboard.releaseCommand()
+      if !staysHidden(for: 1) { return }
+    }
+    XCTFail("the DevUtility key did nothing for \(Wait.defaultTimeout) seconds", file: file, line: line)
+  }
+
   func choose(_ key: Character, holding modifiers: CGEventFlags = [], file: StaticString = #filePath, line: UInt = #line) {
     pressDevUtilityKey(file: file, line: line)
     Keyboard.press(key, modifiers: modifiers)
