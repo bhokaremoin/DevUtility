@@ -48,6 +48,7 @@ const styles = StyleSheet.create({
   focused: {
     borderColor: colors.accent.focus,
   },
-  body: typography.body,
+  // No line height: with one, typed text sits higher than the placeholder.
+  body: {fontSize: typography.body.fontSize},
   code: typography.code,
 });
