@@ -1,7 +1,7 @@
 import CoreGraphics
 import XCTest
 
-/// The small list of choices shown between the DevUtility key (⌘Y) and the key that follows it.
+/// The small list of choices shown between the DevUtility key (⌘') and the key that follows it.
 struct DevUtilityKeyHint {
   let app: XCUIApplication
 
@@ -27,7 +27,7 @@ struct DevUtilityKeyHint {
   }
 
   func pressDevUtilityKey(file: StaticString = #filePath, line: UInt = #line) {
-    Keyboard.press("y", modifiers: .maskCommand)
+    Keyboard.press("'", modifiers: .maskCommand)
     Keyboard.releaseCommand()
     Wait.untilBriefly("the DevUtility key's hint is shown", file: file, line: line) { self.isShown }
   }
@@ -37,7 +37,7 @@ struct DevUtilityKeyHint {
   func waitUntilTheDevUtilityKeyWorks(file: StaticString = #filePath, line: UInt = #line) {
     let deadline = Date().addingTimeInterval(Wait.defaultTimeout)
     while Date() < deadline {
-      Keyboard.press("y", modifiers: .maskCommand)
+      Keyboard.press("'", modifiers: .maskCommand)
       Keyboard.releaseCommand()
       if !staysHidden(for: 1) { return }
     }

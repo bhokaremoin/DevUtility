@@ -133,9 +133,9 @@ final class DevUtilityKeyTests: XCTestCase {
     settings.recordShortcut(for: "devUtilityKey", "k", modifiers: [.control, .option], shownAs: "⌃⌥K")
 
     OtherApp.bringToFront()
-    Keyboard.press("y", modifiers: .maskCommand)
+    Keyboard.press("'", modifiers: .maskCommand)
     Keyboard.releaseCommand()
-    XCTAssertTrue(hint.staysHidden(for: 1), "⌘Y still showed the hint")
+    XCTAssertTrue(hint.staysHidden(for: 1), "⌘' still showed the hint")
     Keyboard.press("k", modifiers: [.maskControl, .maskAlternate])
     Wait.untilBriefly("the hint is shown") { self.hint.isShown }
     Keyboard.press("2")
@@ -144,7 +144,7 @@ final class DevUtilityKeyTests: XCTestCase {
 
   func test_givingAToolTheDevUtilityKeyRemovesItThereAndSaysSo() {
     let settings = clipboard.open().openSettings()
-    settings.recordShortcut(for: "clipboard", "y", modifiers: .command, shownAs: "⌘Y")
+    settings.recordShortcut(for: "clipboard", "'", modifiers: .command, shownAs: "⌘'")
     Wait.until("the DevUtility key is not set") { settings.currentShortcutText(for: "devUtilityKey") == "Not set" }
     XCTAssertEqual(settings.conflictNote(for: "clipboard").displayedText, "Removed this shortcut from DevUtility key.")
   }
