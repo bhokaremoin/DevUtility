@@ -202,6 +202,17 @@ final class PanelBehaviorTests: XCTestCase {
     assertCloseButtonClosesAndGivesTheKeyboardBack(snippets, shortcutKey: "s")
   }
 
+  func test_closingSnippetsAfterSwitchingAppsKeepsTheNewAppInFront() {
+    OtherApp.bringFinderToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    OtherApp.bringToFront()
+    Mouse.clickWithoutModifiers(snippets.closeButton)
+    snippets.waitUntilHidden()
+    Wait.until("the app switched to is in front") { OtherApp.isFrontmost }
+    XCTAssertTrue(OtherApp.staysFrontmost(for: 1), "closing Snippets brought the earlier app forward")
+  }
+
   func test_closingClipboardWithItsCloseButtonGivesTheKeyboardBackToSnippets() {
     OtherApp.bringToFront()
     pressShortcut("s")
