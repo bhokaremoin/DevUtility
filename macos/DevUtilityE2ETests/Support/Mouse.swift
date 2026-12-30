@@ -42,6 +42,9 @@ enum Mouse {
   private static func post(_ types: [CGEventType], at point: CGPoint, button: CGMouseButton) {
     for type in types {
       let event = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: button)
+      // macOS can still count the modifiers of an earlier shortcut as held, and an ⌥-click on a close
+      // button closes every window.
+      event?.flags = []
       event?.post(tap: .cghidEventTap)
     }
   }
