@@ -149,6 +149,14 @@ final class KeyboardNavigationTests: XCTestCase {
     Wait.until("the help sheet is closed") { !clipboard.shortcutsHelpSheet.exists }
   }
 
+  // The sheet's ✕ lies above the item's editor here, where macOS can take a click for a window drag.
+  func test_shortcutsHelpClosesWithItsButtonAboveAnItem() {
+    let clipboard = clipboardWithThreeItems()
+    clipboard.openShortcutsHelp()
+    clipboard.closeShortcutsHelp()
+    Wait.until("the help sheet is closed") { !clipboard.shortcutsHelpSheet.exists }
+  }
+
   func test_eachHelpSheetListsItsToolsShortcutsAndTheDevUtilityKeys() {
     let devUtilityKeyActions = ["Clipboard", "Snippets", "New snippet", "Settings", "Shortcuts"]
     let clipboard = ClipboardPanel(app: app).open()

@@ -1,5 +1,6 @@
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
+import {ClickTarget} from './ClickTarget';
 import {
   BUTTON_HEIGHT,
   CLOSE_BUTTON_CENTER_Y,
@@ -37,15 +38,13 @@ interface HeaderButtonProps {
 
 export function HeaderButton({testID, label, accessibilityLabel, onPress, tone}: HeaderButtonProps) {
   return (
-    <TouchableOpacity
+    <ClickTarget
       testID={testID}
       style={styles.button}
       onPress={onPress}
-      activeOpacity={0.7}
-      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}>
       <Text style={labelStyles[tone]}>{label}</Text>
-    </TouchableOpacity>
+    </ClickTarget>
   );
 }
 

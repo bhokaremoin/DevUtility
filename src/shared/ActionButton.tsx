@@ -1,5 +1,6 @@
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacity} from 'react-native';
+import {StyleSheet, Text} from 'react-native';
+import {ClickTarget} from './ClickTarget';
 import {BUTTON_HEIGHT, colors, radii, spacing, typography} from './theme';
 
 interface ActionButtonProps {
@@ -24,17 +25,15 @@ export function ActionButton({
   isDisabled = false,
 }: ActionButtonProps) {
   return (
-    <TouchableOpacity
+    <ClickTarget
       testID={testID}
       style={[styles.button, buttonStyles[tone], isDisabled && styles.disabled]}
       onPress={onPress}
       disabled={isDisabled}
-      activeOpacity={0.7}
-      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{disabled: isDisabled}}>
       <Text style={[typography.button, labelStyles[tone], isDisabled && styles.disabledLabel]}>{label}</Text>
-    </TouchableOpacity>
+    </ClickTarget>
   );
 }
 
