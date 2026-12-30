@@ -101,4 +101,10 @@ stored at install time.
   resetting a shortcut registers it again at once, so Settings switches them off after every change too.
 - A non-activating panel takes the keyboard even from another app's window. When a panel closes,
   give the keyboard back only to where it was before it opened, never to whatever panel is visible.
+- The red button and ⌘W go through `windowShouldClose` in `ToolPanelController`, which calls `hide()`
+  and returns `false`. Letting AppKit close a panel leaves the click monitors running and the
+  keyboard with DevUtility.
+- macOS places the window's close button; the header is laid out around it with `CLOSE_BUTTON_*` in
+  `src/shared/theme.ts`. All windows are dark in both system appearances (`Panels/WindowStyle.swift`),
+  which repeats the header color from `theme.ts`.
 - Type definitions: `react-native` is mapped to `react-native-macos` in `tsconfig.json`.

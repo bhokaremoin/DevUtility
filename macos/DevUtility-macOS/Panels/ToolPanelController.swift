@@ -7,7 +7,7 @@ extension Notification.Name {
 }
 
 /// Owns one tool's panel, menu-bar icon and global shortcut.
-final class ToolPanelController: NSObject {
+final class ToolPanelController: NSObject, NSWindowDelegate {
   let tool: ToolDefinition
   let panel: ToolPanel
   private let presenter: PanelPresenter
@@ -30,6 +30,7 @@ final class ToolPanelController: NSObject {
     rootView.autoresizingMask = [.width, .height]
     panel.contentViewController = viewController
     panel.setContentSize(tool.size)
+    panel.delegate = self
 
     setUpStatusItem()
     dismissal = PanelDismissal(
@@ -102,6 +103,13 @@ final class ToolPanelController: NSObject {
       // hand the keyboard to the other tool's panel instead of the app the user was in.
       ToolPanels.shared.whileOtherPanelsRefuseKey(excluding: tool.id) { presenter.hide() }
     }
+  }
+
+  /// The red button and ⌘W. AppKit closing the panel itself would leave the click monitors running
+  /// and the keyboard with DevUtility.
+  func windowShouldClose(_ sender: NSWindow) -> Bool {
+    hide()
+    return false
   }
 
   /// For a click in another DevUtility window, such as the other tool's panel or icon: the click

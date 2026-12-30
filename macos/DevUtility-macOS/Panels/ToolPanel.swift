@@ -9,11 +9,11 @@ final class ToolPanel: NSPanel {
     // .nonactivatingPanel must be set at creation: toggling it later is unreliable in AppKit.
     super.init(
       contentRect: NSRect(origin: .zero, size: tool.size),
-      styleMask: [.nonactivatingPanel, .titled, .fullSizeContentView, .resizable],
+      styleMask: [.nonactivatingPanel, .titled, .closable, .fullSizeContentView, .resizable],
       backing: .buffered,
       defer: false
     )
-    titlebarAppearsTransparent = true
+    applyDevUtilityStyle()
     titleVisibility = .hidden
     isMovableByWindowBackground = true
     level = .floating
@@ -21,7 +21,6 @@ final class ToolPanel: NSPanel {
     hidesOnDeactivate = false
     isReleasedWhenClosed = false
     becomesKeyOnlyIfNeeded = false
-    backgroundColor = NSColor(red: 0.051, green: 0.051, blue: 0.051, alpha: 1.0)
     hasShadow = true
     minSize = tool.minimumSize
     setAccessibilityIdentifier("\(tool.id).window")

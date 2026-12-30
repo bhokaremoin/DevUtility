@@ -11,7 +11,7 @@ private final class SettingsPanel: NSPanel {
 @objc final class SettingsWindowController: NSObject, NSWindowDelegate {
   @objc static let shared = SettingsWindowController()
 
-  private static let size = NSSize(width: 520, height: 560)
+  private static let size = NSSize(width: 520, height: 360)
 
   let window: NSPanel = SettingsPanel(
     contentRect: NSRect(origin: .zero, size: SettingsWindowController.size),
@@ -26,6 +26,7 @@ private final class SettingsPanel: NSPanel {
 
   private override init() {
     super.init()
+    window.applyDevUtilityStyle()
     window.title = "DevUtility Settings"
     window.level = NSWindow.Level(rawValue: NSWindow.Level.floating.rawValue + 1)
     window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
