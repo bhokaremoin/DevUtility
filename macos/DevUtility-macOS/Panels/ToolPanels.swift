@@ -41,8 +41,13 @@ import Cocoa
   }
 
   private func refuseKey(_ panels: [ToolPanel], while action: () -> Void) {
+    let settings = SettingsWindowController.shared.window
     panels.forEach { $0.refusesKey = true }
-    defer { panels.forEach { $0.refusesKey = false } }
+    settings.refusesKey = true
+    defer {
+      panels.forEach { $0.refusesKey = false }
+      settings.refusesKey = false
+    }
     action()
   }
 

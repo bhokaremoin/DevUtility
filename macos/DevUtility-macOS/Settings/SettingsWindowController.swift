@@ -4,8 +4,11 @@ import KeyboardShortcuts
 /// Settings is a non-activating panel, like the tool panels: it takes the keyboard without
 /// asking macOS to activate DevUtility, which macOS may decline for a menu-bar app (see
 /// PanelPresenter). It sits one level above the tool panels so it always opens in front of them.
-private final class SettingsPanel: NSPanel {
-  override var canBecomeKey: Bool { true }
+final class SettingsPanel: NSPanel {
+  /// Set briefly while a tool's panel hides, so AppKit does not make Settings key.
+  var refusesKey = false
+
+  override var canBecomeKey: Bool { !refusesKey }
 }
 
 @objc final class SettingsWindowController: NSObject, NSWindowDelegate {
@@ -13,7 +16,7 @@ private final class SettingsPanel: NSPanel {
 
   private static let size = NSSize(width: 520, height: 360)
 
-  let window: NSPanel = SettingsPanel(
+  let window = SettingsPanel(
     contentRect: NSRect(origin: .zero, size: SettingsWindowController.size),
     styleMask: [.titled, .closable, .nonactivatingPanel],
     backing: .buffered,
