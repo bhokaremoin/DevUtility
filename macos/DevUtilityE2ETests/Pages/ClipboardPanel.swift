@@ -42,6 +42,8 @@ struct ClipboardPanel: ToolPanelPage {
 
   var detailEditor: XCUIElement { element("clipboard.detail.editor") }
 
+  var detailText: String { (detailEditor.value as? String) ?? "" }
+
   var isDetailEditorFocused: Bool { (detailEditor.value(forKey: "hasKeyboardFocus") as? Bool) == true }
 
   func replaceDetailText(with text: String) {

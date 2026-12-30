@@ -76,6 +76,8 @@ struct SnippetsPanel: ToolPanelPage {
 
   var detailEditor: XCUIElement { element("snippets.detail.editor") }
 
+  var detailText: String { (detailEditor.value as? String) ?? "" }
+
   var isAddDialogOpen: Bool { element("snippets.add.title").exists }
 
   private var addDialogTitleField: XCUIElement { element("snippets.add.title") }
@@ -124,6 +126,8 @@ struct AddSnippetDialog {
     if !tags.isEmpty { element("snippets.add.tags").typeAfterFocusing(tags) }
     if !content.isEmpty { element("snippets.add.content").typeAfterFocusing(content) }
   }
+
+  func pressDownArrowInContent() { element("snippets.add.content").typeKey(.downArrow, modifierFlags: []) }
 
   var saveButton: XCUIElement { element("snippets.add.save") }
 

@@ -214,6 +214,49 @@ final class PanelBehaviorTests: XCTestCase {
     snippets.waitForSearchText("nginx")
   }
 
+  func test_closingSettingsWithItsCloseButtonGivesTheKeyboardBackToTheOtherApp() {
+    let settings = useSettingsFromAnotherApp()
+    Mouse.clickWithoutModifiers(settings.closeButton)
+    settings.waitUntilHidden()
+    Wait.until("Calculator is frontmost again") { OtherApp.isFrontmost }
+  }
+
+  func test_closingSettingsWithCommandWGivesTheKeyboardBackToTheOtherApp() {
+    let settings = useSettingsFromAnotherApp()
+    pressCommandW()
+    settings.waitUntilHidden()
+    Wait.until("Calculator is frontmost again") { OtherApp.isFrontmost }
+  }
+
+  func test_closingSettingsLeavesTheKeyboardWithTheOtherAppWhileSnippetsIsOpen() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    clickTheOtherAppBesideSnippets()
+    DevUtilityKeyHint(app: app).choose(",")
+    let settings = SettingsWindow(app: app)
+    settings.waitUntilShown()
+    Mouse.clickWithoutModifiers(settings.closeButton)
+    settings.waitUntilHidden()
+    Keyboard.type("nginx")
+    XCTAssertTrue(snippets.searchTextStays("", for: 1), "closing Settings gave Snippets the keyboard")
+  }
+
+  func test_closingSettingsOpenedFromSnippetsGivesSnippetsTheKeyboardBack() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    Keyboard.press(",", modifiers: .maskCommand)
+    Keyboard.releaseCommand()
+    let settings = SettingsWindow(app: app)
+    settings.waitUntilShown()
+    settings.clickALabel()
+    Mouse.clickWithoutModifiers(settings.closeButton)
+    settings.waitUntilHidden()
+    Keyboard.type("nginx")
+    snippets.waitForSearchText("nginx")
+  }
+
   func test_commandWClosesOnlyThePanelWithTheKeyboard() {
     OtherApp.bringToFront()
     pressShortcut("s")
@@ -339,6 +382,16 @@ final class PanelBehaviorTests: XCTestCase {
     let closeButton = panel.closeButton.frame
     XCTAssertGreaterThan(title.minX, closeButton.maxX, "the title covers the close button", file: file, line: line)
     XCTAssertEqual(title.midY, closeButton.midY, accuracy: 2, "the title and the close button are not on one line", file: file, line: line)
+  }
+
+  private func useSettingsFromAnotherApp() -> SettingsWindow {
+    OtherApp.bringToFront()
+    DevUtilityKeyHint(app: app).choose(",")
+    let settings = SettingsWindow(app: app)
+    settings.waitUntilShown()
+    settings.clickALabel()
+    Wait.until("the click activated DevUtility") { !OtherApp.isFrontmost }
+    return settings
   }
 
   private func pressCommandW() {

@@ -20,6 +20,15 @@ final class KeyboardNavigationTests: XCTestCase {
     app.typeKey(character, modifierFlags: modifiers)
   }
 
+  private func snippetsWithAnUnsavedEdit() -> SnippetsPanel {
+    let snippets = SnippetsPanel(app: app).open()
+    snippets.addSnippet(title: "Older", description: "", tags: "", content: "older content")
+    snippets.addSnippet(title: "Newer", description: "", tags: "", content: "newer content")
+    snippets.selectRow(0)
+    snippets.replaceDetailText(with: "unsaved edit")
+    return snippets
+  }
+
   private func clipboardWithThreeItems() -> ClipboardPanel {
     let clipboard = ClipboardPanel(app: app).open()
     for text in ["one", "two", "three"] {
@@ -76,6 +85,35 @@ final class KeyboardNavigationTests: XCTestCase {
     Wait.until("the editor lost focus") { !clipboard.isDetailEditorFocused }
     press(.downArrow)
     Wait.until("row 1 is selected") { clipboard.isRowSelected(1) }
+  }
+
+  // Moving the selection behind a dialog or sheet would also throw away an unsaved edit.
+  func test_arrowKeysInTheNewSnippetDialogLeaveTheUnsavedEditBehindItAlone() {
+    let snippets = snippetsWithAnUnsavedEdit()
+    let dialog = snippets.openAddDialog()
+    dialog.fill(title: "", description: "", tags: "", content: "new")
+    dialog.pressDownArrowInContent()
+    XCTAssertTrue(snippets.rowStaysSelected(0, for: 1), "↓ in the dialog moved the selection behind it")
+    dialog.cancel()
+    XCTAssertEqual(snippets.detailText, "unsaved edit")
+  }
+
+  func test_arrowKeysInTheSnippetsHelpSheetLeaveTheUnsavedEditBehindItAlone() {
+    let snippets = snippetsWithAnUnsavedEdit()
+    snippets.openShortcutsHelp()
+    press(.downArrow)
+    XCTAssertTrue(snippets.rowStaysSelected(0, for: 1), "↓ in the help sheet moved the selection behind it")
+    XCTAssertEqual(snippets.detailText, "unsaved edit")
+  }
+
+  func test_arrowKeysInTheClipboardHelpSheetLeaveTheUnsavedEditBehindItAlone() {
+    let clipboard = clipboardWithThreeItems()
+    clipboard.selectRow(0)
+    clipboard.replaceDetailText(with: "unsaved edit")
+    clipboard.openShortcutsHelp()
+    press(.downArrow)
+    XCTAssertTrue(clipboard.rowStaysSelected(0, for: 1), "↓ in the help sheet moved the selection behind it")
+    XCTAssertEqual(clipboard.detailText, "unsaved edit")
   }
 
   func test_enterCopiesTheSelectedItem() {

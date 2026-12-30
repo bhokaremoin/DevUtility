@@ -14,6 +14,15 @@ struct SettingsWindow {
 
   var isShown: Bool { window.exists }
 
+  var closeButton: XCUIElement { window.buttons[XCUIIdentifierCloseWindow] }
+
+  /// Makes DevUtility the active app, as working in Settings does, without starting a recording.
+  func clickALabel() { element("settings.shortcut.clipboard.current").click() }
+
+  func waitUntilHidden(file: StaticString = #filePath, line: UInt = #line) {
+    Wait.until("the Settings window is hidden", file: file, line: line) { !self.isShown }
+  }
+
   func staysHidden(for seconds: TimeInterval) -> Bool {
     Wait.holds(for: seconds) { !self.isShown }
   }
