@@ -18,10 +18,10 @@ export interface ShortcutSection {
 export const DEVUTILITY_KEY_SECTION: ShortcutSection = {
   title: 'DevUtility key, then one more, from any app',
   rows: [
-    {action: 'Clipboard', keys: ['⌘', 'Y', '1']},
-    {action: 'Snippets', keys: ['⌘', 'Y', '2']},
-    {action: 'New snippet', keys: ['⌘', 'Y', 'N']},
-    {action: 'Settings', keys: ['⌘', 'Y', ',']},
-    {action: 'Shortcuts', keys: ['⌘', 'Y', '/']},
+    {action: 'Clipboard', keys: ['⌘', "'", '1']},
+    {action: 'Snippets', keys: ['⌘', "'", '2']},
+    {action: 'New snippet', keys: ['⌘', "'", 'N']},
+    {action: 'Settings', keys: ['⌘', "'", ',']},
+    {action: 'Shortcuts', keys: ['⌘', "'", '/']},
   ],
 };
