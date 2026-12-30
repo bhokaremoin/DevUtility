@@ -146,7 +146,9 @@ final class KeyboardNavigationTests: XCTestCase {
     XCTAssertEqual(clipboard.shortcutsHelpRows.map(\.action), [
       "Open / close Clipboard", "Move selection", "Copy selected", "Copy stored text", "Stop editing / close", "Open Settings",
     ] + devUtilityKeyActions)
-    XCTAssertEqual(clipboard.shortcutsHelpRows.first { $0.action == "New snippet" }?.keys, "⌘ + Y + N")
+    XCTAssertEqual(
+      clipboard.shortcutsHelpRows.suffix(devUtilityKeyActions.count).map(\.keys),
+      ["⌘ + ' + 1", "⌘ + ' + 2", "⌘ + ' + N", "⌘ + ' + ,", "⌘ + ' + /"])
     XCTAssertEqual(clipboard.shortcutsHelpRows.first { $0.action == "Open Settings" }?.keys, "⌘ + ,")
     clipboard.closeShortcutsHelp()
 
