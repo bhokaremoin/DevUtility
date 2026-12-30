@@ -4,9 +4,9 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   View,
 } from 'react-native';
-import {ClickTarget} from './ClickTarget';
 import {colors, radii, spacing, typography} from './theme';
 import {ShortcutRow, ShortcutSection} from './shortcuts';
 
@@ -80,13 +80,15 @@ export function ShortcutsModal({visible, onClose, sections}: Props) {
           <Text style={styles.cardTitle} accessibilityRole="header">
             Keyboard Shortcuts
           </Text>
-          <ClickTarget
+          <TouchableOpacity
             testID="shortcuts.close"
             onPress={onClose}
             style={styles.closeBtn}
+            activeOpacity={0.7}
+            accessibilityRole="button"
             accessibilityLabel="Close shortcuts">
             <Text style={styles.closeText}>✕</Text>
-          </ClickTarget>
+          </TouchableOpacity>
         </View>
 
         <ScrollView
