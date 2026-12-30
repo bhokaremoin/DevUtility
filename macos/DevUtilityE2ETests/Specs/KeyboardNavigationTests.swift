@@ -68,6 +68,16 @@ final class KeyboardNavigationTests: XCTestCase {
     XCTAssertTrue(clipboard.rowStaysSelected(0, for: 2))
   }
 
+  func test_arrowKeysMoveTheSelectionAgainAfterLeavingTheDetailEditor() {
+    let clipboard = clipboardWithThreeItems()
+    clipboard.selectRow(0)
+    clipboard.detailEditor.focus()
+    press(.escape)
+    Wait.until("the editor lost focus") { !clipboard.isDetailEditorFocused }
+    press(.downArrow)
+    Wait.until("row 1 is selected") { clipboard.isRowSelected(1) }
+  }
+
   func test_enterCopiesTheSelectedItem() {
     let clipboard = clipboardWithThreeItems()
     clipboard.selectRow(1)

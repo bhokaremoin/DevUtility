@@ -1,0 +1,18 @@
+diff --git a/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBaseTextInputView.mm b/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBaseTextInputView.mm
+index 2d8f76f..a4c86a4 100644
+--- a/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBaseTextInputView.mm
++++ b/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBaseTextInputView.mm
+@@ -465,6 +465,13 @@ - (BOOL)textInputShouldBeginEditing
+ 
+ - (void)textInputDidBeginEditing
+ {
++#if TARGET_OS_OSX // [macOS consolidate duplicate callbacks
++  if (_isCurrentlyEditing) {
++    return;
++  }
++  _isCurrentlyEditing = YES;
++#endif // macOS]
++
+   [_eventDispatcher sendTextEventWithType:RCTTextEventTypeFocus
+                                  reactTag:self.reactTag
+                                      text:[self.backedTextInputView.attributedText.string copy]

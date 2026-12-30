@@ -107,4 +107,7 @@ stored at install time.
 - macOS places the window's close button; the header is laid out around it with `CLOSE_BUTTON_*` in
   `src/shared/theme.ts`. All windows are dark in both system appearances (`Panels/WindowStyle.swift`),
   which repeats the header color from `theme.ts`.
+- `patches/react-native-macos+*.patch` (applied by `patch-package` after `npm install`) makes text
+  fields report `onBlur`: React Native macOS 0.76.12 never does. Focus outlines and ↑/↓ after leaving an
+  editor depend on it. Drop it when an upgrade includes the fix.
 - Type definitions: `react-native` is mapped to `react-native-macos` in `tsconfig.json`.
