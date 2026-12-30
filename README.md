@@ -45,18 +45,18 @@ cp -R ~/Library/Application\ Support/org.reactjs.native.DevUtility ~/Desktop/Dev
 
 ## Keyboard Shortcuts
 
-Everything starts with one key, the **DevUtility key** (`⌘Y`). Press it in any app, then one more key
+Everything starts with one key, the **DevUtility key** (`⌘'`). Press it in any app, then one more key
 within 2 seconds. You can keep `⌘` held or let go of it. A small hint lists the choices.
 
 | Shortcut | Action |
 |---|---|
-| `⌘Y` then `1` / `2` | Open or close Clipboard / Snippets |
-| `⌘Y` then `N` | New snippet |
-| `⌘Y` then `,` | Open Settings |
-| `⌘Y` then `/` | Show the shortcuts of the tool in front |
-| `⌘Y` then `Esc` | Cancel |
+| `⌘'` then `1` / `2` | Open or close Clipboard / Snippets |
+| `⌘'` then `N` | New snippet |
+| `⌘'` then `,` | Open Settings |
+| `⌘'` then `/` | Show the shortcuts of the tool in front |
+| `⌘'` then `Esc` | Cancel |
 
-While it is set, `⌘Y` no longer reaches other apps (in Chrome it opens History, in Finder Quick Look).
+While it is set, `⌘'` no longer reaches other apps (in Xcode it jumps to the next issue).
 Change or clear it in Settings.
 
 The tools' own shortcuts, and the keys inside a panel:

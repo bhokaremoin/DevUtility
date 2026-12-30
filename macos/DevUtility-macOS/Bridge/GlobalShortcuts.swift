@@ -1,7 +1,7 @@
 import KeyboardShortcuts
 
 extension KeyboardShortcuts.Name {
-  static let devUtilityKey = Self("devUtilityKey", default: .init(.y, modifiers: [.command]))
+  static let devUtilityKey = Self("devUtilityKey", default: .init(.quote, modifiers: [.command]))
   static let toggleClipboard = Self("toggleClipboard", default: .init(.v, modifiers: [.control, .option]))
   static let toggleSnippets = Self("toggleSnippets", default: .init(.s, modifiers: [.control, .option]))
 }

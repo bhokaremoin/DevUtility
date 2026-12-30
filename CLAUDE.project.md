@@ -6,7 +6,7 @@ plus a Settings window. Spec: `docs/superpowers/specs/2026-10-21-multi-tool-pane
 
 - Native code is by feature: `Tools/` (the registry that declares each tool), `Panels/` (one
   `ToolPanelController` per tool, opening and closing rules), `Settings/`, `Bridge/` (React Native
-  modules), `DevUtilityKey/` (⌘Y followed by one more key). JS is by tool: `src/tools/<tool>/`, `src/settings/`, `src/shared/`.
+  modules), `DevUtilityKey/` (⌘' followed by one more key). JS is by tool: `src/tools/<tool>/`, `src/settings/`, `src/shared/`.
 - Adding a tool: one `ToolRegistry` entry, a shortcut name in `Bridge/GlobalShortcuts.swift`, its JS
   root registered in `index.js` under the registry's `moduleName`, and an icon. Its DevUtility key number
   follows from the registry order; add it to `DEVUTILITY_KEY_SECTION` (`src/shared/shortcuts.ts`) for the help sheets.

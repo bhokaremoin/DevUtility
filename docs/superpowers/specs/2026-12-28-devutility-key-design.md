@@ -2,7 +2,7 @@
 
 **Why:** `⌃⌥V` and `⌃⌥S` are hard to remember and every new tool needs another combination.
 
-**What:** one global shortcut, `⌘Y` by default, followed by one more key within 2 seconds.
+**What:** one global shortcut, `⌘'` by default, followed by one more key within 2 seconds.
 
 | Then press | Does |
 |---|---|
@@ -14,8 +14,9 @@
 
 ## Decisions
 
-- **`⌘Y`:** no `⌘` + letter is free. This one costs Chrome's History, Finder's Quick Look (also on
-  Space) and Xcode's breakpoint toggle. It can be changed or cleared in Settings.
+- **`⌘'`:** no `⌘` + letter is free. The first choice, `⌘Y`, is New Cloud Workspace in cmux, History in
+  Chrome and Quick Look in Finder. `⌘'` is not a default shortcut in cmux or Ghostty; the known cost is
+  Xcode's Jump to Next Issue. It can be changed or cleared in Settings.
 - **Temporary hotkeys, not a key window:** the follow-up keys are registered as global hotkeys, with
   and without the DevUtility key's modifiers, and released after the choice or the timeout. The app in
   front keeps the keyboard, and no Accessibility permission is needed. The cost: a key that is not a
@@ -23,4 +24,4 @@
 - **The hint** ignores the mouse and can never become key, so Clipboard's outside-click rule and the
   panels' focus rules are untouched.
 - **Existing installs:** the tools' own shortcuts keep working. Settings opens once after the update,
-  because the key takes `⌘Y` from other apps. If a tool already had `⌘Y`, the tool keeps it.
+  because the key takes `⌘'` from other apps. If a tool already had `⌘'`, the tool keeps it.

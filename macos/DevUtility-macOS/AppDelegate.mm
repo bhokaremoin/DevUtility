@@ -27,7 +27,7 @@
 static NSString *const HasShownDevUtilityKeyOnboardingKey = @"hasShownDevUtilityKeyOnboarding";
 
 // The first launch after the update that added the DevUtility key opens Settings once, because the
-// key takes ⌘Y from every other app and can be changed there; later launches open nothing.
+// key takes ⌘' from every other app and can be changed there; later launches open nothing.
 - (void)showDevUtilityKeyOnboardingIfNeeded
 {
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
