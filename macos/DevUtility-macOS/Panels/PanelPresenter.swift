@@ -13,6 +13,13 @@ final class PanelPresenter {
 
   init(panel: NSPanel) {
     self.panel = panel
+    // A panel can stay open while the user switches apps, so the app to return to can change.
+    NSWorkspace.shared.notificationCenter.addObserver(
+      forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      guard let self, self.panel.isVisible else { return }
+      self.rememberTheAppInFront()
+    }
   }
 
   func show(at origin: NSPoint) {
@@ -31,7 +38,7 @@ final class PanelPresenter {
   }
 
   /// Makes the app in front the one that gets the keyboard back, unless that is DevUtility itself.
-  func rememberTheAppInFront() {
+  private func rememberTheAppInFront() {
     guard let frontmostApp = NSWorkspace.shared.frontmostApplication, frontmostApp != .current else { return }
     appToReturnTo = frontmostApp
   }

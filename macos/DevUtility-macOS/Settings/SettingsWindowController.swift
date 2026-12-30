@@ -55,7 +55,6 @@ final class SettingsPanel: NSPanel {
       let activatedApp = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
       guard let self, self.window.isVisible, activatedApp != .current else { return }
       self.panelThatHadTheKeyboard = nil
-      self.presenter.rememberTheAppInFront()
     }
     // Recording or resetting a shortcut registers it straight away, so it is switched off again.
     NotificationCenter.default.addObserver(forName: .globalShortcutDidChange, object: nil, queue: .main) { [weak self] _ in
