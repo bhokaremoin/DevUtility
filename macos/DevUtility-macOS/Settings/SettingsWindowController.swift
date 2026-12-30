@@ -20,11 +20,16 @@ private final class SettingsPanel: NSPanel {
     defer: false
   )
 
+  private let presenter: PanelPresenter
+  /// The tool panel that had the keyboard when Settings opened; it gets it back on close.
+  private var panelThatHadTheKeyboard: ToolPanel?
+
   /// The tool whose ⌘, opened Settings, while Settings stays open. That tool's panel treats
   /// clicks in Settings as its own, so they don't close it.
   private(set) var openedFromToolId: String?
 
   private override init() {
+    presenter = PanelPresenter(panel: window)
     super.init()
     window.applyDevUtilityStyle()
     window.title = "DevUtility Settings"
@@ -52,19 +57,39 @@ private final class SettingsPanel: NSPanel {
   }
 
   @objc func show(openedFromToolId toolId: String?) {
+    openedFromToolId = toolId
+    if window.isKeyWindow {
+      return
+    }
+    var origin = window.frame.origin
     if !window.isVisible {
       let screens = NSScreen.screens.map { ScreenArea(frame: $0.frame, visibleFrame: $0.visibleFrame) }
       let visibleFrame = PanelFrameCalculator.visibleFrame(containing: NSEvent.mouseLocation, screens: screens)
       let frame = PanelFrameCalculator.frame(
         for: .centeredOnMouseScreen, size: window.frame.size, mouse: NSEvent.mouseLocation, visibleFrame: visibleFrame)
-      window.setFrameOrigin(frame.origin)
+      origin = frame.origin
     }
-    openedFromToolId = toolId
-    window.makeKeyAndOrderFront(nil)
+    panelThatHadTheKeyboard = ToolPanels.shared.keyPanel
+    presenter.show(at: origin)
   }
 
-  func windowWillClose(_ notification: Notification) {
+  /// The red button and ⌘W. AppKit closing the window itself would leave the keyboard with DevUtility.
+  func windowShouldClose(_ sender: NSWindow) -> Bool {
+    hide()
+    return false
+  }
+
+  /// The keyboard goes back where it was before Settings opened, as when a tool's panel closes.
+  private func hide() {
+    let previousPanel = panelThatHadTheKeyboard
+    panelThatHadTheKeyboard = nil
     openedFromToolId = nil
+    if let previousPanel, previousPanel.isVisible {
+      presenter.hideKeepingFocus()
+      previousPanel.makeKeyAndOrderFront(nil)
+    } else {
+      ToolPanels.shared.whileToolPanelsRefuseKey { presenter.hide() }
+    }
   }
 
   // A registered global shortcut swallows its keys before any window sees them, so a recorder

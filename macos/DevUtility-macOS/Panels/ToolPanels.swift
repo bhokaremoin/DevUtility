@@ -33,9 +33,16 @@ import Cocoa
   }
 
   func whileOtherPanelsRefuseKey(excluding toolId: String, _ action: () -> Void) {
-    let otherPanels = controllers.filter { $0.tool.id != toolId }.map(\.panel)
-    otherPanels.forEach { $0.refusesKey = true }
-    defer { otherPanels.forEach { $0.refusesKey = false } }
+    refuseKey(controllers.filter { $0.tool.id != toolId }.map(\.panel), while: action)
+  }
+
+  func whileToolPanelsRefuseKey(_ action: () -> Void) {
+    refuseKey(controllers.map(\.panel), while: action)
+  }
+
+  private func refuseKey(_ panels: [ToolPanel], while action: () -> Void) {
+    panels.forEach { $0.refusesKey = true }
+    defer { panels.forEach { $0.refusesKey = false } }
     action()
   }
 

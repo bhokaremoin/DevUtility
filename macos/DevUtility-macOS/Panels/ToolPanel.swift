@@ -26,7 +26,7 @@ final class ToolPanel: NSPanel {
     setAccessibilityIdentifier("\(tool.id).window")
   }
 
-  /// Set briefly while another tool's panel hides, so AppKit does not make this panel key.
+  /// Set briefly while another DevUtility window hides, so AppKit does not make this panel key.
   var refusesKey = false
 
   override var canBecomeKey: Bool { !refusesKey }

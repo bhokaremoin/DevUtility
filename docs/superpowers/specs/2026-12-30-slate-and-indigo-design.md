@@ -25,8 +25,9 @@ links and the main button. The accent has separate fill and text values, because
 readable as both on a dark surface.
 
 **Window buttons.** Red closes every window, and so does ⌘W. Both go through
-`ToolPanelController.hide()` (`windowShouldClose` returns `false`), so the click monitors stop and the
-keyboard goes back where it was; letting AppKit close the panel would skip both. Yellow and green are
+the window's own `hide()`, in `ToolPanelController` and `SettingsWindowController` (`windowShouldClose`
+returns `false`), so a panel's click monitors stop and the keyboard goes back where it was; letting
+AppKit close the window would skip both. Yellow and green are
 hidden: the app has no Dock icon to minimise into, and the panels reopen at their own size. Snippets'
 own ✕ is gone.
 
