@@ -113,8 +113,9 @@ Gatekeeper warning. `build-release.sh` runs `scripts/release/sign-app.sh`, `nota
   the tools' shortcuts off while it is the key window (`SettingsWindowController`). Recording or
   resetting a shortcut registers it again at once, so Settings switches them off after every change too.
 - A non-activating panel takes the keyboard even from another app's window. When a panel closes,
-  give the keyboard back only to where it was before it opened, never to whatever panel is visible.
-- The red button and ⌘W go through `windowShouldClose` in `ToolPanelController`, which calls `hide()`
+  give the keyboard back only to where it was before it opened, or to the app the user has switched to
+  since (`PanelPresenter`), never to whatever panel is visible.
+- The red button and ⌘W go through `windowShouldClose` (tool panels and Settings), which calls `hide()`
   and returns `false`. Letting AppKit close a panel leaves the click monitors running and the
   keyboard with DevUtility.
 - macOS places the window's close button; the header is laid out around it with `CLOSE_BUTTON_*` in
