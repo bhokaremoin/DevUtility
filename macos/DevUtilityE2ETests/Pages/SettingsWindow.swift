@@ -46,7 +46,9 @@ struct SettingsWindow {
     }
   }
 
-  func resetShortcut(for toolId: String) { element("settings.shortcut.\(toolId).reset").click() }
+  func resetButton(for toolId: String) -> XCUIElement { element("settings.shortcut.\(toolId).reset") }
+
+  func resetShortcut(for toolId: String) { resetButton(for: toolId).click() }
 
   /// The recorder clears its shortcut when Delete is pressed while it is recording.
   func clearShortcut(for toolId: String) {

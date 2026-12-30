@@ -192,6 +192,57 @@ final class PanelBehaviorTests: XCTestCase {
     snippets.waitUntilHidden()
   }
 
+  // MARK: - The title bar
+
+  func test_clipboardsCloseButtonClosesItAndGivesTheKeyboardBack() {
+    assertCloseButtonClosesAndGivesTheKeyboardBack(clipboard, shortcutKey: "v")
+  }
+
+  func test_snippetsCloseButtonGivesTheKeyboardBack() {
+    assertCloseButtonClosesAndGivesTheKeyboardBack(snippets, shortcutKey: "s")
+  }
+
+  func test_closingClipboardWithItsCloseButtonGivesTheKeyboardBackToSnippets() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    pressShortcut("v")
+    clipboard.waitUntilVisible()
+    Mouse.click(clipboard.closeButton)
+    clipboard.waitUntilHidden()
+    Keyboard.type("nginx")
+    snippets.waitForSearchText("nginx")
+  }
+
+  func test_commandWClosesOnlyThePanelWithTheKeyboard() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    pressShortcut("v")
+    clipboard.waitUntilVisible()
+    pressCommandW()
+    clipboard.waitUntilHidden()
+    XCTAssertTrue(snippets.staysVisible(for: 1), "⌘W in Clipboard also closed Snippets")
+    pressCommandW()
+    snippets.waitUntilHidden()
+    XCTAssertTrue(OtherApp.window.exists, "⌘W reached the app behind")
+  }
+
+  func test_titleSitsBesideTheCloseButton() {
+    snippets.open()
+    clipboard.open()
+    assertTitleSitsBesideTheCloseButton(of: snippets)
+    assertTitleSitsBesideTheCloseButton(of: clipboard)
+  }
+
+  func test_panelsOfferNoMinimizeOrZoomButton() {
+    snippets.open()
+    clipboard.open()
+    for button in snippets.minimizeAndZoomButtons + clipboard.minimizeAndZoomButtons {
+      XCTAssertFalse(button.exists, "\(button) is shown")
+    }
+  }
+
   func test_closingClipboardWhileSnippetsIsOpenLeavesTheKeyboardWithSnippets() {
     OtherApp.bringToFront()
     pressShortcut("s")
@@ -268,6 +319,32 @@ final class PanelBehaviorTests: XCTestCase {
   }
 
   // MARK: - Helpers
+
+  private func assertCloseButtonClosesAndGivesTheKeyboardBack(
+    _ panel: some ToolPanelPage, shortcutKey: Character, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    OtherApp.bringToFront()
+    pressShortcut(shortcutKey)
+    panel.waitUntilVisible(file: file, line: line)
+    // The click makes DevUtility the active app, so closing has to hand the keyboard back.
+    Mouse.click(panel.closeButton, file: file, line: line)
+    panel.waitUntilHidden(file: file, line: line)
+    Wait.until("the other app is in front again", file: file, line: line) { OtherApp.isFrontmost }
+    pressShortcut(shortcutKey)
+    panel.waitUntilVisible(file: file, line: line)
+  }
+
+  private func assertTitleSitsBesideTheCloseButton(of panel: some ToolPanelPage, file: StaticString = #filePath, line: UInt = #line) {
+    let title = panel.title.frame
+    let closeButton = panel.closeButton.frame
+    XCTAssertGreaterThan(title.minX, closeButton.maxX, "the title covers the close button", file: file, line: line)
+    XCTAssertEqual(title.midY, closeButton.midY, accuracy: 2, "the title and the close button are not on one line", file: file, line: line)
+  }
+
+  private func pressCommandW() {
+    Keyboard.press("w", modifiers: .maskCommand)
+    Keyboard.releaseCommand()
+  }
 
   /// The other app is already frontmost while Snippets has the keyboard, so this click activates
   /// nothing: only the click itself can take the keyboard back from Snippets.

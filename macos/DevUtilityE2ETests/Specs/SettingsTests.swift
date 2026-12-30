@@ -76,6 +76,15 @@ final class SettingsTests: XCTestCase {
     XCTAssertEqual(settings.openWindowCount, 1)
   }
 
+  func test_everythingFitsInTheWindowWhileAConflictNoteIsShown() {
+    let settings = ClipboardPanel(app: app).open().openSettings()
+    settings.recordShortcut(for: "clipboard", "s", modifiers: [.control, .option], shownAs: "⌃⌥S")
+    Wait.until("the note is shown") { settings.conflictNote(for: "clipboard").exists }
+    let margin: CGFloat = 16
+    let lastControl = settings.resetButton(for: "snippets").frame
+    XCTAssertLessThanOrEqual(lastControl.maxY + margin, settings.window.frame.maxY, "Settings is cut off at the bottom")
+  }
+
   func test_keysTypedInSettingsAreNotHandledByThePanel() {
     let clipboard = ClipboardPanel(app: app).open()
     Pasteboard.write("first")

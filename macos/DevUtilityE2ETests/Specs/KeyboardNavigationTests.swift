@@ -144,19 +144,20 @@ final class KeyboardNavigationTests: XCTestCase {
     let clipboard = ClipboardPanel(app: app).open()
     clipboard.openShortcutsHelp()
     XCTAssertEqual(clipboard.shortcutsHelpRows.map(\.action), [
-      "Open / close Clipboard", "Move selection", "Copy selected", "Copy stored text", "Stop editing / close", "Open Settings",
+      "Open / close Clipboard", "Move selection", "Copy selected", "Copy stored text", "Stop editing / close", "Open Settings", "Close window",
     ] + devUtilityKeyActions)
     XCTAssertEqual(
       clipboard.shortcutsHelpRows.suffix(devUtilityKeyActions.count).map(\.keys),
       ["⌘ + ' + 1", "⌘ + ' + 2", "⌘ + ' + N", "⌘ + ' + ,", "⌘ + ' + /"])
     XCTAssertEqual(clipboard.shortcutsHelpRows.first { $0.action == "Open Settings" }?.keys, "⌘ + ,")
+    XCTAssertEqual(clipboard.shortcutsHelpRows.first { $0.action == "Close window" }?.keys, "⌘ + W")
     clipboard.closeShortcutsHelp()
 
     let snippets = SnippetsPanel(app: app).open()
     snippets.openShortcutsHelp()
     XCTAssertEqual(snippets.shortcutsHelpRows.map(\.action), [
       "Open / close Snippets", "Move selection", "Focus search", "Copy selected", "Copy stored text",
-      "Clear search / stop editing", "Open Settings",
+      "Clear search / stop editing", "Open Settings", "Close window",
     ] + devUtilityKeyActions)
   }
 
