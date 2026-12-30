@@ -97,80 +97,84 @@ export const SnippetsScreen = forwardRef<ScreenHandle>(
 
     return (
       <View style={styles.container}>
-        <View style={styles.searchContainer}>
-          <ThemedTextInput
-            testID="snippets.search"
-            ref={searchInputRef}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Search by title, description, or tag…"
-            accessibilityRole="search"
-            accessibilityLabel="Search snippets"
-            keyDownEvents={[{key: 'ArrowDown'}, {key: 'ArrowUp'}]}
-            onKeyDown={({nativeEvent}: any) => {
-              if (nativeEvent.key === 'ArrowDown') {
-                navigate(1);
-              } else if (nativeEvent.key === 'ArrowUp') {
-                navigate(-1);
-              }
-            }}
-          />
-        </View>
-
-        {snippets.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>{'</>'}</Text>
-            <Text
-              testID="snippets.emptyState.title"
-              accessible
-              style={styles.emptyTitle}>
-              {searchQuery.trim() ? 'No matching snippets' : 'No snippets yet'}
-            </Text>
-            <Text style={styles.emptySubtitle}>
-              {searchQuery.trim()
-                ? 'Try a different search term'
-                : 'Click "+ Add" to save your first snippet'}
-            </Text>
+        {/* A press on a dialog button also reaches the text editor behind it, which then takes the
+            release, so the button never sees a whole click. */}
+        <View style={styles.behindDialog} pointerEvents={modalVisible ? 'none' : 'auto'}>
+          <View style={styles.searchContainer}>
+            <ThemedTextInput
+              testID="snippets.search"
+              ref={searchInputRef}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder="Search by title, description, or tag…"
+              accessibilityRole="search"
+              accessibilityLabel="Search snippets"
+              keyDownEvents={[{key: 'ArrowDown'}, {key: 'ArrowUp'}]}
+              onKeyDown={({nativeEvent}: any) => {
+                if (nativeEvent.key === 'ArrowDown') {
+                  navigate(1);
+                } else if (nativeEvent.key === 'ArrowUp') {
+                  navigate(-1);
+                }
+              }}
+            />
           </View>
-        ) : (
-          <View style={styles.splitPane}>
-            <View style={styles.masterPane}>
-              <FlatList
-                ref={flatListRef}
-                data={snippets}
-                renderItem={renderItem}
-                keyExtractor={keyExtractor}
-                contentContainerStyle={styles.masterList}
-                ItemSeparatorComponent={Separator}
-                showsVerticalScrollIndicator={false}
-                onViewableItemsChanged={onViewableItemsChanged}
-                viewabilityConfig={viewabilityConfig}
-                onScrollToIndexFailed={({index}) => {
-                  flatListRef.current?.scrollToOffset({
-                    offset: index * 60,
-                    animated: false,
-                  });
-                }}
-              />
+
+          {snippets.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyIcon}>{'</>'}</Text>
+              <Text
+                testID="snippets.emptyState.title"
+                accessible
+                style={styles.emptyTitle}>
+                {searchQuery.trim() ? 'No matching snippets' : 'No snippets yet'}
+              </Text>
+              <Text style={styles.emptySubtitle}>
+                {searchQuery.trim()
+                  ? 'Try a different search term'
+                  : 'Click "+ Add" to save your first snippet'}
+              </Text>
             </View>
-            <View style={styles.detailPane}>
-              {selectedSnippet ? (
-                <SnippetDetailView
-                  snippet={selectedSnippet}
-                  isCopied={copiedId === selectedSnippet.id}
-                  onCopy={copySnippet}
-                  onDelete={removeSnippet}
-                  onUpdate={updateSnippetContent}
-                  onEditorFocusChange={focused => {
-                    isDetailFocused.current = focused;
+          ) : (
+            <View style={styles.splitPane}>
+              <View style={styles.masterPane}>
+                <FlatList
+                  ref={flatListRef}
+                  data={snippets}
+                  renderItem={renderItem}
+                  keyExtractor={keyExtractor}
+                  contentContainerStyle={styles.masterList}
+                  ItemSeparatorComponent={Separator}
+                  showsVerticalScrollIndicator={false}
+                  onViewableItemsChanged={onViewableItemsChanged}
+                  viewabilityConfig={viewabilityConfig}
+                  onScrollToIndexFailed={({index}) => {
+                    flatListRef.current?.scrollToOffset({
+                      offset: index * 60,
+                      animated: false,
+                    });
                   }}
                 />
-              ) : (
-                <DetailPlaceholder />
-              )}
+              </View>
+              <View style={styles.detailPane}>
+                {selectedSnippet ? (
+                  <SnippetDetailView
+                    snippet={selectedSnippet}
+                    isCopied={copiedId === selectedSnippet.id}
+                    onCopy={copySnippet}
+                    onDelete={removeSnippet}
+                    onUpdate={updateSnippetContent}
+                    onEditorFocusChange={focused => {
+                      isDetailFocused.current = focused;
+                    }}
+                  />
+                ) : (
+                  <DetailPlaceholder />
+                )}
+              </View>
             </View>
-          </View>
-        )}
+          )}
+        </View>
 
         {modalVisible && (
           <AddSnippetModal
@@ -201,6 +205,9 @@ function DetailPlaceholder() {
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+  },
+  behindDialog: {
     flex: 1,
   },
   searchContainer: {
