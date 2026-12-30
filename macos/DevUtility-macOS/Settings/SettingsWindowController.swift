@@ -21,8 +21,10 @@ private final class SettingsPanel: NSPanel {
   )
 
   private let presenter: PanelPresenter
-  /// The tool panel that had the keyboard when Settings opened; it gets it back on close.
+  /// The tool panel that had the keyboard when Settings opened; it gets it back on close, unless
+  /// the user has gone back to another app in the meantime.
   private var panelThatHadTheKeyboard: ToolPanel?
+  private var clickInAnotherAppMonitor: Any?
 
   /// The tool whose ⌘, opened Settings, while Settings stays open. That tool's panel treats
   /// clicks in Settings as its own, so they don't close it.
@@ -40,6 +42,18 @@ private final class SettingsPanel: NSPanel {
     window.becomesKeyOnlyIfNeeded = false
     window.setAccessibilityIdentifier("settings.window")
     window.delegate = self
+    // A click in the app that is already active activates nothing, and ⌘Tab clicks nothing, so both are watched.
+    clickInAnotherAppMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+      self?.panelThatHadTheKeyboard = nil
+    }
+    NSWorkspace.shared.notificationCenter.addObserver(
+      forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+    ) { [weak self] notification in
+      let activatedApp = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+      guard let self, self.window.isVisible, activatedApp != .current else { return }
+      self.panelThatHadTheKeyboard = nil
+      self.presenter.rememberTheAppInFront()
+    }
     // Recording or resetting a shortcut registers it straight away, so it is switched off again.
     NotificationCenter.default.addObserver(forName: .globalShortcutDidChange, object: nil, queue: .main) { [weak self] _ in
       guard let self, self.window.isKeyWindow else { return }

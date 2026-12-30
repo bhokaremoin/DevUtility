@@ -9,15 +9,15 @@ import Cocoa
 /// app that was in front before.
 final class PanelPresenter {
   private let panel: NSPanel
-  private var appInFrontBeforeShow: NSRunningApplication?
+  private var appToReturnTo: NSRunningApplication?
 
   init(panel: NSPanel) {
     self.panel = panel
   }
 
   func show(at origin: NSPoint) {
-    let frontmostApp = NSWorkspace.shared.frontmostApplication
-    appInFrontBeforeShow = frontmostApp == .current ? nil : frontmostApp
+    appToReturnTo = nil
+    rememberTheAppInFront()
     panel.setFrameOrigin(origin)
     panel.makeKeyAndOrderFront(nil)
     // The window server can finish ordering the panel in after this run-loop turn; retry once then.
@@ -28,6 +28,12 @@ final class PanelPresenter {
         NSLog("[DevUtility] panel did not become key after show")
       }
     }
+  }
+
+  /// Makes the app in front the one that gets the keyboard back, unless that is DevUtility itself.
+  func rememberTheAppInFront() {
+    guard let frontmostApp = NSWorkspace.shared.frontmostApplication, frontmostApp != .current else { return }
+    appToReturnTo = frontmostApp
   }
 
   func hide() {
@@ -51,7 +57,7 @@ final class PanelPresenter {
     // A click on another app makes that app frontmost before the panel hides, so this also
     // leaves the focus that click gave it.
     guard NSWorkspace.shared.frontmostApplication == .current,
-          let previousApp = appInFrontBeforeShow,
+          let previousApp = appToReturnTo,
           !previousApp.isTerminated else { return }
     previousApp.activate(options: [])
   }
