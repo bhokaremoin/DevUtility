@@ -208,7 +208,7 @@ final class PanelBehaviorTests: XCTestCase {
     snippets.waitUntilVisible()
     pressShortcut("v")
     clipboard.waitUntilVisible()
-    Mouse.click(clipboard.closeButton)
+    Mouse.clickWithoutModifiers(clipboard.closeButton)
     clipboard.waitUntilHidden()
     Keyboard.type("nginx")
     snippets.waitForSearchText("nginx")
@@ -327,7 +327,7 @@ final class PanelBehaviorTests: XCTestCase {
     pressShortcut(shortcutKey)
     panel.waitUntilVisible(file: file, line: line)
     // The click makes DevUtility the active app, so closing has to hand the keyboard back.
-    Mouse.click(panel.closeButton, file: file, line: line)
+    Mouse.clickWithoutModifiers(panel.closeButton, file: file, line: line)
     panel.waitUntilHidden(file: file, line: line)
     Wait.until("the other app is in front again", file: file, line: line) { OtherApp.isFrontmost }
     pressShortcut(shortcutKey)
