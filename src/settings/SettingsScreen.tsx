@@ -2,7 +2,7 @@ import React, {useCallback, useEffect, useState} from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {ShortcutRecorder} from '../shared/native/ShortcutRecorder';
 import {GlobalShortcut, GlobalShortcutInfo} from '../shared/native/GlobalShortcut';
-import {colors, spacing, typography, radii} from '../shared/theme';
+import {BUTTON_HEIGHT, colors, spacing, typography} from '../shared/theme';
 
 interface ConflictNote {
   shortcutId: string;
@@ -32,24 +32,19 @@ export function SettingsScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Settings</Text>
-      <Text style={styles.sectionTitle}>GLOBAL SHORTCUTS</Text>
-      <View style={styles.sectionCard}>
-        <Text style={styles.description}>
-          Press the DevUtility key in any app, then 1 for Clipboard, 2 for Snippets, N for a new
-          snippet, comma for Settings or / for all shortcuts. While it is set, other apps don't get
-          these keys. Each tool can also have a shortcut of its own. To change one, click it and
-          press the new keys.
-        </Text>
-        {GlobalShortcut.all.map(shortcut => (
-          <GlobalShortcutRow
-            key={shortcut.id}
-            shortcut={shortcut}
-            shortcutVersion={shortcutVersion}
-            conflictNote={conflictNote?.shortcutId === shortcut.id ? conflictNote.text : null}
-          />
-        ))}
-      </View>
+      <Text style={styles.description}>
+        Press the DevUtility key in any app, then 1 for Clipboard, 2 for Snippets, N for a new
+        snippet, comma for Settings or / for all shortcuts. Other apps don't get that key while it
+        is set. To change a shortcut, click it and press the new keys.
+      </Text>
+      {GlobalShortcut.all.map(shortcut => (
+        <GlobalShortcutRow
+          key={shortcut.id}
+          shortcut={shortcut}
+          shortcutVersion={shortcutVersion}
+          conflictNote={conflictNote?.shortcutId === shortcut.id ? conflictNote.text : null}
+        />
+      ))}
     </View>
   );
 }
@@ -87,16 +82,18 @@ function GlobalShortcutRow({shortcut, shortcutVersion, conflictNote}: GlobalShor
   }, [shortcut, refreshShortcut]);
 
   return (
-    <View style={styles.shortcutRow}>
-      <View style={styles.recorderRow}>
-        <Text style={styles.label}>{shortcut.displayName}</Text>
+    <View style={styles.shortcut}>
+      <View style={styles.shortcutRow}>
+        <View style={styles.names}>
+          <Text style={styles.name}>{shortcut.displayName}</Text>
+          <View style={styles.currentShortcut}>
+            <Text style={styles.currentLabel}>Current:</Text>
+            <Text testID={`settings.shortcut.${shortcut.id}.current`} accessible style={styles.currentLabel}>
+              {currentShortcut === undefined ? shortcut.defaultShortcutLabel : currentShortcut ?? NOT_SET}
+            </Text>
+          </View>
+        </View>
         <ShortcutRecorder shortcutId={shortcut.id} style={styles.recorder} />
-      </View>
-      <View style={styles.currentShortcutRow}>
-        <Text style={styles.currentLabel}>Current:</Text>
-        <Text testID={`settings.shortcut.${shortcut.id}.current`} accessible style={styles.currentValue}>
-          {currentShortcut === undefined ? shortcut.defaultShortcutLabel : currentShortcut ?? NOT_SET}
-        </Text>
         <TouchableOpacity
           testID={`settings.shortcut.${shortcut.id}.reset`}
           style={styles.resetButton}
@@ -117,84 +114,56 @@ function GlobalShortcutRow({shortcut, shortcutVersion, conflictNote}: GlobalShor
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: spacing.xxl,
-  },
-  heading: {
-    ...typography.title,
-    color: colors.text.primary,
-    marginBottom: spacing.xxl,
-  },
-  sectionTitle: {
-    ...typography.label,
-    color: colors.accent.primary,
-    marginBottom: spacing.md,
-  },
-  sectionCard: {
-    backgroundColor: colors.bg.elevated,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border.subtle,
-    padding: spacing.lg,
-    marginTop: spacing.md,
+    padding: spacing.xl,
   },
   description: {
     ...typography.body,
     color: colors.text.secondary,
     marginBottom: spacing.lg,
-    lineHeight: 22,
+  },
+  shortcut: {
+    paddingVertical: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border.default,
   },
   shortcutRow: {
-    marginBottom: spacing.lg,
-  },
-  recorderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.bg.surface,
-    padding: spacing.md,
-    borderRadius: radii.md,
-    marginBottom: spacing.sm,
+    gap: spacing.md,
   },
-  label: {
+  names: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
+  name: {
     ...typography.bodyBold,
     color: colors.text.primary,
-    marginRight: spacing.lg,
   },
-  recorder: {
-    width: 200,
-    height: 28,
-  },
-  currentShortcutRow: {
+  currentShortcut: {
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.sm,
+    gap: spacing.xs,
   },
   currentLabel: {
     ...typography.caption,
     color: colors.text.tertiary,
-    marginRight: spacing.sm,
   },
-  currentValue: {
-    ...typography.caption,
-    color: colors.text.primary,
-    flex: 1,
+  recorder: {
+    width: 160,
+    height: 28,
   },
   resetButton: {
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border.default,
+    width: 104,
+    height: BUTTON_HEIGHT,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+  },
+  resetButtonText: {
+    ...typography.caption,
+    color: colors.accent.text,
   },
   conflictNote: {
     ...typography.caption,
     color: colors.text.secondary,
     marginTop: spacing.xs,
-    paddingHorizontal: spacing.sm,
-  },
-  resetButtonText: {
-    ...typography.caption,
-    color: colors.text.primary,
   },
 });

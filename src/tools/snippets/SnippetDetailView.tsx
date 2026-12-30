@@ -1,13 +1,9 @@
 import React, {useEffect, useState} from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {Snippet} from '../../shared/types';
-import {colors, spacing, typography, radii, MIN_TAP_TARGET} from '../../shared/theme';
+import {ActionButton} from '../../shared/ActionButton';
+import {ThemedTextInput} from '../../shared/ThemedTextInput';
+import {colors, spacing, typography, radii} from '../../shared/theme';
 import {formatContentStats} from '../../shared/utils';
 
 /**
@@ -48,7 +44,7 @@ export function SnippetDetailView({
 
   return (
     <View style={styles.detail}>
-      <View style={styles.detailHeader}>
+      <View style={styles.header}>
         <Text style={styles.detailTitle}>{snippet.title}</Text>
 
         {snippet.description.length > 0 && (
@@ -66,95 +62,72 @@ export function SnippetDetailView({
         )}
       </View>
 
-      <TextInput
+      <ThemedTextInput
         testID="snippets.detail.editor"
-        style={styles.detailCodeInput}
+        isCode
+        style={styles.editor}
         value={draftContent}
         onChangeText={setDraftContent}
         multiline
         textAlignVertical="top"
         scrollEnabled
-        placeholderTextColor={colors.text.placeholder}
         onFocus={() => onEditorFocusChange(true)}
         onBlur={() => onEditorFocusChange(false)}
       />
 
-      <View style={styles.detailFooter}>
-        <Text style={styles.contentStats}>
-          {formatContentStats(draftContent)}
-        </Text>
-        {confirming ? (
-          <View style={styles.confirmContainer}>
-            <Text style={styles.confirmLabel}>Delete this snippet?</Text>
-            <View style={styles.confirmActions}>
-              <TouchableOpacity
-                testID="snippets.detail.confirmDelete"
-                style={styles.confirmYes}
-                onPress={() => {
-                  setConfirming(false);
-                  onDelete(snippet.id);
-                }}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="Confirm delete">
-                <Text style={styles.confirmYesText}>Delete</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                testID="snippets.detail.cancelDelete"
-                style={styles.confirmNo}
-                onPress={() => setConfirming(false)}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="Cancel delete">
-                <Text style={styles.confirmNoText}>Cancel</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        ) : (
-          <View style={styles.footerActions}>
-            <TouchableOpacity
-              testID="snippets.detail.copy"
-              style={[
-                styles.detailCopyBtn,
-                isCopied && styles.detailCopyBtnCopied,
-              ]}
-              onPress={() => onCopy(snippet, draftContent)}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={
-                isCopied ? 'Copied to clipboard' : 'Copy snippet'
-              }>
-              <Text
-                style={[
-                  styles.detailCopyText,
-                  isCopied && styles.detailCopyTextCopied,
-                ]}>
-                {isCopied ? 'Copied!' : 'Copy to Clipboard'}
-              </Text>
-            </TouchableOpacity>
-            {hasEdits && (
-              <TouchableOpacity
-                testID="snippets.detail.save"
-                style={styles.detailSaveBtn}
-                onPress={() => onUpdate(snippet.id, draftContent)}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityLabel="Save edits">
-                <Text style={styles.detailSaveText}>Save Edits</Text>
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              testID="snippets.detail.delete"
-              style={styles.detailDeleteBtn}
-              onPress={() => setConfirming(true)}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={`Delete snippet ${snippet.title}`}>
-              <Text style={styles.detailDeleteText}>Delete</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
+      {confirming ? (
+        <View style={styles.footer}>
+          <Text style={styles.confirmLabel} numberOfLines={1}>
+            Delete this snippet?
+          </Text>
+          <ActionButton
+            testID="snippets.detail.cancelDelete"
+            label="Cancel"
+            accessibilityLabel="Cancel delete"
+            tone="secondary"
+            onPress={() => setConfirming(false)}
+          />
+          <ActionButton
+            testID="snippets.detail.confirmDelete"
+            label="Delete"
+            accessibilityLabel="Confirm delete"
+            tone="confirmDanger"
+            onPress={() => {
+              setConfirming(false);
+              onDelete(snippet.id);
+            }}
+          />
+        </View>
+      ) : (
+        <View style={styles.footer}>
+          <ActionButton
+            testID="snippets.detail.delete"
+            label="Delete"
+            accessibilityLabel={`Delete snippet ${snippet.title}`}
+            tone="danger"
+            onPress={() => setConfirming(true)}
+          />
+          <Text style={styles.contentStats} numberOfLines={1}>
+            {formatContentStats(draftContent)}
+          </Text>
+          {hasEdits && (
+            <ActionButton
+              testID="snippets.detail.save"
+              label="Save"
+              accessibilityLabel="Save edits"
+              tone="secondary"
+              onPress={() => onUpdate(snippet.id, draftContent)}
+            />
+          )}
+          <ActionButton
+            testID="snippets.detail.copy"
+            label={isCopied ? 'Copied!' : 'Copy'}
+            accessibilityLabel={isCopied ? 'Copied to clipboard' : 'Copy snippet'}
+            tone={isCopied ? 'success' : 'primary'}
+            onPress={() => onCopy(snippet, draftContent)}
+          />
+        </View>
+      )}
     </View>
   );
 }
@@ -162,152 +135,52 @@ export function SnippetDetailView({
 const styles = StyleSheet.create({
   detail: {
     flex: 1,
+    padding: spacing.lg,
+    gap: spacing.md,
   },
-  detailHeader: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.sm,
+  header: {
+    gap: spacing.sm,
   },
   detailTitle: {
-    ...typography.title,
+    ...typography.heading,
     color: colors.text.primary,
-    marginBottom: spacing.sm,
   },
   detailDesc: {
     ...typography.body,
     color: colors.text.tertiary,
-    marginBottom: spacing.md,
   },
   tagRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.xs + spacing.xxs,
-    marginBottom: spacing.md,
   },
   tag: {
-    backgroundColor: colors.accent.muted,
+    backgroundColor: colors.accent.selection,
     borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.accent.border,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xxs + 1,
   },
   tagText: {
     ...typography.small,
-    color: colors.accent.primary,
+    color: colors.accent.text,
   },
-  detailCodeInput: {
+  editor: {
     flex: 1,
-    ...typography.code,
-    color: colors.text.secondary,
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border.default,
-    padding: spacing.lg,
-    marginHorizontal: spacing.xl,
-    marginBottom: spacing.sm,
     minHeight: 120,
   },
-  detailFooter: {
-    padding: spacing.lg,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border.subtle,
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   contentStats: {
     ...typography.caption,
-    color: colors.text.placeholder,
-    marginBottom: spacing.sm,
-  },
-  footerActions: {
-    flexDirection: 'row',
-    gap: spacing.sm + spacing.xxs,
-  },
-  detailCopyBtn: {
+    color: colors.text.tertiary,
     flex: 1,
-    minHeight: MIN_TAP_TARGET,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: radii.md,
-    backgroundColor: colors.accent.deep,
-    borderWidth: 0,
-  },
-  detailCopyBtnCopied: {
-    backgroundColor: colors.semantic.success,
-  },
-  detailCopyText: {
-    ...typography.bodyBold,
-    color: '#FFFFFF',
-  },
-  detailCopyTextCopied: {
-    color: '#FFFFFF',
-  },
-  detailDeleteBtn: {
-    minHeight: MIN_TAP_TARGET,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.md,
-    backgroundColor: colors.semantic.dangerBg,
-    borderWidth: 1,
-    borderColor: colors.semantic.danger,
-  },
-  detailDeleteText: {
-    ...typography.bodyBold,
-    color: colors.semantic.danger,
-  },
-  detailSaveBtn: {
-    minHeight: MIN_TAP_TARGET,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.md,
-    backgroundColor: colors.semantic.successBg,
-    borderWidth: 1,
-    borderColor: colors.semantic.success,
-  },
-  detailSaveText: {
-    ...typography.bodyBold,
-    color: colors.semantic.success,
-  },
-  confirmContainer: {
-    gap: spacing.sm,
   },
   confirmLabel: {
     ...typography.caption,
     color: colors.semantic.danger,
-    textAlign: 'center',
-  },
-  confirmActions: {
-    flexDirection: 'row',
-    gap: spacing.sm + spacing.xxs,
-  },
-  confirmYes: {
     flex: 1,
-    minHeight: MIN_TAP_TARGET,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: radii.md,
-    backgroundColor: colors.semantic.dangerBg,
-    borderWidth: 1,
-    borderColor: colors.semantic.danger,
-  },
-  confirmYesText: {
-    ...typography.bodyBold,
-    color: colors.semantic.danger,
-  },
-  confirmNo: {
-    flex: 1,
-    minHeight: MIN_TAP_TARGET,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: radii.md,
-    backgroundColor: colors.bg.surface,
-    borderWidth: 1,
-    borderColor: colors.border.default,
-  },
-  confirmNoText: {
-    ...typography.bodyBold,
-    color: colors.text.tertiary,
   },
 });

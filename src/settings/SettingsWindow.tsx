@@ -14,6 +14,6 @@ export function SettingsWindow(): React.JSX.Element {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.bg.secondary,
+    backgroundColor: colors.bg.window,
   },
 });

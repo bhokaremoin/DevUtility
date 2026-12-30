@@ -7,13 +7,14 @@ import React, {
   useState,
 } from 'react';
 import {FlatList, StyleSheet, Text, TextInput, View} from 'react-native';
+import {ThemedTextInput} from '../../shared/ThemedTextInput';
 import {useSnippets} from './useSnippets';
 import {useListNavigation} from '../../shared/useListNavigation';
 import {Snippet, ScreenHandle} from '../../shared/types';
 import {AddSnippetModal} from './AddSnippetModal';
 import {SnippetRow} from './SnippetRow';
 import {SnippetDetailView} from './SnippetDetailView';
-import {colors, spacing, typography, radii} from '../../shared/theme';
+import {colors, spacing, typography} from '../../shared/theme';
 
 export const SnippetsScreen = forwardRef<ScreenHandle>(
   function SnippetsScreen(_props, ref) {
@@ -97,14 +98,12 @@ export const SnippetsScreen = forwardRef<ScreenHandle>(
     return (
       <View style={styles.container}>
         <View style={styles.searchContainer}>
-          <TextInput
+          <ThemedTextInput
             testID="snippets.search"
             ref={searchInputRef}
-            style={styles.searchInput}
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Search by title, description, or tag…"
-            placeholderTextColor={colors.text.placeholder}
             accessibilityRole="search"
             accessibilityLabel="Search snippets"
             keyDownEvents={[{key: 'ArrowDown'}, {key: 'ArrowUp'}]}
@@ -203,24 +202,13 @@ function DetailPlaceholder() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg.secondary,
   },
   searchContainer: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm + spacing.xxs,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.bg.header,
+    borderBottomWidth: 1,
     borderBottomColor: colors.border.default,
-  },
-  searchInput: {
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border.default,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + spacing.xxs,
-    ...typography.body,
-    color: colors.text.secondary,
   },
   splitPane: {
     flex: 1,
@@ -228,6 +216,7 @@ const styles = StyleSheet.create({
   },
   masterPane: {
     flex: 0.35,
+    backgroundColor: colors.bg.sidebar,
     borderRightWidth: 1,
     borderRightColor: colors.border.default,
   },
@@ -239,7 +228,7 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.border.subtle,
+    backgroundColor: colors.border.default,
     marginHorizontal: spacing.lg,
   },
   detailPlaceholder: {
@@ -249,7 +238,7 @@ const styles = StyleSheet.create({
   },
   detailPlaceholderText: {
     ...typography.caption,
-    color: colors.text.placeholder,
+    color: colors.text.tertiary,
   },
   emptyState: {
     flex: 1,
@@ -260,16 +249,16 @@ const styles = StyleSheet.create({
   emptyIcon: {
     fontSize: 40,
     marginBottom: spacing.lg,
-    color: colors.text.placeholder,
+    color: colors.text.tertiary,
     fontWeight: '700',
   },
   emptyTitle: {
     ...typography.heading,
-    color: colors.text.tertiary,
+    color: colors.text.secondary,
     marginBottom: spacing.xs + spacing.xxs,
   },
   emptySubtitle: {
     ...typography.caption,
-    color: colors.text.placeholder,
+    color: colors.text.tertiary,
   },
 });

@@ -97,13 +97,6 @@ function Snippets(): React.JSX.Element {
           tone="quiet"
           onPress={openShortcutsHelp}
         />
-        <HeaderButton
-          testID="snippets.header.close"
-          label="✕"
-          accessibilityLabel="Close Snippets"
-          tone="quiet"
-          onPress={() => ToolPanel.hide('snippets')}
-        />
       </ToolHeader>
       <ShortcutsModal
         visible={isShortcutsHelpOpen}
@@ -120,10 +113,9 @@ function Snippets(): React.JSX.Element {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.bg.primary,
+    backgroundColor: colors.bg.window,
   },
   content: {
     flex: 1,
-    backgroundColor: colors.bg.secondary,
   },
 });

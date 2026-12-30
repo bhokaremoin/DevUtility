@@ -13,6 +13,7 @@ export const CLIPBOARD_SHORTCUT_SECTIONS: ShortcutSection[] = [
       {action: 'Copy stored text', keys: ['⌘', '↵']},
       {action: 'Stop editing / close', keys: ['Esc']},
       {action: 'Open Settings', keys: ['⌘', ',']},
+      {action: 'Close window', keys: ['⌘', 'W']},
     ],
   },
   DEVUTILITY_KEY_SECTION,

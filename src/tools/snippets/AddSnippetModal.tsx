@@ -4,18 +4,13 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import {Snippet} from '../../shared/types';
 import {parseTags} from '../../shared/utils';
-import {
-  colors,
-  spacing,
-  typography,
-  radii,
-  MIN_TAP_TARGET,
-} from '../../shared/theme';
+import {ActionButton} from '../../shared/ActionButton';
+import {ThemedTextInput} from '../../shared/ThemedTextInput';
+import {colors, spacing, typography, radii} from '../../shared/theme';
 
 /** Props for the `AddSnippetModal` component. */
 interface Props {
@@ -71,48 +66,42 @@ export function AddSnippetModal({visible, titleInputRef, onClose, onSave}: Props
 
         <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
           <Text style={styles.label}>Title *</Text>
-          <TextInput
+          <ThemedTextInput
             testID="snippets.add.title"
             ref={titleInputRef}
             autoFocus
-            style={styles.input}
             value={title}
             onChangeText={setTitle}
             placeholder="e.g. Nginx reverse proxy"
-            placeholderTextColor={colors.text.placeholder}
             accessibilityLabel="Snippet title"
           />
 
           <Text style={styles.label}>Description</Text>
-          <TextInput
+          <ThemedTextInput
             testID="snippets.add.description"
-            style={styles.input}
             value={description}
             onChangeText={setDescription}
             placeholder="Short description of the snippet"
-            placeholderTextColor={colors.text.placeholder}
             accessibilityLabel="Snippet description"
           />
 
           <Text style={styles.label}>Tags (comma separated)</Text>
-          <TextInput
+          <ThemedTextInput
             testID="snippets.add.tags"
-            style={styles.input}
             value={tags}
             onChangeText={setTags}
             placeholder="e.g. nginx, docker, devops"
-            placeholderTextColor={colors.text.placeholder}
             accessibilityLabel="Snippet tags"
           />
 
           <Text style={styles.label}>Content *</Text>
-          <TextInput
+          <ThemedTextInput
             testID="snippets.add.content"
-            style={[styles.input, styles.contentInput]}
+            isCode
+            style={styles.contentInput}
             value={content}
             onChangeText={setContent}
             placeholder="Paste your code, query, or script here…"
-            placeholderTextColor={colors.text.placeholder}
             multiline
             textAlignVertical="top"
             accessibilityLabel="Snippet content"
@@ -120,29 +109,21 @@ export function AddSnippetModal({visible, titleInputRef, onClose, onSave}: Props
         </ScrollView>
 
         <View style={styles.actions}>
-          <TouchableOpacity
+          <ActionButton
             testID="snippets.add.cancel"
-            style={styles.cancelButton}
+            label="Cancel"
+            accessibilityLabel="Cancel creating snippet"
+            tone="secondary"
             onPress={resetAndClose}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Cancel creating snippet">
-            <Text style={styles.cancelText}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
+          />
+          <ActionButton
             testID="snippets.add.save"
-            style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
-            onPress={handleSave}
-            activeOpacity={canSave ? 0.7 : 1}
-            disabled={!canSave}
-            accessibilityRole="button"
+            label="Save Snippet"
             accessibilityLabel="Save snippet"
-            accessibilityState={{disabled: !canSave}}>
-            <Text
-              style={[styles.saveText, !canSave && styles.saveTextDisabled]}>
-              Save Snippet
-            </Text>
-          </TouchableOpacity>
+            tone="primary"
+            isDisabled={!canSave}
+            onPress={handleSave}
+          />
         </View>
       </View>
     </View>
@@ -162,10 +143,10 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 540,
     maxHeight: '85%',
-    backgroundColor: colors.bg.elevated,
+    backgroundColor: colors.bg.raised,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: colors.border.highlight,
+    borderColor: colors.border.default,
     padding: spacing.xxl,
     shadowColor: '#000000',
     shadowOffset: {width: 0, height: 8},
@@ -186,57 +167,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs + spacing.xxs,
     marginTop: spacing.md,
   },
-  input: {
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border.default,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + spacing.xxs,
-    ...typography.body,
-    color: colors.text.secondary,
-  },
   contentInput: {
     minHeight: 160,
-    ...typography.code,
   },
   actions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    gap: spacing.sm + spacing.xxs,
+    gap: spacing.sm,
     marginTop: spacing.xl,
-  },
-  cancelButton: {
-    paddingHorizontal: spacing.lg,
-    minHeight: MIN_TAP_TARGET,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: radii.md,
-    backgroundColor: colors.bg.surface,
-    borderWidth: 1,
-    borderColor: colors.border.default,
-  },
-  cancelText: {
-    ...typography.bodyBold,
-    color: colors.text.tertiary,
-  },
-  saveButton: {
-    paddingHorizontal: spacing.xl,
-    minHeight: MIN_TAP_TARGET,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: radii.md,
-    backgroundColor: colors.accent.deep,
-    borderWidth: 0,
-  },
-  saveButtonDisabled: {
-    opacity: 0.5,
-  },
-  saveText: {
-    ...typography.bodyBold,
-    color: '#FFFFFF',
-  },
-  saveTextDisabled: {
-    color: '#FFFFFF',
   },
 });

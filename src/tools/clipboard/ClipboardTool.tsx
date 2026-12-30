@@ -70,7 +70,7 @@ function Clipboard(): React.JSX.Element {
             testID="clipboard.header.clearAll"
             label="Clear All"
             accessibilityLabel="Clear all clipboard history"
-            tone="danger"
+            tone="quiet"
             onPress={confirmClearAll}
           />
         )}
@@ -97,10 +97,9 @@ function Clipboard(): React.JSX.Element {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.bg.primary,
+    backgroundColor: colors.bg.window,
   },
   content: {
     flex: 1,
-    backgroundColor: colors.bg.secondary,
   },
 });

@@ -143,7 +143,6 @@ function DetailPlaceholder() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg.secondary,
   },
   splitPane: {
     flex: 1,
@@ -151,6 +150,7 @@ const styles = StyleSheet.create({
   },
   masterPane: {
     flex: 0.35,
+    backgroundColor: colors.bg.sidebar,
     borderRightWidth: 1,
     borderRightColor: colors.border.default,
   },
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.border.subtle,
+    backgroundColor: colors.border.default,
     marginHorizontal: spacing.lg,
   },
   detailPlaceholder: {
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   },
   detailPlaceholderText: {
     ...typography.caption,
-    color: colors.text.placeholder,
+    color: colors.text.tertiary,
   },
   emptyState: {
     flex: 1,
@@ -186,11 +186,11 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     ...typography.heading,
-    color: colors.text.tertiary,
+    color: colors.text.secondary,
     marginBottom: spacing.xs + spacing.xxs,
   },
   emptySubtitle: {
     ...typography.caption,
-    color: colors.text.placeholder,
+    color: colors.text.tertiary,
   },
 });
