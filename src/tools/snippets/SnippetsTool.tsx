@@ -64,6 +64,10 @@ function Snippets(): React.JSX.Element {
         }
       },
       onArrowNavigation: (direction: 'up' | 'down') => {
+        // Moving the selection behind the sheet or dialog would throw away an unsaved edit.
+        if (isShortcutsHelpOpen || screenRef.current?.isAddDialogOpen?.()) {
+          return;
+        }
         if (direction === 'down') {
           screenRef.current?.navigateDown?.();
         } else {

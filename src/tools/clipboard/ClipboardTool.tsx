@@ -43,6 +43,10 @@ function Clipboard(): React.JSX.Element {
         }
       },
       onArrowNavigation: (direction: 'up' | 'down') => {
+        // Moving the selection behind the sheet would throw away an unsaved edit.
+        if (isShortcutsHelpOpen) {
+          return;
+        }
         if (direction === 'down') {
           screenRef.current?.navigateDown?.();
         } else {
