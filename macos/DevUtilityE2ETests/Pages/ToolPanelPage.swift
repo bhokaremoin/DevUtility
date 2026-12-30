@@ -64,6 +64,18 @@ extension ToolPanelPage {
     return settings
   }
 
+  // MARK: - Title bar
+
+  var title: XCUIElement { element("header.title") }
+
+  /// The red button macOS draws in the window's top-left corner.
+  var closeButton: XCUIElement { window.buttons[XCUIIdentifierCloseWindow] }
+
+  /// The yellow and green buttons, which the panels do not offer.
+  var minimizeAndZoomButtons: [XCUIElement] {
+    [XCUIIdentifierMinimizeWindow, XCUIIdentifierZoomWindow, XCUIIdentifierFullScreenWindow].map { window.buttons[$0] }
+  }
+
   // MARK: - Shortcuts help sheet
 
   var helpButton: XCUIElement { element("\(Self.toolId).header.help") }

@@ -6,8 +6,6 @@ struct SnippetsPanel: ToolPanelPage {
 
   var searchField: XCUIElement { element("snippets.search") }
 
-  var closeButton: XCUIElement { element("snippets.header.close") }
-
   var isShown: Bool { searchField.exists }
 
   var isSearchFocused: Bool { (searchField.value(forKey: "hasKeyboardFocus") as? Bool) == true }
@@ -78,7 +76,19 @@ struct SnippetsPanel: ToolPanelPage {
 
   var detailEditor: XCUIElement { element("snippets.detail.editor") }
 
+  var detailText: String { (detailEditor.value as? String) ?? "" }
+
   var isAddDialogOpen: Bool { element("snippets.add.title").exists }
+
+  private var addDialogTitleField: XCUIElement { element("snippets.add.title") }
+
+  var addDialogTitle: String { (addDialogTitleField.value as? String) ?? "" }
+
+  func waitUntilAddDialogTitleIsFocused(file: StaticString = #filePath, line: UInt = #line) {
+    Wait.until("the add dialog's title is focused", file: file, line: line) {
+      self.isAddDialogOpen && (self.addDialogTitleField.value(forKey: "hasKeyboardFocus") as? Bool) == true
+    }
+  }
 
   func replaceDetailText(with text: String) {
     detailEditor.focus()
@@ -116,6 +126,8 @@ struct AddSnippetDialog {
     if !tags.isEmpty { element("snippets.add.tags").typeAfterFocusing(tags) }
     if !content.isEmpty { element("snippets.add.content").typeAfterFocusing(content) }
   }
+
+  func pressDownArrowInContent() { element("snippets.add.content").typeKey(.downArrow, modifierFlags: []) }
 
   var saveButton: XCUIElement { element("snippets.add.save") }
 

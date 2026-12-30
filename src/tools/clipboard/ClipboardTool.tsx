@@ -43,12 +43,17 @@ function Clipboard(): React.JSX.Element {
         }
       },
       onArrowNavigation: (direction: 'up' | 'down') => {
+        // Moving the selection behind the sheet would throw away an unsaved edit.
+        if (isShortcutsHelpOpen) {
+          return;
+        }
         if (direction === 'down') {
           screenRef.current?.navigateDown?.();
         } else {
           screenRef.current?.navigateUp?.();
         }
       },
+      onShowShortcuts: () => setIsShortcutsHelpOpen(true),
     }),
     [isShortcutsHelpOpen],
   );
@@ -69,7 +74,7 @@ function Clipboard(): React.JSX.Element {
             testID="clipboard.header.clearAll"
             label="Clear All"
             accessibilityLabel="Clear all clipboard history"
-            tone="danger"
+            tone="quiet"
             onPress={confirmClearAll}
           />
         )}
@@ -96,10 +101,9 @@ function Clipboard(): React.JSX.Element {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.bg.primary,
+    backgroundColor: colors.bg.window,
   },
   content: {
     flex: 1,
-    backgroundColor: colors.bg.secondary,
   },
 });

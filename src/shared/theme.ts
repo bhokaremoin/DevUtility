@@ -1,54 +1,48 @@
 // ---------------------------------------------------------------------------
-// Colors
+// Colors: "slate and indigo"
 // ---------------------------------------------------------------------------
-// Background surfaces use pure neutral grays — no color cast. Each level
-// steps ~8 points lighter to create clear, legible elevation without shadows.
-// Borders are alpha-white so they adapt to any surface automatically.
-// Accent: Dracula-theme Cyan — distinctive, avoids generic Apple Blue, and
-// reads cleanly against neutral dark surfaces (VS Code Dracula palette).
+// Blue-grey surfaces with one indigo accent for selection, focus and the main
+// button. The accent has separate fill and text values because no single color
+// is readable as both on a dark surface. __tests__/themeContrast.test.ts holds
+// every pair to WCAG contrast. bg.header is repeated in WindowStyle.swift.
 // ---------------------------------------------------------------------------
 export const colors = {
   bg: {
-    primary:   '#0C0C0C',   // near-black — no hue cast
-    secondary: '#141414',   // +8
-    elevated:  '#1C1C1C',   // panels, cards — matches macOS window bg
-    surface:   '#252525',   // inputs, code editors
-    hover:     '#2F2F2F',   // hover / pressed state
+    window:  '#1E2128',   // detail pane, Settings page
+    sidebar: '#252932',   // master list
+    header:  '#252932',
+    raised:  '#2C313B',   // dialogs, secondary buttons
+    field:   '#181B21',   // search, editors
+    muted:   '#343A46',   // key caps, disabled buttons
   },
 
   border: {
-    subtle:    '#FFFFFF0A',  //  4% white — hairline dividers
-    default:   '#FFFFFF16',  //  9% white — default strokes
-    strong:    '#FFFFFF28',  // 16% white — emphasized edges
-    highlight: '#FFFFFF3C',  // 24% white — modal card edges
+    default: '#3A404C',   // dividers
+    strong:  '#727C90',   // field and button edges
   },
 
   text: {
-    primary:     '#FFFFFF',
-    secondary:   '#E8E8E8',
-    tertiary:    '#9A9A9A',
-    placeholder: '#5C5C5C',
+    primary:   '#F0F2F5',
+    secondary: '#CDD2DB',
+    tertiary:  '#ABB3C0',   // previews, placeholders, counts
   },
 
-  // Dracula-theme Cyan accent — the iconic #8BE9FD used across VS Code's
-  // most popular dark theme. primary/muted/border use the bright cyan for
-  // labels and tints; deep uses Cyan-600 (#0891B2) as the solid CTA fill
-  // so white button text hits the 4.5:1 contrast minimum.
   accent: {
-    primary: '#8BE9FD',    // Dracula Cyan — labels, icons, selected text
-    deep:    '#0891B2',    // Cyan-600 — solid CTA button background
-    muted:   '#8BE9FD12', // 7% — row selection background
-    border:  '#8BE9FD44', // 27% — selection / focus border
+    fill:      '#4C63D2',   // main button, selection bar
+    onFill:    '#FFFFFF',
+    text:      '#A3B4FF',   // text buttons, tags
+    selection: '#35406B',   // selected row, tag and selected-text background
+    focus:     '#8398FF',   // focused field outline, text cursor
   },
 
   semantic: {
-    success:   '#34D399',   // Tailwind Emerald-400
-    successBg: '#34D39918', // 9%
-    danger:    '#F87171',   // Tailwind Red-400
-    dangerBg:  '#F8717118', // 9%
+    success:   '#6CCB9A',
+    successBg: '#24392F',
+    danger:    '#FF9592',
+    dangerBg:  '#43292D',
   },
 
-  overlay: 'rgba(0, 0, 0, 0.78)',
+  overlay: 'rgba(10, 12, 16, 0.6)',
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -74,6 +68,7 @@ export const typography = {
   heading: {fontSize: 17, fontWeight: '600' as const, letterSpacing: -0.1},
   body:    {fontSize: 14, fontWeight: '400' as const, lineHeight: 21},
   bodyBold: {fontSize: 14, fontWeight: '600' as const},
+  button:  {fontSize: 13, fontWeight: '600' as const},
   caption: {fontSize: 12, fontWeight: '500' as const, letterSpacing: 0.1},
   code:    {fontSize: 12, fontFamily: 'Menlo', lineHeight: 19},
   small:   {fontSize: 11, fontWeight: '600' as const, letterSpacing: 0.2},
@@ -95,8 +90,13 @@ export const radii = {
   pill: 999,
 } as const;
 
-/** Header height — macOS toolbar standard. */
-export const HEADER_HEIGHT = 52;
+/** Where macOS centres the window's close button, from the window's top edge. */
+export const CLOSE_BUTTON_CENTER_Y = 16;
 
-/** Minimum touch target dimension (44 pt) per Apple HIG. */
-export const MIN_TAP_TARGET = 44;
+/** Where header content can start without covering the window's close button. */
+export const CLOSE_BUTTON_CLEARANCE = 36;
+
+export const HEADER_HEIGHT = 36;
+
+/** Height of a regular macOS push button. */
+export const BUTTON_HEIGHT = 28;

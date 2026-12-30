@@ -24,18 +24,18 @@
 
 // MARK: - Onboarding
 
-static NSString *const HasShownMultiToolOnboardingKey = @"hasShownMultiToolOnboarding";
+static NSString *const HasShownDevUtilityKeyOnboardingKey = @"hasShownDevUtilityKeyOnboarding";
 
-// The first launch after the update to separate tools opens Settings once, so the new per-tool
-// shortcuts are seen; later launches open nothing.
-- (void)showMultiToolOnboardingIfNeeded
+// The first launch after the update that added the DevUtility key opens Settings once, because the
+// key takes ⌘' from every other app and can be changed there; later launches open nothing.
+- (void)showDevUtilityKeyOnboardingIfNeeded
 {
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-  if ([self isE2EFlagSet:@"--e2e-skip-onboarding"] || [defaults boolForKey:HasShownMultiToolOnboardingKey]) {
+  if ([self isE2EFlagSet:@"--e2e-skip-onboarding"] || [defaults boolForKey:HasShownDevUtilityKeyOnboardingKey]) {
     return;
   }
   [[SettingsWindowController shared] showWithOpenedFromToolId:nil];
-  [defaults setBool:YES forKey:HasShownMultiToolOnboardingKey];
+  [defaults setBool:YES forKey:HasShownDevUtilityKeyOnboardingKey];
 }
 
 // MARK: - Lifecycle
@@ -45,7 +45,7 @@ static NSString *const HasShownMultiToolOnboardingKey = @"hasShownMultiToolOnboa
   NSDictionary *initialProperties = @{@"isE2EReset": @([self isE2EResetRequested])};
   if ([self isE2EResetRequested]) {
     [GlobalShortcutModule resetShortcutsForE2E];
-    [[NSUserDefaults standardUserDefaults] removeObjectForKey:HasShownMultiToolOnboardingKey];
+    [[NSUserDefaults standardUserDefaults] removeObjectForKey:HasShownDevUtilityKeyOnboardingKey];
   }
 
   // RCTAppDelegate starts the bridge and puts the first tool's root view in a default window.
@@ -64,10 +64,12 @@ static NSString *const HasShownMultiToolOnboardingKey = @"hasShownMultiToolOnboa
     return [self.rootViewFactory viewWithModuleName:moduleName initialProperties:initialProperties];
   }];
 
+  [[DevUtilityKeyController shared] setUp];
+
   NSView *settingsRootView = [self.rootViewFactory viewWithModuleName:@"Settings" initialProperties:@{}];
   [[SettingsWindowController shared] setUpWithRootView:settingsRootView];
 
-  [self showMultiToolOnboardingIfNeeded];
+  [self showDevUtilityKeyOnboardingIfNeeded];
 }
 
 - (NSView *)takeRootViewFromDefaultWindow

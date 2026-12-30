@@ -1,7 +1,7 @@
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity} from 'react-native';
 import {ClipboardItem} from '../../shared/types';
-import {colors, spacing, typography, radii} from '../../shared/theme';
+import {colors, spacing, typography} from '../../shared/theme';
 import {MAX_DISPLAY_LENGTH} from '../../shared/constants';
 import {truncateText} from '../../shared/utils';
 
@@ -49,7 +49,7 @@ export function ClipMasterRow({
       </Text>
       <TouchableOpacity
         testID={`${testIDPrefix}.copy`}
-        style={[styles.rowCopyBtn, isCopied && styles.rowCopyBtnCopied]}
+        style={styles.rowCopyBtn}
         onPress={() => onCopy(item)}
         activeOpacity={0.7}
         accessibilityRole="button"
@@ -76,8 +76,8 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
   },
   rowSelected: {
-    backgroundColor: colors.accent.muted,
-    borderLeftColor: colors.accent.primary,
+    backgroundColor: colors.accent.selection,
+    borderLeftColor: colors.accent.fill,
   },
   rowText: {
     flex: 1,
@@ -88,20 +88,12 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
   },
   rowCopyBtn: {
-    paddingHorizontal: spacing.sm + spacing.xxs,
+    paddingHorizontal: spacing.xs,
     paddingVertical: spacing.xs,
-    borderRadius: radii.sm,
-    backgroundColor: colors.bg.surface,
-    borderWidth: 1,
-    borderColor: colors.border.default,
-  },
-  rowCopyBtnCopied: {
-    backgroundColor: colors.semantic.successBg,
-    borderColor: colors.semantic.success,
   },
   rowCopyText: {
     ...typography.small,
-    color: colors.text.secondary,
+    color: colors.text.tertiary,
   },
   rowCopyTextCopied: {
     color: colors.semantic.success,

@@ -1,7 +1,7 @@
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {Snippet} from '../../shared/types';
-import {colors, spacing, typography, radii} from '../../shared/theme';
+import {colors, spacing, typography} from '../../shared/theme';
 
 /**
  * Renders a single snippet row in the master list.
@@ -41,7 +41,7 @@ export function SnippetRow({
         <Text
           testID={`${testIDPrefix}.title`}
           accessible
-          style={[styles.rowTitle, isSelected && styles.rowTitleSelected]}
+          style={styles.rowTitle}
           numberOfLines={1}>
           {snippet.title}
         </Text>
@@ -51,7 +51,7 @@ export function SnippetRow({
       </View>
       <TouchableOpacity
         testID={`${testIDPrefix}.copy`}
-        style={[styles.rowCopyBtn, isCopied && styles.rowCopyBtnCopied]}
+        style={styles.rowCopyBtn}
         onPress={() => onCopy(snippet)}
         activeOpacity={0.7}
         accessibilityRole="button"
@@ -78,8 +78,8 @@ const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
   },
   rowSelected: {
-    backgroundColor: colors.accent.muted,
-    borderLeftColor: colors.accent.primary,
+    backgroundColor: colors.accent.selection,
+    borderLeftColor: colors.accent.fill,
   },
   rowContent: {
     flex: 1,
@@ -89,28 +89,17 @@ const styles = StyleSheet.create({
     ...typography.bodyBold,
     color: colors.text.primary,
   },
-  rowTitleSelected: {
-    color: colors.accent.primary,
-  },
   rowPreview: {
     ...typography.code,
-    color: colors.text.placeholder,
+    color: colors.text.tertiary,
   },
   rowCopyBtn: {
-    paddingHorizontal: spacing.sm + spacing.xxs,
+    paddingHorizontal: spacing.xs,
     paddingVertical: spacing.xs,
-    borderRadius: radii.sm,
-    backgroundColor: colors.bg.surface,
-    borderWidth: 1,
-    borderColor: colors.border.default,
-  },
-  rowCopyBtnCopied: {
-    backgroundColor: colors.semantic.successBg,
-    borderColor: colors.semantic.success,
   },
   rowCopyText: {
     ...typography.small,
-    color: colors.text.secondary,
+    color: colors.text.tertiary,
   },
   rowCopyTextCopied: {
     color: colors.semantic.success,

@@ -192,6 +192,148 @@ final class PanelBehaviorTests: XCTestCase {
     snippets.waitUntilHidden()
   }
 
+  // MARK: - The title bar
+
+  func test_clipboardsCloseButtonClosesItAndGivesTheKeyboardBack() {
+    assertCloseButtonClosesAndGivesTheKeyboardBack(clipboard, shortcutKey: "v")
+  }
+
+  func test_snippetsCloseButtonGivesTheKeyboardBack() {
+    assertCloseButtonClosesAndGivesTheKeyboardBack(snippets, shortcutKey: "s")
+  }
+
+  func test_closingSnippetsAfterSwitchingAppsReturnsToTheNewApp() {
+    OtherApp.bringFinderToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    OtherApp.bringToFront()
+    snippets.searchField.click()
+    Wait.until("the click activated DevUtility, so closing has to choose an app") { !OtherApp.isFrontmost }
+    Mouse.clickWithoutModifiers(snippets.closeButton)
+    snippets.waitUntilHidden()
+    Wait.until("the app switched to is in front again") { OtherApp.isFrontmost }
+    XCTAssertTrue(OtherApp.staysFrontmost(for: 1), "closing Snippets brought the earlier app forward")
+  }
+
+  func test_closingClipboardWithItsCloseButtonGivesTheKeyboardBackToSnippets() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    pressShortcut("v")
+    clipboard.waitUntilVisible()
+    Mouse.clickWithoutModifiers(clipboard.closeButton)
+    clipboard.waitUntilHidden()
+    Keyboard.type("nginx")
+    snippets.waitForSearchText("nginx")
+  }
+
+  func test_closingSettingsWithItsCloseButtonGivesTheKeyboardBackToTheOtherApp() {
+    let settings = useSettingsFromAnotherApp()
+    Mouse.clickWithoutModifiers(settings.closeButton)
+    settings.waitUntilHidden()
+    Wait.until("Calculator is frontmost again") { OtherApp.isFrontmost }
+  }
+
+  func test_closingSettingsWithCommandWGivesTheKeyboardBackToTheOtherApp() {
+    let settings = useSettingsFromAnotherApp()
+    pressCommandW()
+    settings.waitUntilHidden()
+    Wait.until("Calculator is frontmost again") { OtherApp.isFrontmost }
+  }
+
+  func test_closingSettingsLeavesTheKeyboardWithTheOtherAppWhileSnippetsIsOpen() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    clickTheOtherAppBesideSnippets()
+    DevUtilityKeyHint(app: app).choose(",")
+    let settings = SettingsWindow(app: app)
+    settings.waitUntilShown()
+    Mouse.clickWithoutModifiers(settings.closeButton)
+    settings.waitUntilHidden()
+    Keyboard.type("nginx")
+    XCTAssertTrue(snippets.searchTextStays("", for: 1), "closing Settings gave Snippets the keyboard")
+  }
+
+  func test_closingSettingsOpenedFromSnippetsGivesSnippetsTheKeyboardBack() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    Keyboard.press(",", modifiers: .maskCommand)
+    Keyboard.releaseCommand()
+    let settings = SettingsWindow(app: app)
+    settings.waitUntilShown()
+    settings.clickALabel()
+    Mouse.clickWithoutModifiers(settings.closeButton)
+    settings.waitUntilHidden()
+    Keyboard.type("nginx")
+    snippets.waitForSearchText("nginx")
+  }
+
+  func test_closingSettingsAfterGoingBackToTheOtherAppLeavesTheKeyboardThere() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    Keyboard.press(",", modifiers: .maskCommand)
+    Keyboard.releaseCommand()
+    let settings = SettingsWindow(app: app)
+    settings.waitUntilShown()
+    // Settings opens centered over the larger Snippets, so a point beside Snippets is beside both.
+    clickTheOtherAppBesideSnippets()
+    Mouse.clickWithoutModifiers(settings.closeButton)
+    settings.waitUntilHidden()
+    Keyboard.type("nginx")
+    XCTAssertTrue(snippets.searchTextStays("", for: 1), "closing Settings gave Snippets the keyboard")
+    Wait.until("the other app is in front") { OtherApp.isFrontmost }
+  }
+
+  // Settings switches the global shortcuts off for as long as it has the keyboard.
+  func test_closingClipboardWhileSettingsIsOpenBehindKeepsTheShortcutsWorking() {
+    let hint = DevUtilityKeyHint(app: app)
+    let settings = SettingsWindow(app: app)
+    OtherApp.bringToFront()
+    hint.choose(",")
+    settings.waitUntilShown()
+    Mouse.click(at: point(in: OtherApp.window.frame, outside: settings.window.frame))
+    hint.waitUntilTheDevUtilityKeyWorks()
+    Keyboard.press(.escape)
+    hint.waitUntilHidden()
+    pressShortcut("v")
+    clipboard.waitUntilVisible()
+    Keyboard.press(.escape)
+    clipboard.waitUntilHidden()
+    hint.pressDevUtilityKey()
+  }
+
+  func test_commandWClosesOnlyThePanelWithTheKeyboard() {
+    OtherApp.bringToFront()
+    pressShortcut("s")
+    snippets.waitUntilVisible()
+    pressShortcut("v")
+    clipboard.waitUntilVisible()
+    pressCommandW()
+    clipboard.waitUntilHidden()
+    XCTAssertTrue(snippets.staysVisible(for: 1), "⌘W in Clipboard also closed Snippets")
+    pressCommandW()
+    snippets.waitUntilHidden()
+    XCTAssertTrue(OtherApp.window.exists, "⌘W reached the app behind")
+  }
+
+  func test_titleSitsBesideTheCloseButton() {
+    snippets.open()
+    clipboard.open()
+    assertTitleSitsBesideTheCloseButton(of: snippets)
+    assertTitleSitsBesideTheCloseButton(of: clipboard)
+  }
+
+  func test_panelsOfferNoMinimizeOrZoomButton() {
+    snippets.open()
+    clipboard.open()
+    for button in snippets.minimizeAndZoomButtons + clipboard.minimizeAndZoomButtons {
+      XCTAssertFalse(button.exists, "\(button) is shown")
+    }
+  }
+
   func test_closingClipboardWhileSnippetsIsOpenLeavesTheKeyboardWithSnippets() {
     OtherApp.bringToFront()
     pressShortcut("s")
@@ -216,6 +358,19 @@ final class PanelBehaviorTests: XCTestCase {
     Keyboard.type("nginx")
     XCTAssertTrue(snippets.searchTextStays("", for: 1), "keys typed after clicking another app went into Snippets")
     XCTAssertTrue(snippets.isVisible, "the click closed Snippets")
+  }
+
+  func test_clickingAnotherAppTakesTheKeyboardFromSettings() {
+    let hint = DevUtilityKeyHint(app: app)
+    let settings = SettingsWindow(app: app)
+    OtherApp.bringToFront()
+    hint.choose(",")
+    settings.waitUntilShown()
+    XCTAssertTrue(OtherApp.isFrontmost, "opening Settings activated DevUtility, so the click would not be the one this spec is about")
+    Mouse.click(at: point(in: OtherApp.window.frame, outside: settings.window.frame))
+    // Settings switches the global shortcuts off for as long as it has the keyboard.
+    hint.waitUntilTheDevUtilityKeyWorks()
+    XCTAssertTrue(settings.isShown, "the click closed Settings")
   }
 
   func test_clickingSnippetsToCloseClipboardGivesSnippetsTheKeyboard() {
@@ -256,6 +411,42 @@ final class PanelBehaviorTests: XCTestCase {
 
   // MARK: - Helpers
 
+  private func assertCloseButtonClosesAndGivesTheKeyboardBack(
+    _ panel: some ToolPanelPage, shortcutKey: Character, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    OtherApp.bringToFront()
+    pressShortcut(shortcutKey)
+    panel.waitUntilVisible(file: file, line: line)
+    // The click makes DevUtility the active app, so closing has to hand the keyboard back.
+    Mouse.clickWithoutModifiers(panel.closeButton, file: file, line: line)
+    panel.waitUntilHidden(file: file, line: line)
+    Wait.until("the other app is in front again", file: file, line: line) { OtherApp.isFrontmost }
+    pressShortcut(shortcutKey)
+    panel.waitUntilVisible(file: file, line: line)
+  }
+
+  private func assertTitleSitsBesideTheCloseButton(of panel: some ToolPanelPage, file: StaticString = #filePath, line: UInt = #line) {
+    let title = panel.title.frame
+    let closeButton = panel.closeButton.frame
+    XCTAssertGreaterThan(title.minX, closeButton.maxX, "the title covers the close button", file: file, line: line)
+    XCTAssertEqual(title.midY, closeButton.midY, accuracy: 2, "the title and the close button are not on one line", file: file, line: line)
+  }
+
+  private func useSettingsFromAnotherApp() -> SettingsWindow {
+    OtherApp.bringToFront()
+    DevUtilityKeyHint(app: app).choose(",")
+    let settings = SettingsWindow(app: app)
+    settings.waitUntilShown()
+    settings.clickALabel()
+    Wait.until("the click activated DevUtility") { !OtherApp.isFrontmost }
+    return settings
+  }
+
+  private func pressCommandW() {
+    Keyboard.press("w", modifiers: .maskCommand)
+    Keyboard.releaseCommand()
+  }
+
   /// The other app is already frontmost while Snippets has the keyboard, so this click activates
   /// nothing: only the click itself can take the keyboard back from Snippets.
   private func clickTheOtherAppBesideSnippets() {
@@ -269,17 +460,18 @@ final class PanelBehaviorTests: XCTestCase {
     clipboard.waitUntilVisible()
   }
 
-  /// A point just inside one corner of `frame` that is not covered by `other`.
+  /// A point just inside one corner of the part of `frame` above the Dock that `other` does not cover.
   private func point(in frame: CGRect, outside other: CGRect, file: StaticString = #filePath, line: UInt = #line) -> CGPoint {
     let inset: CGFloat = 8
+    let visible = frame.intersection(Screen.visibleFrame)
     let corners = [
-      CGPoint(x: frame.maxX - inset, y: frame.maxY - inset),
-      CGPoint(x: frame.minX + inset, y: frame.maxY - inset),
-      CGPoint(x: frame.maxX - inset, y: frame.minY + inset),
-      CGPoint(x: frame.minX + inset, y: frame.minY + inset),
+      CGPoint(x: visible.maxX - inset, y: visible.maxY - inset),
+      CGPoint(x: visible.minX + inset, y: visible.maxY - inset),
+      CGPoint(x: visible.maxX - inset, y: visible.minY + inset),
+      CGPoint(x: visible.minX + inset, y: visible.minY + inset),
     ]
     guard let corner = corners.first(where: { !other.contains($0) }) else {
-      XCTFail("every corner of \(frame) is covered by \(other)", file: file, line: line)
+      XCTFail("every visible corner of \(frame) is covered by \(other)", file: file, line: line)
       return .zero
     }
     return corner

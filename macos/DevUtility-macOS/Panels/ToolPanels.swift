@@ -23,14 +23,31 @@ import Cocoa
     controllers.first { $0.tool.id == toolId }
   }
 
+  /// The tool panel that has the keyboard, if any.
+  var keyPanel: ToolPanel? {
+    controllers.first { $0.panel.isKeyWindow }?.panel
+  }
+
   func keyPanel(excluding toolId: String) -> ToolPanel? {
     controllers.first { $0.tool.id != toolId && $0.panel.isKeyWindow }?.panel
   }
 
   func whileOtherPanelsRefuseKey(excluding toolId: String, _ action: () -> Void) {
-    let otherPanels = controllers.filter { $0.tool.id != toolId }.map(\.panel)
-    otherPanels.forEach { $0.refusesKey = true }
-    defer { otherPanels.forEach { $0.refusesKey = false } }
+    refuseKey(controllers.filter { $0.tool.id != toolId }.map(\.panel), while: action)
+  }
+
+  func whileToolPanelsRefuseKey(_ action: () -> Void) {
+    refuseKey(controllers.map(\.panel), while: action)
+  }
+
+  private func refuseKey(_ panels: [ToolPanel], while action: () -> Void) {
+    let settings = SettingsWindowController.shared.window
+    panels.forEach { $0.refusesKey = true }
+    settings.refusesKey = true
+    defer {
+      panels.forEach { $0.refusesKey = false }
+      settings.refusesKey = false
+    }
     action()
   }
 

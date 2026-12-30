@@ -4,18 +4,18 @@ struct ShortcutBinding: Equatable {
   let modifiers: UInt
 }
 
-/// The shortcut library fires every handler bound to the same keys, so two tools must never share
-/// a shortcut: the tool that takes it wins, and the others lose it.
+/// The shortcut library fires every handler bound to the same keys, so two shortcuts must never
+/// share keys: the one that takes them wins, and the others lose them.
 enum ShortcutConflictResolver {
-  static func toolsToClear(
+  static func idsToClear(
     assigning binding: ShortcutBinding?,
-    to toolId: String,
-    current: [(toolId: String, binding: ShortcutBinding?)]
+    to id: String,
+    current: [(id: String, binding: ShortcutBinding?)]
   ) -> [String] {
     guard let binding else { return [] }
 
     return current
-      .filter { $0.toolId != toolId && $0.binding == binding }
-      .map(\.toolId)
+      .filter { $0.id != id && $0.binding == binding }
+      .map(\.id)
   }
 }

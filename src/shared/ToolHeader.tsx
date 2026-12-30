@@ -1,6 +1,14 @@
 import React from 'react';
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import {colors, spacing, typography, radii, MIN_TAP_TARGET, HEADER_HEIGHT} from './theme';
+import {
+  BUTTON_HEIGHT,
+  CLOSE_BUTTON_CENTER_Y,
+  CLOSE_BUTTON_CLEARANCE,
+  HEADER_HEIGHT,
+  colors,
+  spacing,
+  typography,
+} from './theme';
 
 interface ToolHeaderProps {
   title: string;
@@ -10,7 +18,7 @@ interface ToolHeaderProps {
 export function ToolHeader({title, children}: ToolHeaderProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.title} accessibilityRole="header">
+      <Text testID="header.title" accessible style={styles.title} accessibilityRole="header">
         {title}
       </Text>
       <View style={styles.actions}>{children}</View>
@@ -24,14 +32,14 @@ interface HeaderButtonProps {
   accessibilityLabel: string;
   onPress: () => void;
   // Text-only buttons, as macOS toolbars do: the colour alone says how routine the action is.
-  tone: 'danger' | 'accent' | 'quiet';
+  tone: 'accent' | 'quiet';
 }
 
 export function HeaderButton({testID, label, accessibilityLabel, onPress, tone}: HeaderButtonProps) {
   return (
     <TouchableOpacity
       testID={testID}
-      style={tone === 'quiet' ? styles.iconButton : styles.textButton}
+      style={styles.button}
       onPress={onPress}
       activeOpacity={0.7}
       accessibilityRole="button"
@@ -41,55 +49,47 @@ export function HeaderButton({testID, label, accessibilityLabel, onPress, tone}:
   );
 }
 
+const BORDER_WIDTH = 1;
+
 const styles = StyleSheet.create({
   container: {
     height: HEADER_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    backgroundColor: colors.bg.primary,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.subtle,
+    paddingLeft: CLOSE_BUTTON_CLEARANCE,
+    paddingRight: spacing.sm,
+    // Centers the title and the actions on the close button, which macOS places itself.
+    paddingBottom: HEADER_HEIGHT - 2 * CLOSE_BUTTON_CENTER_Y - BORDER_WIDTH,
+    backgroundColor: colors.bg.header,
+    borderBottomWidth: BORDER_WIDTH,
+    borderBottomColor: colors.border.default,
   },
   title: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.text.secondary,
-    letterSpacing: 0.5,
+    ...typography.bodyBold,
+    color: colors.text.primary,
   },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.xs,
   },
-  textButton: {
-    minHeight: MIN_TAP_TARGET - spacing.md,
+  button: {
+    height: BUTTON_HEIGHT,
+    minWidth: BUTTON_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: spacing.sm,
   },
-  iconButton: {
-    width: MIN_TAP_TARGET - spacing.sm,
-    height: MIN_TAP_TARGET - spacing.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: radii.md,
-  },
 });
 
 const labelStyles = StyleSheet.create({
-  danger: {
-    ...typography.caption,
-    color: colors.semantic.danger,
-  },
   accent: {
-    ...typography.bodyBold,
-    color: colors.accent.primary,
+    ...typography.button,
+    color: colors.accent.text,
   },
   quiet: {
-    fontSize: 16,
+    ...typography.button,
     color: colors.text.tertiary,
-    fontWeight: '600',
   },
 });

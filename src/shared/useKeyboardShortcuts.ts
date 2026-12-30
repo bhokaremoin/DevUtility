@@ -14,6 +14,10 @@ interface Handlers {
   onArrowNavigation: (direction: 'up' | 'down') => void;
   /** The tool's panel has just opened. */
   onPanelShown?: () => void;
+  /** `/` after the DevUtility key. */
+  onShowShortcuts: () => void;
+  /** `N` after the DevUtility key. */
+  onNewSnippet?: () => void;
 }
 
 interface ToolKeyEvent {
@@ -55,6 +59,16 @@ export function useKeyboardShortcuts(toolId: ToolId, handlers: Handlers) {
       emitter.addListener('onPanelShown', (event: ToolKeyEvent) => {
         if (isForThisTool(event)) {
           handlersRef.current.onPanelShown?.();
+        }
+      }),
+      emitter.addListener('onShowShortcuts', (event: ToolKeyEvent) => {
+        if (isForThisTool(event)) {
+          handlersRef.current.onShowShortcuts();
+        }
+      }),
+      emitter.addListener('onNewSnippet', (event: ToolKeyEvent) => {
+        if (isForThisTool(event)) {
+          handlersRef.current.onNewSnippet?.();
         }
       }),
       emitter.addListener('onArrowNavigation', (event: ToolKeyEvent & {direction: 'up' | 'down'}) => {

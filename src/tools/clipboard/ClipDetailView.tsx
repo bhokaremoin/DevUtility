@@ -1,13 +1,9 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {StyleSheet, Text, View} from 'react-native';
 import {ClipboardItem} from '../../shared/types';
-import {colors, spacing, typography, radii, MIN_TAP_TARGET} from '../../shared/theme';
+import {ActionButton} from '../../shared/ActionButton';
+import {ThemedTextInput} from '../../shared/ThemedTextInput';
+import {colors, spacing, typography} from '../../shared/theme';
 import {formatContentStats} from '../../shared/utils';
 
 /**
@@ -49,60 +45,39 @@ export function ClipDetailView({
 
   return (
     <View style={styles.detail}>
-      <View style={styles.detailHeader}>
-        <View style={styles.timestampChip}>
-          <Text style={styles.detailTimestamp}>{formattedTime}</Text>
-        </View>
-      </View>
-      <TextInput
+      <Text style={styles.timestamp}>{formattedTime}</Text>
+      <ThemedTextInput
         testID="clipboard.detail.editor"
-        style={styles.detailCodeInput}
+        isCode
+        style={styles.editor}
         value={draftContent}
         onChangeText={setDraftContent}
         multiline
         textAlignVertical="top"
         scrollEnabled
-        placeholderTextColor={colors.text.placeholder}
         onFocus={() => onEditorFocusChange(true)}
         onBlur={() => onEditorFocusChange(false)}
       />
-      <View style={styles.detailFooter}>
-        <Text style={styles.contentStats}>
+      <View style={styles.footer}>
+        <Text style={styles.contentStats} numberOfLines={1}>
           {formatContentStats(draftContent)}
         </Text>
-        <View style={styles.footerActions}>
-          <TouchableOpacity
-            testID="clipboard.detail.copy"
-            style={[
-              styles.detailCopyBtn,
-              isCopied && styles.detailCopyBtnCopied,
-            ]}
-            onPress={() => onCopy(item, draftContent)}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel={
-              isCopied ? 'Copied to clipboard' : 'Copy to clipboard'
-            }>
-            <Text
-              style={[
-                styles.detailCopyText,
-                isCopied && styles.detailCopyTextCopied,
-              ]}>
-              {isCopied ? 'Copied!' : 'Copy to Clipboard'}
-            </Text>
-          </TouchableOpacity>
-          {hasEdits && (
-            <TouchableOpacity
-              testID="clipboard.detail.save"
-              style={styles.detailSaveBtn}
-              onPress={() => onUpdate(item.id, draftContent)}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel="Save edits">
-              <Text style={styles.detailSaveText}>Save Edits</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+        {hasEdits && (
+          <ActionButton
+            testID="clipboard.detail.save"
+            label="Save"
+            accessibilityLabel="Save edits"
+            tone="secondary"
+            onPress={() => onUpdate(item.id, draftContent)}
+          />
+        )}
+        <ActionButton
+          testID="clipboard.detail.copy"
+          label={isCopied ? 'Copied!' : 'Copy'}
+          accessibilityLabel={isCopied ? 'Copied to clipboard' : 'Copy to clipboard'}
+          tone={isCopied ? 'success' : 'primary'}
+          onPress={() => onCopy(item, draftContent)}
+        />
       </View>
     </View>
   );
@@ -111,84 +86,25 @@ export function ClipDetailView({
 const styles = StyleSheet.create({
   detail: {
     flex: 1,
-  },
-  detailHeader: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border.subtle,
-  },
-  timestampChip: {
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.sm,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
-    alignSelf: 'flex-start',
-  },
-  detailTimestamp: {
-    ...typography.caption,
-    color: colors.text.placeholder,
-  },
-  detailCodeInput: {
-    flex: 1,
-    ...typography.code,
-    color: colors.text.secondary,
-    backgroundColor: colors.bg.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border.default,
     padding: spacing.lg,
-    marginHorizontal: spacing.xl,
-    marginTop: spacing.sm,
-    marginBottom: spacing.sm,
+    gap: spacing.sm,
+  },
+  timestamp: {
+    ...typography.caption,
+    color: colors.text.tertiary,
+  },
+  editor: {
+    flex: 1,
     minHeight: 120,
   },
-  detailFooter: {
-    padding: spacing.lg,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border.subtle,
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   contentStats: {
     ...typography.caption,
-    color: colors.text.placeholder,
-    marginBottom: spacing.sm,
-  },
-  footerActions: {
-    flexDirection: 'row',
-    gap: spacing.sm + spacing.xxs,
-  },
-  detailCopyBtn: {
+    color: colors.text.tertiary,
     flex: 1,
-    minHeight: MIN_TAP_TARGET,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: radii.md,
-    backgroundColor: colors.accent.deep,
-    borderWidth: 0,
-  },
-  detailCopyBtnCopied: {
-    backgroundColor: colors.semantic.success,
-  },
-  detailCopyText: {
-    ...typography.bodyBold,
-    color: '#FFFFFF',
-  },
-  detailCopyTextCopied: {
-    color: '#FFFFFF',
-  },
-  detailSaveBtn: {
-    minHeight: MIN_TAP_TARGET,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.md,
-    backgroundColor: colors.semantic.successBg,
-    borderWidth: 1,
-    borderColor: colors.semantic.success,
-  },
-  detailSaveText: {
-    ...typography.bodyBold,
-    color: colors.semantic.success,
   },
 });

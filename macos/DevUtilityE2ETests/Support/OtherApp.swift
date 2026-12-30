@@ -17,6 +17,15 @@ enum OtherApp {
 
   static var window: XCUIElement { XCUIApplication(bundleIdentifier: bundleIdentifier).windows.firstMatch }
 
+  /// Finder always runs, so it can be the app in front before `bringToFront()` switches away from it.
+  static func bringFinderToFront() {
+    let finder = "com.apple.finder"
+    XCUIApplication(bundleIdentifier: finder).activate()
+    Wait.until("Finder is frontmost", timeout: 10) {
+      NSWorkspace.shared.frontmostApplication?.bundleIdentifier == finder
+    }
+  }
+
   @discardableResult
   static func bringToFront() -> XCUIApplication {
     let app = XCUIApplication(bundleIdentifier: bundleIdentifier)

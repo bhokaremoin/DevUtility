@@ -1,4 +1,4 @@
-import React, {useMemo, useRef, useState} from 'react';
+import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 import {SnippetsScreen} from './SnippetsScreen';
 import {snippetsEscapeAction} from './snippetsEscape';
@@ -27,6 +27,11 @@ function Snippets(): React.JSX.Element {
   const [isShortcutsHelpOpen, setIsShortcutsHelpOpen] = useState(false);
   const screenRef = useRef<ScreenHandle>(null);
 
+  const openShortcutsHelp = useCallback(() => {
+    ToolPanel.endEditing('snippets');
+    setIsShortcutsHelpOpen(true);
+  }, []);
+
   const keyHandlers = useMemo(
     () => ({
       onCopyAction: () => screenRef.current?.copySelected?.(),
@@ -49,24 +54,35 @@ function Snippets(): React.JSX.Element {
         }
       },
       onSearch: () => screenRef.current?.focusSearch?.(),
-      // Ready for input: Snippets opens with its search focused, whatever had focus before.
-      onPanelShown: () => screenRef.current?.focusSearch?.(),
+      // Ready for input, whatever had focus before: the add dialog if it was left open, else search.
+      onPanelShown: () => {
+        const screen = screenRef.current;
+        if (screen?.isAddDialogOpen?.()) {
+          screen.focusAddDialog?.();
+        } else {
+          screen?.focusSearch?.();
+        }
+      },
       onArrowNavigation: (direction: 'up' | 'down') => {
+        // Moving the selection behind the sheet or dialog would throw away an unsaved edit.
+        if (isShortcutsHelpOpen || screenRef.current?.isAddDialogOpen?.()) {
+          return;
+        }
         if (direction === 'down') {
           screenRef.current?.navigateDown?.();
         } else {
           screenRef.current?.navigateUp?.();
         }
       },
+      onShowShortcuts: openShortcutsHelp,
+      onNewSnippet: () => {
+        setIsShortcutsHelpOpen(false);
+        screenRef.current?.openAddModal?.();
+      },
     }),
-    [isShortcutsHelpOpen],
+    [isShortcutsHelpOpen, openShortcutsHelp],
   );
   useKeyboardShortcuts('snippets', keyHandlers);
-
-  const openShortcutsHelp = () => {
-    ToolPanel.endEditing('snippets');
-    setIsShortcutsHelpOpen(true);
-  };
 
   return (
     <View style={styles.root}>
@@ -85,13 +101,6 @@ function Snippets(): React.JSX.Element {
           tone="quiet"
           onPress={openShortcutsHelp}
         />
-        <HeaderButton
-          testID="snippets.header.close"
-          label="✕"
-          accessibilityLabel="Close Snippets"
-          tone="quiet"
-          onPress={() => ToolPanel.hide('snippets')}
-        />
       </ToolHeader>
       <ShortcutsModal
         visible={isShortcutsHelpOpen}
@@ -108,10 +117,9 @@ function Snippets(): React.JSX.Element {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.bg.primary,
+    backgroundColor: colors.bg.window,
   },
   content: {
     flex: 1,
-    backgroundColor: colors.bg.secondary,
   },
 });

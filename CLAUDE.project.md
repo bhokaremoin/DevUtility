@@ -6,9 +6,10 @@ plus a Settings window. Spec: `docs/superpowers/specs/2026-10-21-multi-tool-pane
 
 - Native code is by feature: `Tools/` (the registry that declares each tool), `Panels/` (one
   `ToolPanelController` per tool, opening and closing rules), `Settings/`, `Bridge/` (React Native
-  modules). JS is by tool: `src/tools/<tool>/`, `src/settings/`, `src/shared/`.
-- Adding a tool: one `ToolRegistry` entry, a shortcut name in `Bridge/ToolShortcuts.swift`, its JS
-  root registered in `index.js` under the registry's `moduleName`, and an icon.
+  modules), `DevUtilityKey/` (⌘' followed by one more key). JS is by tool: `src/tools/<tool>/`, `src/settings/`, `src/shared/`.
+- Adding a tool: one `ToolRegistry` entry, a shortcut name in `Bridge/GlobalShortcuts.swift`, its JS
+  root registered in `index.js` under the registry's `moduleName`, and an icon. Its DevUtility key number
+  follows from the registry order; add it to `DEVUTILITY_KEY_SECTION` (`src/shared/shortcuts.ts`) for the help sheets.
 
 ## Setup
 
@@ -106,9 +107,21 @@ Gatekeeper warning. `build-release.sh` runs `scripts/release/sign-app.sh`, `nota
 - XCUITest's `rightClick()` on a status item times out waiting for a menu notification; use
   `Mouse.rightClick`, and find the icon menu's items by identifier (`statusMenu.*`), because the
   app menu has its own Settings… and Quit items.
+- The keys after the DevUtility key are global hotkeys registered for 2 seconds (`TemporaryHotKeys`),
+  so nothing takes the keyboard focus. Keys that are not a choice still go to the app in front.
 - A registered global shortcut swallows its keys before any window sees them, so Settings switches
   the tools' shortcuts off while it is the key window (`SettingsWindowController`). Recording or
   resetting a shortcut registers it again at once, so Settings switches them off after every change too.
 - A non-activating panel takes the keyboard even from another app's window. When a panel closes,
-  give the keyboard back only to where it was before it opened, never to whatever panel is visible.
+  give the keyboard back only to where it was before it opened, or to the app the user has switched to
+  since (`PanelPresenter`), never to whatever panel is visible.
+- The red button and ⌘W go through `windowShouldClose` (tool panels and Settings), which calls `hide()`
+  and returns `false`. Letting AppKit close a panel leaves the click monitors running and the
+  keyboard with DevUtility.
+- macOS places the window's close button; the header is laid out around it with `CLOSE_BUTTON_*` in
+  `src/shared/theme.ts`. All windows are dark in both system appearances (`Panels/WindowStyle.swift`),
+  which repeats the header color from `theme.ts`.
+- `patches/react-native-macos+*.patch` (applied by `patch-package` after `npm install`) makes text
+  fields report `onBlur`: React Native macOS 0.76.12 never does. Focus outlines and ↑/↓ after leaving an
+  editor depend on it. Drop it when an upgrade includes the fix.
 - Type definitions: `react-native` is mapped to `react-native-macos` in `tsconfig.json`.

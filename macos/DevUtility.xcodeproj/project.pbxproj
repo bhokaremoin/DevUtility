@@ -15,14 +15,17 @@
 		1A9260C4A457BA6E410B6E22 /* OutsideClickRuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30F426746B1CCE5C7CC58C3 /* OutsideClickRuleTests.swift */; };
 		23B6FE9745344DD28004B7C6 /* Mouse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88A17E1DBCE96C3E11976075 /* Mouse.swift */; };
 		28C8897ABF69151B8EEC0570 /* ToolRootViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59073ECFAD91970679520C80 /* ToolRootViews.swift */; };
+		295386C95669F44D3CF1FF94 /* GlobalShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF9C8DE7BC84EE3772CC1653 /* GlobalShortcuts.swift */; };
 		2B87E189957EC9B7882E947F /* KeyEventModuleBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 0E5429CB3044A249E7C1AAC6 /* KeyEventModuleBridge.m */; };
 		2EBF070B2A6E6F8D7DB503BD /* ToolDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DEC51B83A3F3E9CD7E06FA /* ToolDefinition.swift */; };
 		2F78FC520D3513906BA4B206 /* PanelPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8907796D47C7CB9E1093827 /* PanelPresenter.swift */; };
 		3299C50A91F3F1680E65BDD0 /* ToolPanelModuleBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 777DFF98A4A572EAC44F431A /* ToolPanelModuleBridge.m */; };
 		338FFCF097EBA4B6F6C22104 /* ToolPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 651D59305133BD3F88CB61BE /* ToolPanels.swift */; };
+		34F6E9657097009A244135B0 /* WindowStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 255681195CC11BB47CD7A0CA /* WindowStyle.swift */; };
 		37359FE9758096F4AC5A40A4 /* libPods-DevUtility-macOS.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 02F90F8E4D90D9291DD3F91A /* libPods-DevUtility-macOS.a */; };
+		3F24798AA23466BAC711C6FA /* DevUtilityKeyHint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF964C6E005F984A17027BA /* DevUtilityKeyHint.swift */; };
 		4270F4F1968239CA74D4173A /* MenuBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ADCEF1A1CB4A15BD5550EAA /* MenuBarTests.swift */; };
-		4ED35586A5284C5F31053FE8 /* ToolShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = F507E379CABF357B325AB5C5 /* ToolShortcuts.swift */; };
+		47B518E5272CDF87CB861B97 /* DevUtilityKeyChoiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417EF786AC70D98D451EB38D /* DevUtilityKeyChoiceTests.swift */; };
 		4F96C5A6E82BF9A056D26CA5 /* ToolPanelModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2038A9D1D730742A96AF8032 /* ToolPanelModule.swift */; };
 		5014281C3E368A10EEE419E8 /* PageObjectSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C70FAAD161AE16FE8D1187C /* PageObjectSmokeTests.swift */; };
 		5142014D2437B4B30078DB4F /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 5142014C2437B4B30078DB4F /* AppDelegate.mm */; };
@@ -30,14 +33,17 @@
 		514201552437B4B40078DB4F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 514201532437B4B40078DB4F /* Main.storyboard */; };
 		514201582437B4B40078DB4F /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 514201572437B4B40078DB4F /* main.m */; };
 		526B0EB03BA449C0EDB8442C /* ToolDefinition.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6DEC51B83A3F3E9CD7E06FA /* ToolDefinition.swift */; };
+		530D2BAB2021D076D666AE4E /* DevUtilityKeyHint.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0D29D69835CC0AAE4ECC1D /* DevUtilityKeyHint.swift */; };
 		547B1A837CAD2B7A97DB20D0 /* PanelFrameCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07386466F6C65B1EB21FC1DE /* PanelFrameCalculator.swift */; };
 		5AC18C37536CB8E105909106 /* PanelDismissal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 405B1EB18F1B208347C21D1A /* PanelDismissal.swift */; };
 		6074A04C5BA92B509F4637E0 /* ResetFlagTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D971F53C728C38A0172693A4 /* ResetFlagTests.swift */; };
 		65AC2862225DD6D407A9A100 /* OutsideClickRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10F5F2D41B2CDEE718CD8678 /* OutsideClickRule.swift */; };
+		6F954F9587BA0CB12DBC0273 /* DevUtilityKeyChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8D8EE80FD4DB0E3CB95DE7C /* DevUtilityKeyChoice.swift */; };
 		734781D6634385B72509FA22 /* ClipboardHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5670662FC42AA0FC47701C53 /* ClipboardHistoryTests.swift */; };
 		7F0A37443207622515531AAD /* KeyboardNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4B13E76C391B35BF5BC3421 /* KeyboardNavigationTests.swift */; };
 		8295E139C25E304526173EF3 /* AppLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23351A8825B9A54328E3CBB4 /* AppLauncher.swift */; };
 		8DF1DCD0D481CE83587E6472 /* ShortcutConflictResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A46DD6CF3AC6D3092421F9C8 /* ShortcutConflictResolver.swift */; };
+		94468109F914844C27DC8665 /* DevUtilityKeyController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3037AFB3AF02D05C962776F /* DevUtilityKeyController.swift */; };
 		961F759800AD27B0D87D5A09 /* GlobalShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F2D1B387ECEFC8A63A6AF61 /* GlobalShortcutTests.swift */; };
 		9A0827DD1DD4A44A38EEA82C /* ToolPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F63693C600976CB9A2E443F4 /* ToolPanelController.swift */; };
 		9B101D0C1EA3F6C040A5C9B1 /* SnippetsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64B262418B4A3539057BD7E4 /* SnippetsPanel.swift */; };
@@ -50,10 +56,12 @@
 		A4FEBADCC5FD7239DE350FC3 /* XCUIElement+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 156543116F4D53849AFB5136 /* XCUIElement+Text.swift */; };
 		AD797539670ED4C279477222 /* ClipboardPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79C1DF19033DC192837DCD96 /* ClipboardPanel.swift */; };
 		AF6F24B89050162B459B9F27 /* ToolRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368CD29EC7A39FD0AB9979BC /* ToolRegistryTests.swift */; };
+		BA891C8B8C953CABBDC47695 /* DevUtilityKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E16C515CFA959ED152B03D /* DevUtilityKeyTests.swift */; };
 		BB0001000000000000000007 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = CC0001000000000000000002 /* KeyboardShortcuts */; };
 		C5FBB1F6EB08E61ED9A7122E /* ShortcutRecorderViewManagerBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = FF77C29BAF772365458D1462 /* ShortcutRecorderViewManagerBridge.m */; };
 		C872BC57BC83F010BC32AB11 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF5E064F8643A7A4E366D62 /* SettingsWindow.swift */; };
 		CA1D68FEE49D1868478B99E0 /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6661BC4DF68FC5DE3D6D7B12 /* Screen.swift */; };
+		CADFF3E19E8BED552FFEC868 /* DevUtilityKeyChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8D8EE80FD4DB0E3CB95DE7C /* DevUtilityKeyChoice.swift */; };
 		CC4540E99CC868919117754F /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D382E70902E64DF335413EF /* SettingsWindowController.swift */; };
 		D0E437E821728A0649128AD1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 43EB1BCE8D00C2D564D36A9F /* PrivacyInfo.xcprivacy */; };
 		D3C4CBA17D4AA0195E42B72E /* ToolRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E83FB36127BC1930DCBC21C /* ToolRegistry.swift */; };
@@ -69,6 +77,7 @@
 		F020A4601B42E0CA4C723220 /* ShortcutRecorderViewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F7CB7AFBAB3F37B036DD707 /* ShortcutRecorderViewManager.swift */; };
 		F0E8645B0357AECECA2E6683 /* ToolRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E83FB36127BC1930DCBC21C /* ToolRegistry.swift */; };
 		F275631A3C86A0601DA9CF02 /* GlobalShortcutModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = F68A2572F0D10DD5B61A67CF /* GlobalShortcutModule.swift */; };
+		F2A085D2020D8EE434EF2C97 /* TemporaryHotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 351AC8A7911B84000C25F0D7 /* TemporaryHotKeys.swift */; };
 		F8B5B54302FC353EA3576B4D /* ToolPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C86A7797F223C0DED616C02D /* ToolPanel.swift */; };
 		FDBB0A226C25DDD6CB208DFA /* Wait.swift in Sources */ = {isa = PBXBuildFile; fileRef = 290E19018D40475772FDF3BB /* Wait.swift */; };
 /* End PBXBuildFile section */
@@ -97,11 +106,14 @@
 		2038A9D1D730742A96AF8032 /* ToolPanelModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolPanelModule.swift; sourceTree = "<group>"; };
 		23351A8825B9A54328E3CBB4 /* AppLauncher.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppLauncher.swift; sourceTree = "<group>"; };
 		23A4799A8790A3C6111108E1 /* ToolPanelPage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolPanelPage.swift; sourceTree = "<group>"; };
+		255681195CC11BB47CD7A0CA /* WindowStyle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WindowStyle.swift; sourceTree = "<group>"; };
 		290E19018D40475772FDF3BB /* Wait.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Wait.swift; sourceTree = "<group>"; };
 		32C5DA337FCB7F34C0AB3E87 /* KeyboardFocusTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyboardFocusTests.swift; sourceTree = "<group>"; };
+		351AC8A7911B84000C25F0D7 /* TemporaryHotKeys.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TemporaryHotKeys.swift; sourceTree = "<group>"; };
 		368CD29EC7A39FD0AB9979BC /* ToolRegistryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolRegistryTests.swift; sourceTree = "<group>"; };
 		3914121390036867674FB361 /* Pasteboard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Pasteboard.swift; sourceTree = "<group>"; };
 		405B1EB18F1B208347C21D1A /* PanelDismissal.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PanelDismissal.swift; sourceTree = "<group>"; };
+		417EF786AC70D98D451EB38D /* DevUtilityKeyChoiceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyChoiceTests.swift; sourceTree = "<group>"; };
 		43EB1BCE8D00C2D564D36A9F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		48062AB45E1C4241FEC355E1 /* LaunchTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
 		514201492437B4B30078DB4F /* DevUtility.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DevUtility.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -123,13 +135,16 @@
 		77D0304AE41E6F09A9E80F94 /* SnippetsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SnippetsTests.swift; sourceTree = "<group>"; };
 		79C1DF19033DC192837DCD96 /* ClipboardPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ClipboardPanel.swift; sourceTree = "<group>"; };
 		7F2D1B387ECEFC8A63A6AF61 /* GlobalShortcutTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GlobalShortcutTests.swift; sourceTree = "<group>"; };
+		7FF964C6E005F984A17027BA /* DevUtilityKeyHint.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyHint.swift; sourceTree = "<group>"; };
 		88A17E1DBCE96C3E11976075 /* Mouse.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Mouse.swift; sourceTree = "<group>"; };
 		8BB2D1C61E31F0FEB6673FC9 /* DevUtilityNativeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DevUtilityNativeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8EF8933463B01181FCF5C27A /* DevUtilityE2ETests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DevUtilityE2ETests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A3037AFB3AF02D05C962776F /* DevUtilityKeyController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyController.swift; sourceTree = "<group>"; };
 		A46DD6CF3AC6D3092421F9C8 /* ShortcutConflictResolver.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShortcutConflictResolver.swift; sourceTree = "<group>"; };
 		A8F5F26DDB07D6AFCAC99741 /* Pods-DevUtility-macOS.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DevUtility-macOS.release.xcconfig"; path = "Target Support Files/Pods-DevUtility-macOS/Pods-DevUtility-macOS.release.xcconfig"; sourceTree = "<group>"; };
 		A9836EED98CF4787348F4CAF /* Pods-DevUtility-macOS.e2e.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-DevUtility-macOS.e2e.xcconfig"; path = "Target Support Files/Pods-DevUtility-macOS/Pods-DevUtility-macOS.e2e.xcconfig"; sourceTree = "<group>"; };
 		AA0001000000000000000001 /* DevUtility-macOS-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "DevUtility-macOS-Bridging-Header.h"; sourceTree = "<group>"; };
+		AA0D29D69835CC0AAE4ECC1D /* DevUtilityKeyHint.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyHint.swift; sourceTree = "<group>"; };
 		AC7CBD03203626742CD31CA6 /* MenuBar.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MenuBar.swift; sourceTree = "<group>"; };
 		B30F426746B1CCE5C7CC58C3 /* OutsideClickRuleTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OutsideClickRuleTests.swift; sourceTree = "<group>"; };
 		B46355A765C85B7DA9496741 /* Keyboard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Keyboard.swift; sourceTree = "<group>"; };
@@ -139,17 +154,19 @@
 		C22019E1110D9FC97A1A1D6F /* ToolRootViewsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolRootViewsTests.swift; sourceTree = "<group>"; };
 		C86A7797F223C0DED616C02D /* ToolPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolPanel.swift; sourceTree = "<group>"; };
 		CB0DF0F3B4FD34C0531334E9 /* SettingsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
+		D4E16C515CFA959ED152B03D /* DevUtilityKeyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyTests.swift; sourceTree = "<group>"; };
 		D8907796D47C7CB9E1093827 /* PanelPresenter.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PanelPresenter.swift; sourceTree = "<group>"; };
 		D971F53C728C38A0172693A4 /* ResetFlagTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ResetFlagTests.swift; sourceTree = "<group>"; };
+		DF9C8DE7BC84EE3772CC1653 /* GlobalShortcuts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GlobalShortcuts.swift; sourceTree = "<group>"; };
 		E5BD863C348FE7DA1B292214 /* ShortcutConflictResolverTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShortcutConflictResolverTests.swift; sourceTree = "<group>"; };
 		E9E5E5EF204C3C33B042F3B1 /* KeyEventModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeyEventModule.swift; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F09605E128548FB7CCB14D38 /* PanelBehaviorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PanelBehaviorTests.swift; sourceTree = "<group>"; };
 		F42A2816C19C46A5A1A53AA5 /* OtherApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OtherApp.swift; sourceTree = "<group>"; };
-		F507E379CABF357B325AB5C5 /* ToolShortcuts.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolShortcuts.swift; sourceTree = "<group>"; };
 		F63693C600976CB9A2E443F4 /* ToolPanelController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolPanelController.swift; sourceTree = "<group>"; };
 		F68A2572F0D10DD5B61A67CF /* GlobalShortcutModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GlobalShortcutModule.swift; sourceTree = "<group>"; };
 		F6DEC51B83A3F3E9CD7E06FA /* ToolDefinition.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolDefinition.swift; sourceTree = "<group>"; };
+		F8D8EE80FD4DB0E3CB95DE7C /* DevUtilityKeyChoice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyChoice.swift; sourceTree = "<group>"; };
 		FF185CCC9FBE1355401B1E39 /* GlobalShortcutModuleBridge.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = GlobalShortcutModuleBridge.m; sourceTree = "<group>"; };
 		FF77C29BAF772365458D1462 /* ShortcutRecorderViewManagerBridge.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ShortcutRecorderViewManagerBridge.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -219,6 +236,7 @@
 				F63693C600976CB9A2E443F4 /* ToolPanelController.swift */,
 				651D59305133BD3F88CB61BE /* ToolPanels.swift */,
 				405B1EB18F1B208347C21D1A /* PanelDismissal.swift */,
+				255681195CC11BB47CD7A0CA /* WindowStyle.swift */,
 			);
 			name = Panels;
 			path = Panels;
@@ -249,6 +267,7 @@
 				510C59B4CDAD3F3E5D0A6B6F /* Settings */,
 				60D5DF4D952364B4D07C23E8 /* Tools */,
 				6027513C6021E8BEA8D5E6DD /* Bridge */,
+				CD9C2828708066ECFBAB3F4B /* DevUtilityKey */,
 			);
 			path = "DevUtility-macOS";
 			sourceTree = "<group>";
@@ -264,7 +283,7 @@
 				FF77C29BAF772365458D1462 /* ShortcutRecorderViewManagerBridge.m */,
 				2038A9D1D730742A96AF8032 /* ToolPanelModule.swift */,
 				777DFF98A4A572EAC44F431A /* ToolPanelModuleBridge.m */,
-				F507E379CABF357B325AB5C5 /* ToolShortcuts.swift */,
+				DF9C8DE7BC84EE3772CC1653 /* GlobalShortcuts.swift */,
 			);
 			name = Bridge;
 			path = Bridge;
@@ -284,6 +303,7 @@
 				32C5DA337FCB7F34C0AB3E87 /* KeyboardFocusTests.swift */,
 				F09605E128548FB7CCB14D38 /* PanelBehaviorTests.swift */,
 				48062AB45E1C4241FEC355E1 /* LaunchTests.swift */,
+				D4E16C515CFA959ED152B03D /* DevUtilityKeyTests.swift */,
 			);
 			name = Specs;
 			path = Specs;
@@ -370,6 +390,7 @@
 				79C1DF19033DC192837DCD96 /* ClipboardPanel.swift */,
 				64B262418B4A3539057BD7E4 /* SnippetsPanel.swift */,
 				23A4799A8790A3C6111108E1 /* ToolPanelPage.swift */,
+				AA0D29D69835CC0AAE4ECC1D /* DevUtilityKeyHint.swift */,
 			);
 			name = Pages;
 			path = Pages;
@@ -383,9 +404,22 @@
 				E5BD863C348FE7DA1B292214 /* ShortcutConflictResolverTests.swift */,
 				368CD29EC7A39FD0AB9979BC /* ToolRegistryTests.swift */,
 				C22019E1110D9FC97A1A1D6F /* ToolRootViewsTests.swift */,
+				417EF786AC70D98D451EB38D /* DevUtilityKeyChoiceTests.swift */,
 			);
 			name = DevUtilityNativeTests;
 			path = DevUtilityNativeTests;
+			sourceTree = "<group>";
+		};
+		CD9C2828708066ECFBAB3F4B /* DevUtilityKey */ = {
+			isa = PBXGroup;
+			children = (
+				F8D8EE80FD4DB0E3CB95DE7C /* DevUtilityKeyChoice.swift */,
+				A3037AFB3AF02D05C962776F /* DevUtilityKeyController.swift */,
+				7FF964C6E005F984A17027BA /* DevUtilityKeyHint.swift */,
+				351AC8A7911B84000C25F0D7 /* TemporaryHotKeys.swift */,
+			);
+			name = DevUtilityKey;
+			path = DevUtilityKey;
 			sourceTree = "<group>";
 		};
 		D32FB745F194794225243CC3 /* OS X */ = {
@@ -653,6 +687,8 @@
 				E4CFADBB3D9B1C3323AD55C5 /* PanelBehaviorTests.swift in Sources */,
 				CA1D68FEE49D1868478B99E0 /* Screen.swift in Sources */,
 				E382975C506F420E57467E5B /* LaunchTests.swift in Sources */,
+				530D2BAB2021D076D666AE4E /* DevUtilityKeyHint.swift in Sources */,
+				BA891C8B8C953CABBDC47695 /* DevUtilityKeyTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -683,13 +719,18 @@
 				C5FBB1F6EB08E61ED9A7122E /* ShortcutRecorderViewManagerBridge.m in Sources */,
 				4F96C5A6E82BF9A056D26CA5 /* ToolPanelModule.swift in Sources */,
 				3299C50A91F3F1680E65BDD0 /* ToolPanelModuleBridge.m in Sources */,
-				4ED35586A5284C5F31053FE8 /* ToolShortcuts.swift in Sources */,
 				2F78FC520D3513906BA4B206 /* PanelPresenter.swift in Sources */,
 				F8B5B54302FC353EA3576B4D /* ToolPanel.swift in Sources */,
 				9A0827DD1DD4A44A38EEA82C /* ToolPanelController.swift in Sources */,
 				338FFCF097EBA4B6F6C22104 /* ToolPanels.swift in Sources */,
 				5AC18C37536CB8E105909106 /* PanelDismissal.swift in Sources */,
 				07776D634EF65760CEF0BE42 /* ToolRootViews.swift in Sources */,
+				295386C95669F44D3CF1FF94 /* GlobalShortcuts.swift in Sources */,
+				6F954F9587BA0CB12DBC0273 /* DevUtilityKeyChoice.swift in Sources */,
+				94468109F914844C27DC8665 /* DevUtilityKeyController.swift in Sources */,
+				3F24798AA23466BAC711C6FA /* DevUtilityKeyHint.swift in Sources */,
+				F2A085D2020D8EE434EF2C97 /* TemporaryHotKeys.swift in Sources */,
+				34F6E9657097009A244135B0 /* WindowStyle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -708,6 +749,8 @@
 				8DF1DCD0D481CE83587E6472 /* ShortcutConflictResolver.swift in Sources */,
 				0C73760BD7A937346874170E /* ToolRootViewsTests.swift in Sources */,
 				28C8897ABF69151B8EEC0570 /* ToolRootViews.swift in Sources */,
+				47B518E5272CDF87CB861B97 /* DevUtilityKeyChoiceTests.swift in Sources */,
+				CADFF3E19E8BED552FFEC868 /* DevUtilityKeyChoice.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

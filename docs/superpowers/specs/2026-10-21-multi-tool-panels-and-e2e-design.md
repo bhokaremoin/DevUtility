@@ -40,11 +40,11 @@ in this repo is test-driven.
 | Settings | One normal window, opened by `Settings…` or `⌘,` from any panel. Lists each tool with a shortcut recorder and a Reset button. Always opens in front of any tool panels (see Architecture). |
 | Multiple panels | Any number may be open. Keyboard input goes to the key panel only. |
 | Closing: Clipboard | A click anywhere outside it (another app, the desktop, or another DevUtility panel), its shortcut, its icon, or `Esc` (see "Esc"). It does **not** close for: a click on its own menu-bar icon (that is the icon's toggle), its own confirmation alert ("Clear all"), or opening Settings via `⌘,`. |
-| Closing: Snippets | Its ✕ header button, its shortcut or its icon. `Esc` never closes it. Stays open while other apps are used. |
+| Closing: Snippets | Its red button (or ⌘W), its shortcut or its icon. `Esc` never closes it. Stays open while other apps are used. |
 | Esc | Every list always has a selected row (the first row is auto-selected), so "clearing the selection" is not a step. Clipboard: if the detail editor has focus, `Esc` removes focus from it; otherwise it closes the panel. Snippets: if the search has text, `Esc` clears it; else if an input has focus, `Esc` removes focus; otherwise nothing. An open `?` sheet or add dialog is closed by `Esc` first, in every tool. |
 | In-panel keys | `↑/↓` move the selection (in a multiline editor they move the cursor instead). `Enter` copies the selected item when no text input has focus; `⌘Enter` always copies the selected item's **stored** text (not an unsaved draft). `⌘F` focuses search (Snippets only). `⌘,` opens Settings. `⌘1/2/3` are removed. |
 | Ready for input | Clipboard: the panel is key and `↑/↓/Enter` act on the list immediately. Snippets: the panel is key and the search field has focus, so typing filters immediately. |
-| Panel headers | Clipboard: `Clear all`, `?`. Snippets: `+ Add`, `?`, `✕`. Each `?` sheet lists only that tool's shortcuts. |
+| Panel headers | Clipboard: `Clear all`, `?`. Snippets: `+ Add`, `?`. Each `?` sheet lists only that tool's shortcuts. |
 | Background capture | Clipboard captures copies from launch, whether or not its panel has ever been opened. |
 | Launch | No panel opens at launch. The first launch after this update opens Settings once; the flag is stored in `UserDefaults` (`hasShownMultiToolOnboarding`) and cleared by `--e2e-reset`. |
 | Data | Storage keys are unchanged, so existing clipboard history and snippets carry over. The production bundle ID (`org.reactjs.native.DevUtility`) is unchanged for the same reason. |
@@ -296,7 +296,7 @@ Every other step-2 test keeps passing after step 4 with only page-object navigat
 - default sizes are 560×420 and 800×600; panels can be resized down to their minimum and reopen at the default size
 - Clipboard closes on a click in another app, on the desktop, and on the Snippets panel; Snippets does not close on outside clicks
 - Clipboard does not close for its own icon click, its "Clear all" alert, or `⌘,`
-- the Snippets ✕ button closes it
+- the Snippets close button closes it
 - both panels open at once; keys reach only the key panel
 - right-click menu shows Open / Settings… / Quit and each item works
 - no panel opens at launch; the first launch opens Settings once and later launches do not

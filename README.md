@@ -7,7 +7,7 @@ A lightweight macOS utility app that lives in your menu bar. Two separate tools,
 | Tool | Menu-bar icon | Shortcut | Opens | Closes |
 |---|---|---|---|---|
 | **Clipboard** — browse and re-copy your last 15 copies | 📋 | `⌃⌥V` | at the mouse pointer | on any click outside it, `Esc`, its icon or shortcut |
-| **Snippets** — save, search and copy reusable snippets | `</>` | `⌃⌥S` | centered, search ready to type into | its `✕`, its icon or shortcut (stays open while you work elsewhere) |
+| **Snippets** — save, search and copy reusable snippets | `</>` | `⌃⌥S` | centered, search ready to type into | its red button, `⌘W`, its icon or shortcut (stays open while you work elsewhere) |
 
 Both can be open at once; keys go to the one in front. Clipboard records copies from the moment DevUtility starts. Shortcuts can be changed per tool in Settings (`⌘,`, or right-click a menu-bar icon); giving one tool another tool's shortcut moves it.
 
@@ -44,6 +44,22 @@ cp -R ~/Library/Application\ Support/org.reactjs.native.DevUtility ~/Desktop/Dev
    Settings.
 
 ## Keyboard Shortcuts
+
+Everything starts with one key, the **DevUtility key** (`⌘'`). Press it in any app, then one more key
+within 2 seconds. You can keep `⌘` held or let go of it. A small hint lists the choices.
+
+| Shortcut | Action |
+|---|---|
+| `⌘'` then `1` / `2` | Open or close Clipboard / Snippets |
+| `⌘'` then `N` | New snippet |
+| `⌘'` then `,` | Open Settings |
+| `⌘'` then `/` | Show the shortcuts of the tool in front |
+| `⌘'` then `Esc` | Cancel |
+
+While it is set, `⌘'` no longer reaches other apps (in Xcode it jumps to the next issue).
+Change or clear it in Settings.
+
+The tools' own shortcuts, and the keys inside a panel:
 
 | Shortcut | Action |
 |---|---|

@@ -130,10 +130,10 @@ const styles = StyleSheet.create({
   card: {
     width: 460,
     maxHeight: '85%',
-    backgroundColor: colors.bg.elevated,
+    backgroundColor: colors.bg.raised,
     borderRadius: radii.lg,
     borderWidth: 1,
-    borderColor: colors.border.highlight,
+    borderColor: colors.border.default,
     overflow: 'hidden',
     shadowColor: '#000000',
     shadowOffset: {width: 0, height: 8},
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: radii.pill,
-    backgroundColor: colors.bg.surface,
+    backgroundColor: colors.bg.muted,
   },
   closeText: {
     fontSize: 16,
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 1,
   },
   kbd: {
-    backgroundColor: colors.bg.hover,
+    backgroundColor: colors.bg.muted,
     borderWidth: 1,
     borderColor: colors.border.strong,
     borderRadius: radii.sm,
