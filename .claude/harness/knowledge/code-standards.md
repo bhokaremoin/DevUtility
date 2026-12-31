@@ -44,5 +44,9 @@ project's formatter and linter.
 - Handle errors deliberately: validate input at the edges, fail with clear messages, never
   swallow exceptions silently. When input is empty or invalid or an action fails, the user sees a
   message; never clamp, skip or ignore it quietly.
+- Before shipping an update, check what it does to existing installs (old binaries, old config,
+  stored data, changed shortcuts), not only to a fresh install.
+- Save and protect state on every app lifecycle change (inactive, background, unmount), not only on
+  the event the happy path fires.
 - Tests read like specifications: descriptive test names, one behavior per test.
 - No dead code, unused imports, debug prints or TODOs left behind; the linter and type checker pass.

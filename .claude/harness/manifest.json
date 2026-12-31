@@ -1,12 +1,12 @@
 {
-  "version": "0.11.0",
-  "commit": "ed71931",
+  "version": "0.13.0",
+  "commit": "a90083f",
   "harness_repo": "https://github.com/bhokaremoin/apps-harness.git",
-  "synced_at": "2026-12-25T19:24:36",
+  "synced_at": "2026-12-31T12:16:41",
   "files": {
-    ".claude/harness/knowledge/code-standards.md": "9992c34f1cf2a9441b2dd46f148a44fd33fc1f09a6cdf38f7679f2c80cdef7b8",
+    ".claude/harness/knowledge/code-standards.md": "847221101a247077c46da3d16b28a701926aa0a01f1b964ad318073af7961e69",
     ".claude/harness/knowledge/profile.md": "f8ea7e54f7ac28929d750a01d9d68e5f1dde61f1ae4fa4d3df2776e90cce9f9f",
-    ".claude/harness/knowledge/working-rules.md": "549ce98691eb7a2c6129686de57547c5628ab927b3a9192b13b0b3ef41701f0c",
+    ".claude/harness/knowledge/working-rules.md": "e1e7cdb9738d700d7e90f3b7909567d73b017007ec10aee41dff40a9021f8c1d",
     ".claude/harness/review/filter-rules.md": "116ae2a927a4d9145260a25927f101c758e53ca21ec0a64c6b14c0dfc9768aa8",
     ".claude/harness/review/focus-areas.md": "38f3780e8d89e9fe5962df303fa0cd1268b4f1b231e94942f228774684f3aefb",
     ".claude/harness/review/pr_review.py": "e3586f1c302d60eb0f39ecc4e939c4a718bfd5cdbe2c2adb1aba7e544ea0f4e9",

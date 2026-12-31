@@ -3,7 +3,9 @@
 - **Definition of done**: new behavior has tests, the project's full test command passes, and you
   have run it yourself. Say what you ran and paste failures; never claim done on unverified work.
 - **Tests**: cover user-facing features with automated end-to-end tests that drive the real app (I
-  don't test by hand). Prove each new test can fail by breaking the code it guards, and say how you checked.
+  don't test by hand). Prove each new test can fail: remove only the fix or behavior it guards, check it
+  fails at the assertion about that, and say how you checked. Check measured sizes, positions and click
+  targets against the real screen first. Repeat the proof when a later change touches what the test looks at.
 - Never weaken, skip or delete an existing test to get green. Fix the code, or explain why the test is wrong.
 - Work on a branch, never directly on `main`. Before merging a PR, run the `h-pr-review` skill.
 - **Commits** follow Conventional Commits: `type(scope): summary` in the imperative, lowercase,
@@ -18,8 +20,19 @@
   Artifact when the document changes.
 - **Work on your own**: run commands and make routine decisions yourself instead of asking me; I often
   drive sessions from my phone and can't run anything. Commit and push finished work and say you did.
+- **Take finished work all the way**: open the PR, run the review, fix Critical and High findings
+  and report back. Wait for my go-ahead only to merge.
+- **Visual work** (a page, an app screen, a printed document): start with the UI/UX design skill
+  (`frontend-design:frontend-design`), not ad hoc colors and styles, and get my OK on the complete
+  design, as a mockup or throwaway prototype, before writing product code.
+- **Ready to try**: set it up on my machine or phone yourself: quit the old copy, open the new one,
+  check it runs, then tell me. Don't list those steps or ask whether to do them. Only when a step truly
+  needs my login or 2FA, say so up front: what, why, and whether it is one-time. Save the steps in the README.
+- **After changing how an app is delivered or installed**, offer to clean up the old builds, installs and repos.
 - **Talking to me**: answer status questions with a short TLDR, the PR links and exactly what you
   need from me. Explain unfamiliar terms, and why a step is needed, in plain words.
+- **Long-running work** (builds, test runs, reviews): send a short status line without being asked, and
+  check on a timer so a hung run is noticed and restarted within minutes.
 - **Review findings**: fix only Critical and High; skip Medium and Low unless I ask.
 - Keep project-specific knowledge (commands, gotchas, decisions) in `CLAUDE.project.md`, not here.
 - **Knowledge base** (Notion): when work is finished (PR merged, release shipped, decision made)
