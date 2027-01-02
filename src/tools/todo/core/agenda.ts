@@ -1,0 +1,50 @@
+// What the task list of one day shows: which tasks go in each section, and in what order.
+
+import {toDay} from './days';
+import type {Task} from './types';
+
+interface AgendaInput {
+  /** Tasks of any days; only those of `day` are planned. */
+  tasks: Task[];
+  overdue: Task[];
+  undated: Task[];
+  day: string;
+  today: string;
+  /** `null` shows every list. */
+  listFilter: string | null;
+}
+
+interface Agenda {
+  overdue: Task[];
+  planned: Task[];
+  undated: Task[];
+}
+
+export function buildAgenda({tasks, overdue, undated, day, today, listFilter}: AgendaInput): Agenda {
+  const section = (candidates: Task[], belongs: (task: Task) => boolean) =>
+    candidates
+      .filter(task => (listFilter === null || task.listId === listFilter) && belongs(task))
+      .sort(compareInAgenda);
+
+  // A finished task without a day stays in sight for the rest of the day it was done on.
+  const isStillUndated = (task: Task) =>
+    task.status === 'open' || (task.status === 'done' && toDay(new Date(task.doneAt!)) === today);
+
+  return {
+    overdue: day === today ? section(overdue, task => task.status === 'open') : [],
+    planned: section(tasks, task => task.day === day && (task.status === 'open' || task.status === 'done')),
+    undated: section(undated, isStillUndated),
+  };
+}
+
+/** Open before done, important first, then those without a time, then by start. */
+function compareInAgenda(one: Task, other: Task): number {
+  return (
+    Number(one.status === 'done') - Number(other.status === 'done') ||
+    Number(other.isImportant) - Number(one.isImportant) ||
+    (one.startMinute ?? -1) - (other.startMinute ?? -1) ||
+    // So that equal tasks never trade places between two reads.
+    one.createdAt.localeCompare(other.createdAt) ||
+    one.id.localeCompare(other.id)
+  );
+}

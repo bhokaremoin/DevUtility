@@ -1,3 +1,4 @@
+import {formatDuration} from './calendarLayout';
 import {twoDigits, WEEKDAY_NAMES, weekdayOf} from './days';
 import {describeRule} from './repeatRules';
 import {decodeRule} from './seriesRows';
@@ -82,7 +83,7 @@ function describeTime(minute: number): string {
 }
 
 function describeDuration(minutes: string | null): string {
-  return minutes === null ? 'none' : `${minutes} min`;
+  return minutes === null ? 'none' : formatDuration(Number(minutes));
 }
 
 function describeRepeat(value: string | null): string {
@@ -97,5 +98,5 @@ function describeReminder(value: string | null): string {
   if (reminder.kind === 'at') {
     return `on ${describeDay(reminder.day)} at ${describeTime(reminder.minute)}`;
   }
-  return reminder.minutes === 0 ? 'at the start' : `${reminder.minutes} min before the start`;
+  return reminder.minutes === 0 ? 'at the start' : `${formatDuration(reminder.minutes)} before the start`;
 }

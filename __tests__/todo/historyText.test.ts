@@ -44,7 +44,8 @@ describe('todo history sentences', () => {
     [entry({field: 'notes', oldValue: 'Ask', newValue: ''}), 'Notes cleared'],
     [entry({field: 'listId', oldValue: WORK, newValue: PERSONAL}), 'List changed from Work to Personal'],
     [entry({field: 'listId', oldValue: 'gone', newValue: PERSONAL}), 'List changed from a deleted list to Personal'],
-    [entry({field: 'durationMinutes', newValue: '90'}), 'Duration changed from none to 90 min'],
+    [entry({field: 'durationMinutes', newValue: '90'}), 'Duration changed from none to 1 h 30 min'],
+    [entry({field: 'durationMinutes', oldValue: '45', newValue: '120'}), 'Duration changed from 45 min to 2 h'],
     [
       entry({field: 'reminder', newValue: '{"kind":"beforeStart","minutes":10}'}),
       'Reminder changed from none to 10 min before the start',
@@ -56,6 +57,10 @@ describe('todo history sentences', () => {
         newValue: '{"kind":"at","day":"2027-01-05","minute":540}',
       }),
       'Reminder changed from at the start to on Tue 5 Jan at 09:00',
+    ],
+    [
+      entry({field: 'reminder', newValue: '{"kind":"beforeStart","minutes":60}'}),
+      'Reminder changed from none to 1 h before the start',
     ],
     [entry({field: 'isImportant', oldValue: '0', newValue: '1'}), 'Star added'],
     [entry({field: 'isImportant', oldValue: '1', newValue: '0'}), 'Star removed'],
