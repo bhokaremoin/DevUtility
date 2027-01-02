@@ -1,3 +1,6 @@
+// The tests must fail when a day is taken from UTC, so they never run in UTC, not even on CI.
+process.env.TZ = 'America/New_York';
+
 module.exports = {
   preset: 'react-native',
   setupFiles: ['<rootDir>/jest.setup.js'],

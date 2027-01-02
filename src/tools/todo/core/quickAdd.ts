@@ -7,7 +7,9 @@ import {firstOccurrenceDay, validatedRule} from './repeatRules';
 import type {TaskFields} from './taskFields';
 import type {RepeatRule, TaskList} from './types';
 
-export type {QuickAddPart} from './quickAddLine';
+export type {PlainText, QuickAddPart} from './quickAddLine';
+
+export const MISSING_TITLE_MESSAGE = 'Type a title for the task.';
 
 export interface QuickAddResult {
   title: string;
@@ -32,7 +34,7 @@ export function parseQuickAdd(
     fields,
     rule,
     parts: line.parts,
-    message: isOnlyParts ? 'Type a title for the task.' : passedReminder ?? unknownList ?? problem,
+    message: isOnlyParts ? MISSING_TITLE_MESSAGE : passedReminder ?? unknownList ?? problem,
   };
 }
 

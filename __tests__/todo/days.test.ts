@@ -1,7 +1,23 @@
 import {describe, expect, it} from '@jest/globals';
-import {addDays, daysBetween, minuteOfDay, startOfWeek, toDay, weekdayOf} from '../../src/tools/todo/core/days';
+import {
+  addDays,
+  daysBetween,
+  describeDay,
+  describeDayFrom,
+  describeTime,
+  millisecondsUntilTomorrow,
+  minuteOfDay,
+  startOfWeek,
+  toDay,
+  weekdayOf,
+} from '../../src/tools/todo/core/days';
 
 describe('todo days', () => {
+  it('are tested in a time zone behind UTC that changes its clocks', () => {
+    expect(new Date(2027, 0, 5).getTimezoneOffset()).toBe(300);
+    expect(new Date(2027, 6, 5).getTimezoneOffset()).toBe(240);
+  });
+
   it('names the local day just after and just before midnight', () => {
     expect(toDay(new Date(2027, 0, 5, 0, 0))).toBe('2027-01-05');
     expect(toDay(new Date(2027, 0, 5, 23, 59))).toBe('2027-01-05');
@@ -47,5 +63,28 @@ describe('todo days', () => {
 
   it.each(['2027-01-04', '2027-01-07', '2027-01-10'])('starts the week of %s on Monday', day => {
     expect(startOfWeek(day)).toBe('2027-01-04');
+  });
+
+  it.each([
+    ['just before midnight', new Date(2027, 0, 5, 23, 59, 55), 5_000],
+    ['at midnight', new Date(2027, 0, 5), 24 * 60 * 60_000],
+    ['on a day of 23 hours', new Date(2027, 2, 14), 23 * 60 * 60_000],
+    ['on a day of 25 hours', new Date(2027, 10, 7), 25 * 60 * 60_000],
+  ])('counts the milliseconds to the next midnight %s', (_moment, now, expected) => {
+    expect(millisecondsUntilTomorrow(now)).toBe(expected);
+  });
+
+  it('words a day and a time', () => {
+    expect(describeDay('2027-01-06')).toBe('Wed 6 Jan');
+    expect(describeTime(545)).toBe('09:05');
+  });
+
+  it.each([
+    ['2027-01-05', 'today'],
+    ['2027-01-06', 'tomorrow'],
+    ['2027-01-07', 'Thu 7 Jan'],
+    ['2028-01-04', 'Tue 4 Jan 2028'],
+  ])('words %s as seen from 5 January 2027', (day, expected) => {
+    expect(describeDayFrom(day, '2027-01-05')).toBe(expected);
   });
 });

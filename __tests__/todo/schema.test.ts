@@ -1,7 +1,7 @@
 import {describe, expect, it, jest} from '@jest/globals';
 import type {Database, SqlValue} from '../../src/tools/todo/core/database';
 import {createId, derivedId} from '../../src/tools/todo/core/ids';
-import {prepareDatabase} from '../../src/tools/todo/core/schema';
+import {NewerDatabaseError, prepareDatabase} from '../../src/tools/todo/core/schema';
 import {createTestDatabase} from '../../src/tools/todo/core/testing/createTestDatabase';
 
 const NOW = '2027-01-02T10:00:00.000Z';
@@ -41,6 +41,16 @@ describe('todo database', () => {
     await prepareDatabase(database);
 
     expect(await listNames(database)).toEqual(['Office', 'Personal']);
+  });
+
+  it('refuses a database made by a newer version and leaves it as it is', async () => {
+    const database = await createTestDatabase();
+    await database.runBatch([{sql: 'PRAGMA user_version = 99', params: []}]);
+    const runBatch = jest.spyOn(database, 'runBatch');
+
+    await expect(prepareDatabase(database)).rejects.toBeInstanceOf(NewerDatabaseError);
+
+    expect(runBatch).not.toHaveBeenCalled();
   });
 
   it('gives the starting lists the same ids on every device', async () => {

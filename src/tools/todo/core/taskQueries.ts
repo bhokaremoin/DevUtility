@@ -65,16 +65,23 @@ export async function getAllSeries(database: Database): Promise<TaskSeries[]> {
   return rows.map(seriesFromRow);
 }
 
+export async function getRepeatingTask(
+  database: Database,
+  occurrence: Pick<Task, 'seriesId' | 'occurrenceDay'>,
+  today: string,
+): Promise<RepeatingTask | null> {
+  return findRepeatingTask(await getAllSeries(database), occurrence, today);
+}
+
 /**
  * The repeat an occurrence belongs to, or `null` once no part of it reaches both today and that
  * occurrence. What is left of an ended repeat are ordinary tasks, even though they still name their series.
  */
-export async function getRepeatingTask(
-  database: Database,
+export function findRepeatingTask(
+  allSeries: TaskSeries[],
   {seriesId, occurrenceDay}: Pick<Task, 'seriesId' | 'occurrenceDay'>,
   today: string,
-): Promise<RepeatingTask | null> {
-  const allSeries = await getAllSeries(database);
+): RepeatingTask | null {
   const current = allSeries.find(series => series.id === seriesId);
   if (!current || occurrenceDay === null) {
     return null;

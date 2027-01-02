@@ -82,8 +82,18 @@ function insertStartingLists(): Statement[] {
 // Append only: an installed app runs the steps after its stored version, each exactly once.
 const MIGRATIONS: Array<() => Statement[]> = [() => [...createTables(), ...insertStartingLists()]];
 
+/** A newer app may have changed the tables in ways this one would damage. */
+export class NewerDatabaseError extends Error {
+  constructor() {
+    super('The database was made by a newer version of the app.');
+  }
+}
+
 export async function prepareDatabase(database: Database): Promise<void> {
   const [{user_version: storedVersion}] = await database.query<{user_version: number}>('PRAGMA user_version');
+  if (storedVersion > MIGRATIONS.length) {
+    throw new NewerDatabaseError();
+  }
 
   for (let version = storedVersion; version < MIGRATIONS.length; version++) {
     await database.runBatch([...MIGRATIONS[version](), schemaStatement(`PRAGMA user_version = ${version + 1}`)]);

@@ -1,11 +1,9 @@
 import {formatDuration} from './calendarLayout';
-import {twoDigits, WEEKDAY_NAMES, weekdayOf} from './days';
+import {describeDay, describeTime} from './days';
 import {describeRule} from './repeatRules';
 import {decodeRule} from './seriesRows';
 import {decodeReminder} from './taskRows';
 import type {HistoryEntry, HistoryField, Schedule, TaskList} from './types';
-
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** One history entry as a sentence. Pass deleted lists too, so that old entries can still name them. */
 export function describeChange(entry: HistoryEntry, lists: TaskList[]): string {
@@ -71,15 +69,6 @@ function describeMove(from: Schedule, to: Schedule): string {
     return `${describeDay(day)}, ${startMinute === null ? 'no time' : describeTime(startMinute)}`;
   };
   return `Moved from ${describe(from)} to ${describe(to)}`;
-}
-
-function describeDay(day: string): string {
-  const [, month, dayOfMonth] = day.split('-').map(Number);
-  return `${WEEKDAY_NAMES[weekdayOf(day)]} ${dayOfMonth} ${MONTH_NAMES[month - 1]}`;
-}
-
-function describeTime(minute: number): string {
-  return `${twoDigits(Math.floor(minute / 60))}:${twoDigits(minute % 60)}`;
 }
 
 function describeDuration(minutes: string | null): string {

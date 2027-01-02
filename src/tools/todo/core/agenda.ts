@@ -14,7 +14,7 @@ interface AgendaInput {
   listFilter: string | null;
 }
 
-interface Agenda {
+export interface Agenda {
   overdue: Task[];
   planned: Task[];
   undated: Task[];
