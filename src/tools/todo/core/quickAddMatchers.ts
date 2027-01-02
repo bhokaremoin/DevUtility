@@ -23,6 +23,8 @@ export interface Matcher {
 
 const WEEKDAY =
   '(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)';
+/** What may stand between two weekdays: a space, a comma, `and` or `&`. */
+const BETWEEN_WEEKDAYS = '(?:\\s*,\\s*(?:and\\s+|&\\s*)?|\\s*&\\s*|\\s+and\\s+|\\s+)';
 /** In calendar order, each known by its first three letters. */
 const MONTH =
   '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
@@ -64,9 +66,12 @@ export function quickAddMatchers(today: string, lists: TaskList[]): Matcher[] {
     },
     {
       field: 'repeat',
-      pattern: wholeWords(`every\\s+(day|month|${WEEKDAY}(?:\\s+${WEEKDAY}(?=,?(?:\\s|$)))*)`),
+      pattern: wholeWords(`every\\s+(day|month|${WEEKDAY}(?:${BETWEEN_WEEKDAYS}${WEEKDAY})*)`),
       read: ([, interval]) => {
-        const words = interval.toLowerCase().split(/\s+/);
+        const words = interval
+          .toLowerCase()
+          .split(/[\s,&]+/)
+          .filter(word => word !== 'and');
         if (words[0] === 'day') {
           return {repeat: 'daily'};
         }

@@ -102,6 +102,16 @@ const EXAMPLES: Row[] = [
   ['x for 1h 30m at 4', plain('x', {day: '2027-01-05', startMinute: 960, durationMinutes: 90})],
   ['x 4pm for 2h', plain('x', {day: '2027-01-05', startMinute: 960, durationMinutes: 120})],
   ['x every mon wed', plain('x', {day: '2027-01-06'}, weekdays(1, 3))],
+  ['x every mon, wed', plain('x', {day: '2027-01-06'}, weekdays(1, 3))],
+  ['x every mon,wed', plain('x', {day: '2027-01-06'}, weekdays(1, 3))],
+  ['x every mon, wed and fri', plain('x', {day: '2027-01-06'}, weekdays(1, 3, 5))],
+  ['x every mon, wed, and fri,', plain('x', {day: '2027-01-06'}, weekdays(1, 3, 5))],
+  ['x every Mon AND Wed', plain('x', {day: '2027-01-06'}, weekdays(1, 3))],
+  ['x every mon & wed&fri', plain('x', {day: '2027-01-06'}, weekdays(1, 3, 5))],
+  ['every mon and call Sam', plain('and call Sam', {day: '2027-01-11'}, weekdays(1))],
+  ['every mon, call Sam', plain('call Sam', {day: '2027-01-11'}, weekdays(1))],
+  ['every mon & sunny walk', plain('& sunny walk', {day: '2027-01-11'}, weekdays(1))],
+  ['x every mon and', plain('x and', {day: '2027-01-11'}, weekdays(1))],
   ['x every friday', plain('x', {day: '2027-01-08'}, weekdays(5))],
   ['x every tue', plain('x', {day: '2027-01-05'}, weekdays(2))],
   ['x every month', plain('x', {day: '2027-01-05'}, {kind: 'monthly', dayOfMonth: 5})],
@@ -301,6 +311,12 @@ describe('quick add', () => {
     expect(parse('x tomorrow, #work,').parts).toEqual([
       {field: 'day', text: 'tomorrow,', start: 2},
       {field: 'list', text: '#work,', start: 12},
+    ]);
+  });
+
+  it('takes a whole list of weekdays as one part, as typed', () => {
+    expect(parse('x every Mon,  wed & fri, y').parts).toEqual([
+      {field: 'repeat', text: 'every Mon,  wed & fri,', start: 2},
     ]);
   });
 
