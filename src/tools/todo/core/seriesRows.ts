@@ -73,6 +73,14 @@ export function insertSeries(series: TaskSeries): Statement {
   };
 }
 
+/** An ended series keeps no text: each occurrence has its own, and "Remove for good" must leave no copy. */
+export function clearSeriesText(id: string, updatedAt: string): Statement {
+  return {sql: "UPDATE task_series SET title = '', notes = '', updated_at = ? WHERE id = ?", params: [updatedAt, id]};
+}
+
+/** A title is never empty otherwise. */
+export const isTextCleared = (series: TaskSeries) => series.title === '';
+
 /** Whether both repeat the same way and start new occurrences with the same values. */
 export function hasSameContent(one: TaskSeries, other: TaskSeries): boolean {
   return JSON.stringify(contentColumns(one)) === JSON.stringify(contentColumns(other));

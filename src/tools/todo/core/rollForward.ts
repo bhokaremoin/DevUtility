@@ -5,6 +5,7 @@ import {derivedId} from './ids';
 import {insertOccurrence, newOccurrence} from './occurrences';
 import {occurrenceDays} from './repeatRules';
 import {ChangeOrigin, recordChange, statusChange} from './taskHistory';
+import {clearSeriesText, isTextCleared} from './seriesRows';
 import {getAllSeries} from './taskQueries';
 import type {TaskRow} from './taskRows';
 import {planStatusChange, SKIP} from './taskStatus';
@@ -39,6 +40,14 @@ export async function planRollForward(database: Database, today: string, device:
       if (missed.occurrence_day < latestDay) {
         const earlierSkips = await countAutomaticSkips(database, missed.id);
         statements.push(...planStatusChange(missed, SKIP, origin, skipEntryId(missed.id, earlierSkips)));
+      }
+    }
+
+    // By now every day up to today has its occurrence, so a series that ended before creates no more.
+    for (const series of parts) {
+      const isEnded = series.lastDay !== null && series.lastDay < today;
+      if (isEnded && !isTextCleared(series)) {
+        statements.push(clearSeriesText(series.id, origin.changedAt));
       }
     }
   }

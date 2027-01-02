@@ -6,7 +6,7 @@ import {addDays} from './days';
 import {createId} from './ids';
 import {newOccurrence, repeatableReminder, seriesValuesOf} from './occurrences';
 import {isHit, ruleMovedTo} from './repeatRules';
-import {encodeRule, hasSameContent, insertSeries} from './seriesRows';
+import {encodeRule, hasSameContent, insertSeries, isTextCleared} from './seriesRows';
 import {TaskFields, withChanges} from './taskFields';
 import {ChangeOrigin, recordChange, repeatChange} from './taskHistory';
 import {TaskRow, updateTaskColumns} from './taskRows';
@@ -41,15 +41,21 @@ export interface SeriesSplit {
   following: SeriesReplacement[];
 }
 
-/** `null` if the change leaves the series as they are, so there is nothing to split. */
+/**
+ * A part that ended has no text any more and takes that of the changed occurrence.
+ * `null` if the change leaves the series as they are, so there is nothing to split.
+ */
 export function splitSeries(
-  {current, parts}: RepeatingTask,
+  repeatingTask: RepeatingTask,
   occurrence: Task & {occurrenceDay: string},
   change: FutureChange,
   now: string,
 ): SeriesSplit | null {
   const {occurrenceDay} = occurrence;
-  const following = parts.filter(
+  const withText = (part: TaskSeries): TaskSeries =>
+    isTextCleared(part) ? {...part, title: occurrence.title, notes: occurrence.notes} : part;
+  const current = withText(repeatingTask.current);
+  const following = repeatingTask.parts.map(withText).filter(
     part => part.id !== current.id && part.firstDay >= occurrenceDay && (part.lastDay ?? part.firstDay) >= part.firstDay,
   );
 

@@ -618,3 +618,132 @@ describe('ending a repeat', () => {
     expect(await previewDays(addDays('2027-01-08', 60))).toEqual([]);
   });
 });
+
+describe('the text of an ended repeat', () => {
+  /** Daily from Monday 4 January as "Gym"; from Friday the 8th on, a part of its own called "Swim". */
+  const splitOnFriday = async () => {
+    const fixture = await createSeriesFixture();
+    const {database, series} = fixture;
+    const monday = await fixture.createRepeating(DAILY, '2027-01-04', {notes: 'Locker 12'});
+    const friday = await series.createFromPreview(monday.seriesId!, '2027-01-08');
+    await series.updateThisAndFuture(friday.id, {title: 'Swim', notes: 'Goggles'});
+    return {
+      ...fixture,
+      monday,
+      friday,
+      seriesTexts: () => database.query('SELECT title, notes FROM task_series ORDER BY first_day, last_day IS NULL, title'),
+    };
+  };
+  const GYM = {title: 'Gym', notes: 'Locker 12'};
+  const SWIM = {title: 'Swim', notes: 'Goggles'};
+  const BLANK = {title: '', notes: ''};
+
+  it('stays until the last day has passed, and while the repeat runs', async () => {
+    const {series, seriesTexts} = await splitOnFriday();
+
+    await series.rollForward('2027-01-07');
+    expect(await seriesTexts()).toEqual([GYM, SWIM]);
+
+    await series.rollForward('2027-01-08');
+    expect(await seriesTexts()).toEqual([BLANK, SWIM]);
+  });
+
+  it('is still given to missed days created in the same run', async () => {
+    const {series, seriesTexts, allTasks} = await splitOnFriday();
+
+    await series.rollForward('2027-01-09');
+
+    expect((await allTasks()).map(task => `${task.occurrence_day} ${task.title}`)).toEqual([
+      '2027-01-04 Gym',
+      '2027-01-05 Gym',
+      '2027-01-06 Gym',
+      '2027-01-07 Gym',
+      '2027-01-08 Swim',
+      '2027-01-09 Swim',
+    ]);
+    expect(await seriesTexts()).toEqual([BLANK, SWIM]);
+  });
+
+  it('is cleared once: a later run changes nothing', async () => {
+    const {database, series, setNow} = await splitOnFriday();
+    await series.rollForward('2027-01-08');
+    const allSeries = await database.query('SELECT * FROM task_series');
+    setNow(new Date(2027, 0, 8, 12, 0));
+
+    await series.rollForward('2027-01-08');
+
+    expect(await database.query('SELECT * FROM task_series')).toEqual(allSeries);
+  });
+
+  it.each([
+    [{title: 'Run'}, {title: 'Run', notes: 'Locker 12', start_minute: null}],
+    [{notes: 'Locker 7'}, {title: 'Gym', notes: 'Locker 7', start_minute: null}],
+    [{startMinute: 600}, {title: 'Gym', notes: 'Locker 12', start_minute: 600}],
+    [{day: '2027-01-03'}, {title: 'Gym', notes: 'Locker 12', start_minute: null}],
+    [{rule: MONDAYS}, {title: 'Gym', notes: 'Locker 12', start_minute: null}],
+  ])('comes from the edited occurrence when %j is changed for this and future ones', async (changes, expected) => {
+    const {database, series, monday} = await splitOnFriday();
+    await series.rollForward('2027-01-08');
+
+    await series.updateThisAndFuture(monday.id, changes);
+
+    const {seriesId} = (await getTask(database, monday.id))!;
+    expect(seriesId).not.toBe(monday.seriesId);
+    expect(await database.query('SELECT title, notes, start_minute, last_day FROM task_series WHERE id = ?', [seriesId])).toEqual([
+      {...expected, last_day: '2027-01-07'},
+    ]);
+    await series.rollForward('2027-01-08');
+    expect(await database.query('SELECT title, notes FROM task_series WHERE id = ?', [seriesId])).toEqual([BLANK]);
+  });
+
+  it('writes nothing for an edit of an ended repeat that changes nothing', async () => {
+    const {database, series, monday} = await splitOnFriday();
+    await series.rollForward('2027-01-08');
+
+    await series.updateThisAndFuture(monday.id, {day: '2027-01-04', rule: DAILY});
+
+    expect(await database.query('SELECT id FROM task_series')).toHaveLength(2);
+  });
+
+  it('of a running later part is its own when an old occurrence gets a start time for all future ones', async () => {
+    const {database, series, monday, friday} = await splitOnFriday();
+    await series.rollForward('2027-01-08');
+
+    await series.updateThisAndFuture(monday.id, {startMinute: 600});
+
+    expect(await getTask(database, friday.id)).toMatchObject({...SWIM, startMinute: 600});
+    expect(await previewsBetween(database, '2027-01-09', '2027-01-09', '2027-01-08')).toEqual([
+      expect.objectContaining({title: 'Swim', startMinute: 600}),
+    ]);
+  });
+
+  it('can be edited through a later part that has ended too', async () => {
+    const {database, series, monday, friday} = await splitOnFriday();
+    await series.removeThisAndFuture((await series.createFromPreview((await getTask(database, friday.id))!.seriesId!, '2027-01-10')).id);
+    await series.rollForward('2027-01-11');
+
+    await series.updateThisAndFuture(monday.id, {startMinute: 600});
+
+    expect(await getTask(database, monday.id)).toMatchObject({title: 'Gym', startMinute: 600});
+    expect(await getTask(database, friday.id)).toMatchObject(SWIM);
+  });
+
+  it('is nowhere any more after every task was removed for good', async () => {
+    const {database, series, tasks, createRepeating, allTasks} = await createSeriesFixture();
+    const first = await createRepeating(DAILY, '2027-01-04', {title: 'Secret title', notes: 'Secret notes'});
+    await series.rollForward('2027-01-06');
+    await tasks.update(first.id, {title: 'Secret title, changed'});
+    const last = (await allTasks()).find(task => task.occurrence_day === '2027-01-06')!;
+    await series.removeThisAndFuture(last.id);
+    await series.rollForward('2027-01-06');
+
+    for (const task of await allTasks()) {
+      await tasks.remove(task.id);
+      await tasks.purge(task.id);
+    }
+
+    for (const table of ['tasks', 'task_series', 'task_history']) {
+      expect(JSON.stringify(await database.query(`SELECT * FROM ${table}`))).not.toContain('Secret');
+    }
+  });
+});
