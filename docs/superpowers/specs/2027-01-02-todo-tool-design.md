@@ -1,7 +1,7 @@
 # Todo tool: design
 
 Date: 2027-01-02
-Status: design and look approved 2027-01-02; experiments in progress
+Status: design and look approved 2027-01-02; Mac experiments done, Google sign-in and iPhone push still to do
 
 ## Intent
 
@@ -285,6 +285,20 @@ more than 15 minutes late, for example after an outage, are sent marked "Missed"
 2. Dragging a task onto an hour in React Native for macOS.
 3. A push from Supabase reaching the iPhone, with its buttons working while Toolbox is closed.
 4. SQLite in the Mac app: an existing library, or a small Swift module over the system's SQLite.
+
+Results so far (2027-01-02, local branch `spike/todo-mac`, not for merging):
+
+- **Dragging works with React Native's own `PanResponder`**, no native drag code. The Todo panel must not
+  be movable by its background: with `isMovableByWindowBackground` on, as in the other panels, the drag
+  moves the window instead. With it off, a drop landed on the exact quarter hour. Make this a
+  `ToolDefinition` field. Check that the header still moves the window.
+- **SQLite: a small Swift module over the system's SQLite.** Rollback, Unicode, constraint errors and data
+  surviving a relaunch all worked; 2000 writes in one transaction took about 80 ms. `op-sqlite` 19 needs a
+  `callInvoker` hook that React Native 0.76 does not have, and `react-native-quick-sqlite` is deprecated.
+- **Testing a drag:** the runner had no permission to post mouse events in the new build folder, and macOS
+  drops them silently. `XCUICoordinate.click(forDuration:thenDragTo:…)` drags without that permission.
+
+Experiments 1 and 3 need the owner and do not block step 2; they come before steps 4 and 3.
 
 **1. Mockup** of the whole design, Mac and iPhone, for approval.
 
