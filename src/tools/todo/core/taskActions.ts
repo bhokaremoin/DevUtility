@@ -2,46 +2,12 @@
 
 import type {Database, Statement} from './database';
 import {minuteOfDay, toDay} from './days';
-import {createId} from './ids';
+import {newTask, TaskFields, withChanges} from './taskFields';
 import {changesBetween, recordChange, recordSessionChange, statusChange} from './taskHistory';
 import {encodeReminder, insertTask, saveTaskEdit, taskFromRow, TaskRow, updateTaskColumns} from './taskRows';
-import type {Clock, HistoryKind, Status, Task} from './types';
+import {COMPLETE, planStatusChange, REMOVE, REOPEN, RESTORE, StatusTransition} from './taskStatus';
+import type {Clock, Task} from './types';
 import {queueWrite} from './writeQueue';
-
-export type TaskFields = Pick<
-  Task,
-  'title' | 'notes' | 'listId' | 'day' | 'startMinute' | 'durationMinutes' | 'reminder' | 'isImportant'
->;
-
-interface StatusTransition {
-  from: Status[];
-  kind: HistoryKind;
-  columns: (row: TaskRow, now: string) => Partial<TaskRow>;
-}
-
-const COMPLETE: StatusTransition = {
-  from: ['open', 'skipped'],
-  kind: 'completed',
-  columns: (_row, now) => ({status: 'done', done_at: now, snoozed_until: null}),
-};
-
-const REOPEN: StatusTransition = {
-  from: ['done', 'skipped'],
-  kind: 'reopened',
-  columns: () => ({status: 'open', done_at: null}),
-};
-
-const REMOVE: StatusTransition = {
-  from: ['open', 'done', 'skipped'],
-  kind: 'deleted',
-  columns: row => ({status: 'deleted', status_before_delete: row.status, snoozed_until: null}),
-};
-
-const RESTORE: StatusTransition = {
-  from: ['deleted'],
-  kind: 'restored',
-  columns: row => ({status: row.status_before_delete ?? 'open', status_before_delete: null}),
-};
 
 /** An action that does not fit the task's status, such as a second click on Done, does nothing. */
 export class TaskActions {
@@ -54,24 +20,7 @@ export class TaskActions {
   create(fields: Partial<TaskFields> & {title: string; listId: string}): Promise<Task> {
     return queueWrite(this.database, async () => {
       const origin = this.changeOrigin();
-      const task = validated({
-        id: createId(),
-        notes: '',
-        day: null,
-        startMinute: null,
-        durationMinutes: null,
-        reminder: null,
-        isImportant: false,
-        ...fields,
-        status: 'open',
-        doneAt: null,
-        snoozedUntil: null,
-        seriesId: null,
-        occurrenceDay: null,
-        timesMoved: 0,
-        createdAt: origin.changedAt,
-        updatedAt: origin.changedAt,
-      });
+      const task = newTask(fields, origin.changedAt);
 
       await this.database.runBatch([insertTask(task), recordChange(task.id, statusChange('created'), origin)]);
       return task;
@@ -161,25 +110,22 @@ export class TaskActions {
   private changeStatus(id: string, transition: StatusTransition): Promise<void> {
     return queueWrite(this.database, async () => {
       const row = await this.readRow(id);
-      if (!transition.from.includes(row.status)) {
-        return;
-      }
-      const origin = this.changeOrigin();
+      const statements = planStatusChange(row, transition, this.changeOrigin());
 
-      await this.database.runBatch([
-        updateTaskColumns(id, {...transition.columns(row, origin.changedAt), updated_at: origin.changedAt}),
-        recordChange(id, statusChange(transition.kind), origin),
-      ]);
+      if (statements.length > 0) {
+        await this.database.runBatch(statements);
+      }
     });
   }
 
-  private async planEdit(
+  /** What `update` would write. Not queued, for use inside a queued write. */
+  async planEdit(
     before: Task,
     changes: Partial<TaskFields>,
     editSessionId?: string,
   ): Promise<{task: Task; statements: Statement[]}> {
     const origin = this.changeOrigin();
-    const edited = validated(applyChanges(before, changes));
+    const edited = withChanges(before, changes);
     const history = changesBetween(before, edited);
 
     if (history.length === 0) {
@@ -206,7 +152,8 @@ export class TaskActions {
     return {task, statements};
   }
 
-  private async readRow(id: string): Promise<TaskRow> {
+  /** Not queued, for use inside a queued write. */
+  async readRow(id: string): Promise<TaskRow> {
     const [row] = await this.database.query<TaskRow>('SELECT * FROM tasks WHERE id = ? AND deleted_at IS NULL', [id]);
     if (!row) {
       throw new Error('That task no longer exists.');
@@ -217,41 +164,4 @@ export class TaskActions {
   private changeOrigin() {
     return {changedAt: this.clock.now().toISOString(), deviceName: this.deviceName};
   }
-}
-
-/** Also clears what the change leaves without the day or start time it depends on. */
-function applyChanges(before: Task, changes: Partial<TaskFields>): Task {
-  const given = Object.fromEntries(
-    Object.entries(changes).filter(([, value]) => value !== undefined),
-  ) as Partial<TaskFields>;
-  const task = {...before, ...given};
-
-  if (given.day === null && given.startMinute === undefined) {
-    task.startMinute = null;
-  }
-  if (task.startMinute === null) {
-    if (given.durationMinutes === undefined) {
-      task.durationMinutes = null;
-    }
-    if (given.reminder === undefined && task.reminder?.kind === 'beforeStart') {
-      task.reminder = null;
-    }
-  }
-  return task;
-}
-
-/** The task as it is to be stored, or an error whose message the screen shows. */
-function validated(task: Task): Task {
-  const title = task.title.trim();
-  if (title === '') {
-    throw new Error('A task needs a title.');
-  }
-  if (task.startMinute !== null && task.day === null) {
-    throw new Error('Set a day first.');
-  }
-  const needsStartTime = task.durationMinutes !== null || task.reminder?.kind === 'beforeStart';
-  if (needsStartTime && task.startMinute === null) {
-    throw new Error('Set a start time first.');
-  }
-  return {...task, title};
 }

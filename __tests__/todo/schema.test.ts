@@ -103,6 +103,11 @@ describe('todo ids', () => {
     expect(derivedId('a', 'b')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-/);
   });
 
+  // Every device must agree on these ids, and stored ones never change: update the code, not this test.
+  it('keeps the id of an occurrence the same forever', () => {
+    expect(derivedId('0b9f6a52-7c1d-4e38-9a64-d25e81f03b7c', '2027-01-08')).toBe('a611b6e8-c482-5e12-9d48-3c4283b8d392');
+  });
+
   it('derives different ids when the same text is split differently', () => {
     expect(derivedId('a', 'b')).not.toBe(derivedId('ab'));
   });

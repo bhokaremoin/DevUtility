@@ -22,6 +22,7 @@ function createTables(): Statement[] {
       position INTEGER NOT NULL
     )`),
     schemaStatement(`CREATE TABLE task_series (${SYNCED_ROW_COLUMNS},
+      original_series_id TEXT NOT NULL REFERENCES task_series (id),
       repeat_rule TEXT NOT NULL,
       title TEXT NOT NULL,
       notes TEXT NOT NULL DEFAULT '',
@@ -65,6 +66,7 @@ function createTables(): Statement[] {
     )`),
     schemaStatement('CREATE INDEX tasks_day ON tasks (day)'),
     schemaStatement('CREATE INDEX tasks_status ON tasks (status)'),
+    schemaStatement('CREATE INDEX tasks_series_occurrence_day ON tasks (series_id, occurrence_day)'),
     schemaStatement('CREATE INDEX task_history_task_changed_at ON task_history (task_id, changed_at)'),
   ];
 }

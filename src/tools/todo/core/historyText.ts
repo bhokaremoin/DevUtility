@@ -1,9 +1,9 @@
-import {twoDigits, weekdayOf} from './days';
+import {twoDigits, WEEKDAY_NAMES, weekdayOf} from './days';
+import {describeRule} from './repeatRules';
+import {decodeRule} from './seriesRows';
 import {decodeReminder} from './taskRows';
 import type {HistoryEntry, HistoryField, Schedule, TaskList} from './types';
 
-// Spelled out rather than asked of Intl, so that every device words a day the same way.
-const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** One history entry as a sentence. Pass deleted lists too, so that old entries can still name them. */
@@ -52,6 +52,8 @@ function describeFieldChange(
       return `Reminder changed from ${describeReminder(oldValue)} to ${describeReminder(newValue)}`;
     case 'isImportant':
       return newValue === '1' ? 'Star added' : 'Star removed';
+    case 'repeat':
+      return `Repeat changed from "${describeRepeat(oldValue)}" to "${describeRepeat(newValue)}"`;
   }
 }
 
@@ -81,6 +83,10 @@ function describeTime(minute: number): string {
 
 function describeDuration(minutes: string | null): string {
   return minutes === null ? 'none' : `${minutes} min`;
+}
+
+function describeRepeat(value: string | null): string {
+  return value === null ? 'Never' : describeRule(decodeRule(value));
 }
 
 function describeReminder(value: string | null): string {

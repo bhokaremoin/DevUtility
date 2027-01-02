@@ -59,6 +59,11 @@ describe('todo history sentences', () => {
     ],
     [entry({field: 'isImportant', oldValue: '0', newValue: '1'}), 'Star added'],
     [entry({field: 'isImportant', oldValue: '1', newValue: '0'}), 'Star removed'],
+    [
+      entry({field: 'repeat', newValue: '{"kind":"weekdays","weekdays":[5]}'}),
+      'Repeat changed from "Never" to "Every Fri"',
+    ],
+    [entry({field: 'repeat', oldValue: '{"kind":"daily"}'}), 'Repeat changed from "Every day" to "Never"'],
     [entry({kind: 'created'}), 'Created'],
     [entry({kind: 'completed'}), 'Done'],
     [entry({kind: 'reopened'}), 'Reopened'],

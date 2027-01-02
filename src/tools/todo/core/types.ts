@@ -43,6 +43,8 @@ export interface TaskList {
 /** The repeat rule of a task and the values its new occurrences start with. */
 export interface TaskSeries {
   id: string;
+  /** The series this one was split off from by a change to "this and future ones", or its own id. */
+  originalSeriesId: string;
   repeatRule: RepeatRule;
   title: string;
   notes: string;
@@ -57,6 +59,16 @@ export interface TaskSeries {
   updatedAt: string;
 }
 
+/** A future day of a series that is drawn in the calendar but is not a task yet. */
+export interface PreviewOccurrence {
+  seriesId: string;
+  day: string;
+  title: string;
+  listId: string;
+  startMinute: number | null;
+  durationMinutes: number | null;
+}
+
 /** Where a task sits in time: the value a `moved` history entry keeps. */
 export interface Schedule {
   day: string | null;
@@ -66,7 +78,7 @@ export interface Schedule {
 export type HistoryKind = 'created' | 'changed' | 'moved' | 'completed' | 'reopened' | 'skipped' | 'deleted' | 'restored';
 
 /** What a `changed` entry is about. Day and start time are recorded together, as `moved`. */
-export type HistoryField = 'title' | 'notes' | 'listId' | 'durationMinutes' | 'reminder' | 'isImportant';
+export type HistoryField = 'title' | 'notes' | 'listId' | 'durationMinutes' | 'reminder' | 'isImportant' | 'repeat';
 
 /** Old and new values are stored as ids, numbers and JSON, not as sentences, so the wording can change later. */
 export interface HistoryEntry {

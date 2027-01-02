@@ -2,8 +2,9 @@
 
 import type {Database, Statement} from './database';
 import {createId, derivedId} from './ids';
+import {encodeRule} from './seriesRows';
 import {encodeReminder} from './taskRows';
-import type {HistoryField, HistoryKind, Schedule, Task} from './types';
+import type {HistoryField, HistoryKind, RepeatRule, Schedule, Task} from './types';
 
 export interface TaskChange {
   kind: HistoryKind;
@@ -15,6 +16,8 @@ export interface TaskChange {
 export interface ChangeOrigin {
   changedAt: string;
   deviceName: string;
+  /** Done by the app itself, such as skipping a missed occurrence. */
+  isAutomatic?: boolean;
 }
 
 export const statusChange = (kind: HistoryKind): TaskChange => ({kind, field: null, oldValue: null, newValue: null});
@@ -26,9 +29,16 @@ export const fieldChange = (field: HistoryField, oldValue: string | null, newVal
   newValue,
 });
 
+/** `null` stands for a task that does not repeat. */
+export const repeatChange = (oldRule: RepeatRule | null, newRule: RepeatRule | null): TaskChange =>
+  fieldChange('repeat', oldRule && encodeRule(oldRule), newRule && encodeRule(newRule));
+
 const encodeSchedule = ({day, startMinute}: Schedule) => JSON.stringify({day, startMinute});
 
-const FIELD_VALUES: Record<HistoryField, (task: Task) => string | null> = {
+/** The fields a task holds itself. Its repeat rule is in its series. */
+type TaskField = Exclude<HistoryField, 'repeat'>;
+
+const FIELD_VALUES: Record<TaskField, (task: Task) => string | null> = {
   title: task => task.title,
   notes: task => task.notes,
   listId: task => task.listId,
@@ -42,7 +52,7 @@ export function changesBetween(before: Task, after: Task): TaskChange[] {
   if (before.day !== after.day || before.startMinute !== after.startMinute) {
     changes.push({kind: 'moved', field: null, oldValue: encodeSchedule(before), newValue: encodeSchedule(after)});
   }
-  for (const [field, valueOf] of Object.entries(FIELD_VALUES) as Array<[HistoryField, (task: Task) => string | null]>) {
+  for (const [field, valueOf] of Object.entries(FIELD_VALUES) as Array<[TaskField, (task: Task) => string | null]>) {
     if (valueOf(before) !== valueOf(after)) {
       changes.push(fieldChange(field, valueOf(before), valueOf(after)));
     }
@@ -53,8 +63,8 @@ export function changesBetween(before: Task, after: Task): TaskChange[] {
 export function recordChange(taskId: string, change: TaskChange, origin: ChangeOrigin, id = createId()): Statement {
   return {
     sql: `INSERT INTO task_history
-      (id, task_id, kind, field, old_value, new_value, changed_at, device_name, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (id, task_id, kind, field, old_value, new_value, changed_at, device_name, is_automatic, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     params: [
       id,
       taskId,
@@ -64,6 +74,7 @@ export function recordChange(taskId: string, change: TaskChange, origin: ChangeO
       change.newValue,
       origin.changedAt,
       origin.deviceName,
+      origin.isAutomatic ? 1 : 0,
       origin.changedAt,
       origin.changedAt,
     ],

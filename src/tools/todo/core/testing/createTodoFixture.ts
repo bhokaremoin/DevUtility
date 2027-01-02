@@ -1,5 +1,6 @@
 import {derivedId} from '../ids';
 import {ListActions} from '../listActions';
+import {SeriesActions} from '../seriesActions';
 import {TaskActions} from '../taskActions';
 import {getHistory} from '../taskQueries';
 import {createTestDatabase} from './createTestDatabase';
@@ -13,11 +14,13 @@ export async function createTodoFixture() {
   let now = new Date(2027, 0, 5, 11, 20);
   const clock = {now: () => now};
   const tasks = new TaskActions(database, clock, 'Test Mac');
+  const series = new SeriesActions(database, clock, 'Test Mac', tasks);
   const lists = new ListActions(database, clock, 'Test Mac');
 
   return {
     database,
     tasks,
+    series,
     lists,
     setNow(moment: Date) {
       now = moment;

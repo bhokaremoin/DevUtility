@@ -68,6 +68,8 @@ export function insertTask(task: Task): Statement {
     id: task.id,
     ...editableColumns(task),
     status: task.status,
+    series_id: task.seriesId,
+    occurrence_day: task.occurrenceDay,
     created_at: task.createdAt,
     updated_at: task.updatedAt,
   };

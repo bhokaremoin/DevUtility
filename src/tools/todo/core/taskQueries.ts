@@ -1,8 +1,11 @@
 // Every read of tasks, lists and history. Rows marked with `deleted_at` are gone and never returned.
 
 import type {Database, SqlValue} from './database';
+import {addDays} from './days';
+import {occurrenceDays} from './repeatRules';
+import {seriesFromRow, SeriesRow} from './seriesRows';
 import {taskFromRow, TaskRow} from './taskRows';
-import type {HistoryEntry, Task, TaskList} from './types';
+import type {HistoryEntry, PreviewOccurrence, Task, TaskList, TaskSeries} from './types';
 
 interface HistoryRow {
   id: string;
@@ -54,6 +57,47 @@ export async function searchCompleted(database: Database, text: string): Promise
 
 export function getDeleted(database: Database): Promise<Task[]> {
   return selectTasks(database, "status = 'deleted' ORDER BY updated_at DESC");
+}
+
+export async function getAllSeries(database: Database): Promise<TaskSeries[]> {
+  const rows = await database.query<SeriesRow>('SELECT * FROM task_series WHERE deleted_at IS NULL ORDER BY first_day, id');
+  return rows.map(seriesFromRow);
+}
+
+/** Days after today on which a repeating task will come, unless it has a task for that day already. */
+export async function previewsBetween(
+  database: Database,
+  firstDay: string,
+  lastDay: string,
+  today: string,
+): Promise<PreviewOccurrence[]> {
+  // Of any state: an occurrence that was deleted or removed for good does not come back as a preview.
+  const takenDays = await database.query<{original_series_id: string; occurrence_day: string}>(
+    `SELECT task_series.original_series_id, tasks.occurrence_day
+      FROM tasks JOIN task_series ON task_series.id = tasks.series_id
+      WHERE tasks.occurrence_day BETWEEN ? AND ?`,
+    [firstDay, lastDay],
+  );
+  const taken = new Set(takenDays.map(each => `${each.original_series_id} ${each.occurrence_day}`));
+  const from = firstDay > today ? firstDay : addDays(today, 1);
+
+  const previews = (await getAllSeries(database)).flatMap(series => {
+    const to = series.lastDay !== null && series.lastDay < lastDay ? series.lastDay : lastDay;
+    return occurrenceDays(series.repeatRule, series.firstDay, from, to)
+      .filter(day => !taken.has(`${series.originalSeriesId} ${day}`))
+      .map(day => ({
+        seriesId: series.id,
+        day,
+        title: series.title,
+        listId: series.listId,
+        startMinute: series.startMinute,
+        durationMinutes: series.durationMinutes,
+      }));
+  });
+  // Tasks without a start time come first in their day, as in the other reads.
+  return previews.sort(
+    (one, other) => one.day.localeCompare(other.day) || (one.startMinute ?? -1) - (other.startMinute ?? -1),
+  );
 }
 
 /** Newest first. */

@@ -76,14 +76,8 @@ describe('todo lists', () => {
   });
 
   it('moves the repeating tasks of a removed list too', async () => {
-    const {database, lists} = await createTodoFixture();
-    await database.runBatch([
-      {
-        sql: `INSERT INTO task_series (id, repeat_rule, title, list_id, first_day, created_at, updated_at)
-          VALUES ('series-1', '{"kind":"daily"}', 'Stand up', ?, '2027-01-05', '', '')`,
-        params: [WORK],
-      },
-    ]);
+    const {database, lists, series} = await createTodoFixture();
+    await series.createRepeating({title: 'Stand up', listId: WORK, day: '2027-01-05'}, {kind: 'daily'});
 
     await lists.remove(WORK, PERSONAL);
 

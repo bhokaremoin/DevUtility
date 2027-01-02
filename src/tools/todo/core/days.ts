@@ -1,6 +1,9 @@
 // Days are wall-clock `YYYY-MM-DD` text. They are read and built from local date parts only:
 // going through UTC would name the neighboring day for part of every day.
 
+/** From Sunday. Spelled out rather than asked of Intl, so that every device words a day the same way. */
+export const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
 export const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 export function toDay(date: Date): string {
