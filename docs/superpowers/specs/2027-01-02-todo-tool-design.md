@@ -1,7 +1,7 @@
 # Todo tool: design
 
 Date: 2027-01-02
-Status: waiting for approval
+Status: approved 2027-01-02; mockup next
 
 ## Intent
 
