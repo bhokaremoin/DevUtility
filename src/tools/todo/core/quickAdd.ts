@@ -42,7 +42,10 @@ function schedule(recognized: Recognized, now: Date) {
   const nowMinute = minuteOfDay(now);
   const tomorrow = addDays(today, 1);
 
-  const firstDay = day ?? (time !== undefined && time < nowMinute ? tomorrow : today);
+  const isReminderPassed = reminder?.kind === 'at' && reminder.minute <= nowMinute;
+  // The start time decides whether today is still possible, or without one the reminder of a repeating task.
+  const isTodayOver = time === undefined ? repeat !== undefined && isReminderPassed : time < nowMinute;
+  const firstDay = day ?? (isTodayOver ? tomorrow : today);
   const rule = repeat === undefined ? null : repeatRule(repeat, firstDay);
   const taskDay = rule ? firstOccurrenceDay(rule, firstDay) : day ?? (time === undefined ? undefined : firstDay);
 
@@ -64,8 +67,9 @@ function schedule(recognized: Recognized, now: Date) {
   }
   if (reminder?.kind === 'at') {
     // It rings on the task's day. A line that says nothing else about when means the next such time.
-    const reminderDay = taskDay ?? (reminder.minute <= nowMinute ? tomorrow : today);
-    if (reminderDay === today && reminder.minute <= nowMinute) {
+    const reminderDay = taskDay ?? (isReminderPassed ? tomorrow : today);
+    // A repeating task keeps one that has passed today, as it rings for the later occurrences.
+    if (rule === null && reminderDay === today && isReminderPassed) {
       passedReminder = 'That reminder time has already passed.';
     } else {
       fields.reminder = {kind: 'at', day: reminderDay, minute: reminder.minute};

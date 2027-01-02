@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {addDays, minuteOfDay, startOfWeek, toDay, weekdayOf} from '../../src/tools/todo/core/days';
+import {addDays, daysBetween, minuteOfDay, startOfWeek, toDay, weekdayOf} from '../../src/tools/todo/core/days';
 
 describe('todo days', () => {
   it('names the local day just after and just before midnight', () => {
@@ -26,6 +26,18 @@ describe('todo days', () => {
 
     expect(addDays(nextDay, 1)).toBe(addDays(day, 2));
     expect(Number(nextDay.slice(8))).toBe(Number(day.slice(8)) + 1);
+  });
+
+  it.each([
+    ['2027-01-08', '2027-01-07', -1],
+    ['2027-01-08', '2027-01-08', 0],
+    ['2028-02-28', '2028-03-01', 2],
+    ['2027-03-13', '2027-03-15', 2],
+    ['2027-11-06', '2027-11-08', 2],
+    ['2027-04-03', '2027-04-05', 2],
+    ['2027-09-25', '2027-09-27', 2],
+  ])('counts the days from %s to %s', (from, to, count) => {
+    expect(daysBetween(from, to)).toBe(count);
   });
 
   it('numbers weekdays from Sunday', () => {

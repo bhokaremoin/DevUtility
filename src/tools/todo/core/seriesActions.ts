@@ -5,6 +5,7 @@ import {toDay} from './days';
 import {insertOccurrence, newOccurrence, newSeries} from './occurrences';
 import {firstOccurrenceDay, occurrenceDays, validatedRule} from './repeatRules';
 import {planRollForward} from './rollForward';
+import {movedReminder, reminderOn, seriesReminderFrom} from './seriesReminder';
 import {insertSeries} from './seriesRows';
 import {
   changesForOther,
@@ -16,14 +17,15 @@ import {
   planMoveToNewPart,
   planSplit,
   SeriesSplit,
+  SharedChanges,
   splitSeries,
 } from './seriesSplit';
 import type {TaskActions} from './taskActions';
 import {newTask, TaskFields} from './taskFields';
 import {recordChange, repeatChange} from './taskHistory';
 import {getAllSeries, getRepeatingTask} from './taskQueries';
-import {taskFromRow, TaskRow, updateTaskColumns} from './taskRows';
-import type {Clock, RepeatingTask, RepeatRule, Task} from './types';
+import {encodeReminder, taskFromRow, TaskRow, updateTaskColumns} from './taskRows';
+import type {Clock, RepeatingTask, RepeatRule, Task, TaskSeries} from './types';
 import {queueWrite} from './writeQueue';
 
 /** An occurrence whose repeat has ended counts as an ordinary task here: see `getRepeatingTask`. */
@@ -44,9 +46,10 @@ export class SeriesActions {
       const origin = this.changeOrigin();
       const repeatRule = validatedRule(rule);
       const day = firstOccurrenceDay(repeatRule, fields.day);
-      const task = newTask({...fields, day}, origin.changedAt);
-      const series = newSeries(task, day, repeatRule, origin.changedAt);
-      const firstOccurrence = {...newOccurrence(series, day, origin.changedAt), reminder: task.reminder};
+      // The reminder was chosen for the day asked for, and goes along to the day the rule hits.
+      const task = newTask(fields, origin.changedAt);
+      const series = {...newSeries(task, fields.day, repeatRule, origin.changedAt), firstDay: day};
+      const firstOccurrence = newOccurrence(series, day, origin.changedAt);
 
       await this.database.runBatch([insertSeries(series), ...insertOccurrence(firstOccurrence, origin)]);
       return firstOccurrence;
@@ -109,7 +112,10 @@ export class SeriesActions {
       const repeatingTask = await this.readRepeatingTask(row);
       const origin = this.changeOrigin();
       const newDay = changes.day === occurrence.day ? undefined : changes.day;
-      const ownChanges = occurrence.status === 'open' ? changes : changesKeepingDay(occurrence, changes);
+      const ownChanges =
+        occurrence.status === 'open'
+          ? withMovedReminder(occurrence, repeatingTask.current, changes, newDay)
+          : changesKeepingDay(occurrence, changes);
       const {statements} = await this.tasks.planEdit(occurrence, ownChanges);
 
       if (newDay === null) {
@@ -120,14 +126,15 @@ export class SeriesActions {
         return;
       }
 
-      const futureChange = {changes, rule: rule && validatedRule(rule), newDay: newDay ?? null};
+      const sharedChanges = sharedChangesFrom(changes, changes.day ?? occurrence.day ?? occurrence.occurrenceDay);
+      const futureChange = {changes: sharedChanges, rule: rule && validatedRule(rule), newDay: newDay ?? null};
       const split = splitSeries(repeatingTask, occurrence, futureChange, origin.changedAt);
       if (split !== null) {
         statements.push(...planSplit(split, repeatingTask, occurrence, origin));
       }
       const isMovedBack = split !== null && split.from < row.occurrence_day;
       for (const later of await this.readOpenOccurrences(repeatingTask, isMovedBack ? split.from : row.occurrence_day, taskId)) {
-        statements.push(...(await this.planLaterChange(later, repeatingTask, changes, split)));
+        statements.push(...(await this.planLaterChange(later, repeatingTask, sharedChanges, split)));
       }
 
       if (statements.length > 0) {
@@ -179,7 +186,7 @@ export class SeriesActions {
   private async planLaterChange(
     later: OccurrenceRow,
     repeatingTask: RepeatingTask,
-    changes: Partial<TaskFields>,
+    changes: SharedChanges,
     split: SeriesSplit | null,
   ): Promise<Statement[]> {
     const task = taskFromRow(later);
@@ -246,3 +253,24 @@ export class SeriesActions {
 
 const ruleOf = (repeatingTask: RepeatingTask, seriesId: string) =>
   repeatingTask.parts.find(part => part.id === seriesId)!.repeatRule;
+
+/** `day` is the day of the changed occurrence, which its new reminder is counted from. */
+function sharedChangesFrom({day: _day, reminder, ...changes}: Partial<TaskFields>, day: string): SharedChanges {
+  return {...changes, reminder: reminder && seriesReminderFrom(reminder, day)};
+}
+
+/** When all future ones move to another day, the reminder of the changed occurrence moves with it. */
+function withMovedReminder(
+  occurrence: Task & {occurrenceDay: string},
+  series: TaskSeries,
+  changes: Partial<TaskFields>,
+  newDay: string | null | undefined,
+): Partial<TaskFields> {
+  const {reminder, day, occurrenceDay} = occurrence;
+  if (!newDay || changes.reminder !== undefined || reminder?.kind !== 'at') {
+    return changes;
+  }
+  // The reminder of the series stayed where it was if only this occurrence had moved before.
+  const isOfSeries = encodeReminder(reminder) === encodeReminder(reminderOn(occurrenceDay, series.reminder));
+  return {...changes, reminder: movedReminder(reminder, isOfSeries ? occurrenceDay : day ?? occurrenceDay, newDay)};
+}

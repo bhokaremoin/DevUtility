@@ -122,22 +122,6 @@ describe('starting a repeat', () => {
     expect(await database.query('SELECT id FROM task_series')).toEqual([]);
     expect(await database.query('SELECT id FROM tasks')).toEqual([]);
   });
-
-  it('gives a reminder before the start to every occurrence, and one at a fixed moment to the first only', async () => {
-    const {database, series, createRepeating, occurrenceOn} = await createSeriesFixture();
-    const atTime = {kind: 'at', day: '2027-01-04', minute: 540} as const;
-    const relative = await createRepeating(DAILY, '2027-01-04', {startMinute: 600, reminder: beforeStart});
-    await series.rollForward(TODAY);
-    expect((await getTask(database, (await occurrenceOn(TODAY)).id))?.reminder).toEqual(beforeStart);
-    await series.removeThisAndFuture(relative.id);
-
-    const fixed = await createRepeating(DAILY, '2027-01-04', {reminder: atTime});
-    await series.rollForward(TODAY);
-
-    expect(fixed.reminder).toEqual(atTime);
-    const [todays] = await getTasksBetween(database, TODAY, TODAY);
-    expect(todays.reminder).toBeNull();
-  });
 });
 
 describe('rolling a series forward', () => {
@@ -322,7 +306,7 @@ describe('previews', () => {
     const task = await createRepeating(FRIDAYS, '2027-01-08', {startMinute: 600, durationMinutes: 45});
 
     expect(await previewsBetween(database, '2027-01-11', '2027-01-17', TODAY)).toEqual([
-      {seriesId: task.seriesId, day: '2027-01-15', title: 'Gym', listId: WORK, startMinute: 600, durationMinutes: 45},
+      {seriesId: task.seriesId, day: '2027-01-15', title: 'Gym', listId: WORK, startMinute: 600, durationMinutes: 45, reminder: null},
     ]);
   });
 
@@ -1020,5 +1004,207 @@ describe('an occurrence of an ended repeat', () => {
     const {database, createTask} = await createSeriesFixture();
 
     expect(await isStillRepeating(database, await createTask({day: TODAY}), TODAY)).toBe(false);
+  });
+});
+
+describe('the reminder of a repeating task', () => {
+  const at = (day: string, minute: number) => ({kind: 'at', day, minute} as const);
+  const NINE = 540;
+  const SIX_PM = 1080;
+
+  const createReminderFixture = async () => {
+    const fixture = await createSeriesFixture();
+    const {database} = fixture;
+    return {
+      ...fixture,
+      reminderOf: async (id: string) => (await getTask(database, id))?.reminder,
+      async previewReminders(lastDay: string, today = TODAY) {
+        const previews = await previewsBetween(database, '2027-01-01', lastDay, today);
+        return previews.map(preview => [preview.day, preview.reminder]);
+      },
+    };
+  };
+
+  /** Fridays from 8 January, each with a reminder on the Thursday before at 18:00. */
+  const fridaysRemindedOnThursday = async () => {
+    const fixture = await createReminderFixture();
+    const friday = await fixture.createRepeating(FRIDAYS, '2027-01-08', {reminder: at('2027-01-07', SIX_PM)});
+    return {...fixture, friday};
+  };
+
+  it('before the start is the same for every occurrence and preview', async () => {
+    const {series, createRepeating, occurrenceOn, reminderOf, previewReminders} = await createReminderFixture();
+    await createRepeating(DAILY, '2027-01-04', {startMinute: 600, reminder: beforeStart});
+
+    await series.rollForward(TODAY);
+
+    expect(await reminderOf((await occurrenceOn(TODAY)).id)).toEqual(beforeStart);
+    expect(await previewReminders('2027-01-06')).toEqual([['2027-01-06', beforeStart]]);
+  });
+
+  it('at a chosen time comes at that time on the day of each occurrence and preview', async () => {
+    const {series, createRepeating, occurrenceOn, reminderOf, previewReminders} = await createReminderFixture();
+    const first = await createRepeating(DAILY, '2027-01-04', {reminder: at('2027-01-04', NINE)});
+
+    await series.rollForward(TODAY);
+    const ahead = await series.createFromPreview(first.seriesId!, '2027-01-06');
+
+    expect(first.reminder).toEqual(at('2027-01-04', NINE));
+    expect(await reminderOf((await occurrenceOn(TODAY)).id)).toEqual(at(TODAY, NINE));
+    expect(ahead.reminder).toEqual(at('2027-01-06', NINE));
+    expect(await previewReminders('2027-01-07')).toEqual([['2027-01-07', at('2027-01-07', NINE)]]);
+  });
+
+  it('keeps its distance to the day, also over the end of a month', async () => {
+    const {previewReminders} = await fridaysRemindedOnThursday();
+
+    expect((await previewReminders('2027-02-05')).slice(-2)).toEqual([
+      ['2027-01-29', at('2027-01-28', SIX_PM)],
+      ['2027-02-05', at('2027-02-04', SIX_PM)],
+    ]);
+  });
+
+  // Clock changes in Los Angeles and in Auckland: the suite also runs in both zones.
+  it.each([
+    ['2027-03-14', '2027-03-13', '2027-03-21', '2027-03-20'],
+    ['2027-11-07', '2027-11-06', '2027-11-14', '2027-11-13'],
+    ['2027-04-04', '2027-04-03', '2027-04-11', '2027-04-10'],
+    ['2027-09-26', '2027-09-25', '2027-10-03', '2027-10-02'],
+  ])('keeps its distance when the clock changes on %s', async (day, reminderDay, nextDay, nextReminderDay) => {
+    const {createRepeating, previewReminders} = await createReminderFixture();
+    await createRepeating({kind: 'weekdays', weekdays: [0]}, day, {reminder: at(reminderDay, NINE)});
+
+    expect(await previewReminders(nextDay)).toEqual([[nextDay, at(nextReminderDay, NINE)]]);
+  });
+
+  it('can come after the day', async () => {
+    const {createRepeating, previewReminders} = await createReminderFixture();
+    await createRepeating(FRIDAYS, '2027-01-08', {reminder: at('2027-01-09', NINE)});
+
+    expect(await previewReminders('2027-01-15')).toEqual([['2027-01-15', at('2027-01-16', NINE)]]);
+  });
+
+  it('goes along when the first occurrence falls on a later day than asked for', async () => {
+    const {createRepeating} = await createReminderFixture();
+
+    const first = await createRepeating(FRIDAYS, TODAY, {reminder: at(TODAY, NINE)});
+
+    expect(first).toMatchObject({day: '2027-01-08', reminder: at('2027-01-08', NINE)});
+  });
+
+  it('repeats from a task that starts to repeat', async () => {
+    const {series, createTask, reminderOf, previewReminders} = await createReminderFixture();
+    const task = await createTask({day: '2027-01-08', reminder: at('2027-01-07', SIX_PM)});
+
+    await series.startRepeating(task.id, FRIDAYS);
+
+    expect(await reminderOf(task.id)).toEqual(at('2027-01-07', SIX_PM));
+    expect(await previewReminders('2027-01-15')).toEqual([['2027-01-15', at('2027-01-14', SIX_PM)]]);
+  });
+
+  it('is kept when another field changes for this and future ones', async () => {
+    const {series, friday, reminderOf, previewReminders} = await fridaysRemindedOnThursday();
+    const next = await series.createFromPreview(friday.seriesId!, '2027-01-15');
+
+    await series.updateThisAndFuture(next.id, {title: 'Swim'});
+
+    expect(await reminderOf(next.id)).toEqual(at('2027-01-14', SIX_PM));
+    expect(await previewReminders('2027-01-22')).toEqual([['2027-01-22', at('2027-01-21', SIX_PM)]]);
+  });
+
+  it('moves along when the day moves for this and future ones', async () => {
+    const {series, friday, reminderOf, previewReminders} = await fridaysRemindedOnThursday();
+
+    await series.updateThisAndFuture(friday.id, {day: '2027-01-11'});
+
+    expect(await reminderOf(friday.id)).toEqual(at('2027-01-10', SIX_PM));
+    expect(await previewReminders('2027-01-18')).toEqual([['2027-01-18', at('2027-01-17', SIX_PM)]]);
+  });
+
+  it('keeps its distance under a new rule', async () => {
+    const {series, friday, previewReminders} = await fridaysRemindedOnThursday();
+
+    await series.updateThisAndFuture(friday.id, {rule: DAILY});
+
+    expect(await previewReminders('2027-01-09')).toEqual([['2027-01-09', at('2027-01-08', SIX_PM)]]);
+  });
+
+  it('changes for this, later open and future ones, each by its own day', async () => {
+    const {series, tasks, friday, reminderOf, previewReminders} = await fridaysRemindedOnThursday();
+    const next = await series.createFromPreview(friday.seriesId!, '2027-01-15');
+    await tasks.update(next.id, {day: '2027-01-16'});
+
+    await series.updateThisAndFuture(friday.id, {reminder: at('2027-01-08', NINE)});
+
+    expect(await reminderOf(friday.id)).toEqual(at('2027-01-08', NINE));
+    expect(await reminderOf(next.id)).toEqual(at('2027-01-16', NINE));
+    expect(await previewReminders('2027-01-22')).toEqual([['2027-01-22', at('2027-01-22', NINE)]]);
+  });
+
+  it('counts from the new day when day and reminder change together', async () => {
+    const {series, friday, reminderOf, previewReminders} = await fridaysRemindedOnThursday();
+
+    await series.updateThisAndFuture(friday.id, {day: '2027-01-11', reminder: at('2027-01-09', NINE)});
+
+    expect(await reminderOf(friday.id)).toEqual(at('2027-01-09', NINE));
+    expect(await previewReminders('2027-01-18')).toEqual([['2027-01-18', at('2027-01-16', NINE)]]);
+  });
+
+  it('can be removed from this and future ones', async () => {
+    const {series, friday, reminderOf, previewReminders} = await fridaysRemindedOnThursday();
+    const next = await series.createFromPreview(friday.seriesId!, '2027-01-15');
+
+    await series.updateThisAndFuture(friday.id, {reminder: null});
+
+    expect([await reminderOf(friday.id), await reminderOf(next.id)]).toEqual([null, null]);
+    expect(await previewReminders('2027-01-22')).toEqual([['2027-01-22', null]]);
+  });
+
+  it('leaves a later occurrence without a day as it is', async () => {
+    const {series, tasks, friday, reminderOf} = await fridaysRemindedOnThursday();
+    const next = await series.createFromPreview(friday.seriesId!, '2027-01-15');
+    await tasks.update(next.id, {day: null});
+
+    await series.updateThisAndFuture(friday.id, {reminder: at('2027-01-08', NINE)});
+
+    expect(await reminderOf(next.id)).toEqual(at('2027-01-14', SIX_PM));
+  });
+
+  it('stays where it was when only one occurrence moves, and the others keep theirs', async () => {
+    const {tasks, friday, reminderOf, previewReminders} = await fridaysRemindedOnThursday();
+
+    await tasks.update(friday.id, {day: '2027-01-09'});
+
+    expect(await reminderOf(friday.id)).toEqual(at('2027-01-07', SIX_PM));
+    expect(await previewReminders('2027-01-15')).toEqual([['2027-01-15', at('2027-01-14', SIX_PM)]]);
+  });
+
+  it('has the distance of the others again when one that moved alone moves with them', async () => {
+    const {series, tasks, friday, reminderOf} = await fridaysRemindedOnThursday();
+    await tasks.update(friday.id, {day: '2027-01-09'});
+
+    await series.updateThisAndFuture(friday.id, {day: '2027-01-11'});
+
+    expect(await reminderOf(friday.id)).toEqual(at('2027-01-10', SIX_PM));
+  });
+
+  it('keeps the distance this occurrence was given of its own when all of them move', async () => {
+    const {series, tasks, friday, reminderOf, previewReminders} = await fridaysRemindedOnThursday();
+    await tasks.update(friday.id, {day: '2027-01-09', reminder: at('2027-01-09', NINE)});
+
+    await series.updateThisAndFuture(friday.id, {day: '2027-01-11'});
+
+    expect(await reminderOf(friday.id)).toEqual(at('2027-01-11', NINE));
+    expect(await previewReminders('2027-01-18')).toEqual([['2027-01-18', at('2027-01-17', SIX_PM)]]);
+  });
+
+  it('stays with a done occurrence that keeps its day', async () => {
+    const {series, tasks, friday, reminderOf, previewReminders} = await fridaysRemindedOnThursday();
+    await tasks.complete(friday.id);
+
+    await series.updateThisAndFuture(friday.id, {day: '2027-01-11'});
+
+    expect(await reminderOf(friday.id)).toEqual(at('2027-01-07', SIX_PM));
+    expect(await previewReminders('2027-01-11')).toEqual([['2027-01-11', at('2027-01-10', SIX_PM)]]);
   });
 });

@@ -166,6 +166,20 @@ const EXAMPLES: Row[] = [
   ['x 9am remind at 8am', plain('x', {day: '2027-01-06', startMinute: 540, reminder: reminderAt('2027-01-06', 480)})],
   ['x remind at 11:20', plain('x', {reminder: reminderAt('2027-01-06', 680)})],
   ['x every fri remind at 9am', plain('x', {day: '2027-01-08', reminder: reminderAt('2027-01-08', 540)}, weekdays(5))],
+  // A repeating task rings again, so a passed reminder time moves its start or stays with it.
+  ['x every day remind at 9am', plain('x', {day: '2027-01-06', reminder: reminderAt('2027-01-06', 540)}, {kind: 'daily'})],
+  ['x every day remind at 11:20', plain('x', {day: '2027-01-06', reminder: reminderAt('2027-01-06', 680)}, {kind: 'daily'})],
+  ['x every day remind at 3pm', plain('x', {day: '2027-01-05', reminder: reminderAt('2027-01-05', 900)}, {kind: 'daily'})],
+  ['x every tue remind at 9am', plain('x', {day: '2027-01-12', reminder: reminderAt('2027-01-12', 540)}, weekdays(2))],
+  [
+    'x every day 3pm remind at 9am',
+    plain('x', {day: '2027-01-05', startMinute: 900, reminder: reminderAt('2027-01-05', 540)}, {kind: 'daily'}),
+  ],
+  [
+    'x every day 9am remind at 8am',
+    plain('x', {day: '2027-01-06', startMinute: 540, reminder: reminderAt('2027-01-06', 480)}, {kind: 'daily'}),
+  ],
+  ['x every day today remind at 9am', plain('x', {day: '2027-01-05', reminder: reminderAt('2027-01-05', 540)}, {kind: 'daily'})],
   ['Buy milk !', plain('Buy milk', {isImportant: true})],
   ['x #side PROJECT', plain('x', {listId: 'Side project'})],
   ['x #side projects', plain('x projects', {listId: 'Side'})],
@@ -297,7 +311,6 @@ const WITH_A_MESSAGE: Array<[string, Partial<QuickAddResult>]> = [
   ...['x 3pm remind at 9am', 'x at 2 remind at 11am', 'x today remind at 9am', 'x today remind at 11:20'].map(
     (text): [string, Partial<QuickAddResult>] => [text, {title: 'x', message: PASSED}],
   ),
-  ['x every day remind at 9am', {title: 'x', rule: {kind: 'daily'}, fields: {day: '2027-01-05'}, message: PASSED}],
   ['today remind at 9am', {title: '', message: 'Type a title for the task.'}],
   ['x today remind at 9am #foo for 30m', {message: PASSED}],
   ['tomorrow 3pm', {title: '', message: 'Type a title for the task.'}],

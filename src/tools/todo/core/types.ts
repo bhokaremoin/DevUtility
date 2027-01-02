@@ -3,6 +3,9 @@ export type Status = 'open' | 'done' | 'skipped' | 'deleted';
 /** `minute` is minutes after midnight, wall-clock, on `day` (`YYYY-MM-DD`). */
 export type Reminder = {kind: 'beforeStart'; minutes: number} | {kind: 'at'; day: string; minute: number} | null;
 
+/** A reminder as a series keeps it. `daysAfter` counts from an occurrence's day, and is negative before it. */
+export type SeriesReminder = {kind: 'beforeStart'; minutes: number} | {kind: 'at'; daysAfter: number; minute: number} | null;
+
 export type RepeatRule =
   | {kind: 'daily'}
   /** 0 is Sunday. A weekly rule has one weekday. */
@@ -51,7 +54,7 @@ export interface TaskSeries {
   listId: string;
   startMinute: number | null;
   durationMinutes: number | null;
-  reminder: Reminder;
+  reminder: SeriesReminder;
   isImportant: boolean;
   firstDay: string;
   lastDay: string | null;
@@ -74,6 +77,8 @@ export interface PreviewOccurrence {
   listId: string;
   startMinute: number | null;
   durationMinutes: number | null;
+  /** For this day. */
+  reminder: Reminder;
 }
 
 /** Where a task sits in time: the value a `moved` history entry keeps. */

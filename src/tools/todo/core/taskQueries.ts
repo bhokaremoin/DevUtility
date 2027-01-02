@@ -3,6 +3,7 @@
 import type {Database, SqlValue} from './database';
 import {addDays} from './days';
 import {occurrenceDays} from './repeatRules';
+import {reminderOn} from './seriesReminder';
 import {seriesFromRow, SeriesRow} from './seriesRows';
 import {taskFromRow, TaskRow} from './taskRows';
 import type {HistoryEntry, PreviewOccurrence, RepeatingTask, Task, TaskList, TaskSeries} from './types';
@@ -124,6 +125,7 @@ export async function previewsBetween(
         listId: series.listId,
         startMinute: series.startMinute,
         durationMinutes: series.durationMinutes,
+        reminder: reminderOn(day, series.reminder),
       }));
   });
   // Tasks without a start time come first in their day, as in the other reads.

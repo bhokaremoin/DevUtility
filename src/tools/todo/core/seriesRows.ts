@@ -1,7 +1,7 @@
 // How a series is laid out in the `task_series` table.
 
 import type {SqlValue, Statement} from './database';
-import {decodeReminder, encodeReminder} from './taskRows';
+import {decodeSeriesReminder, encodeSeriesReminder} from './seriesReminder';
 import type {RepeatRule, TaskSeries} from './types';
 
 export interface SeriesRow {
@@ -47,7 +47,7 @@ export function seriesFromRow(row: SeriesRow): TaskSeries {
     listId: row.list_id,
     startMinute: row.start_minute,
     durationMinutes: row.duration_minutes,
-    reminder: decodeReminder(row.reminder),
+    reminder: decodeSeriesReminder(row.reminder),
     isImportant: row.is_important === 1,
     firstDay: row.first_day,
     lastDay: row.last_day,
@@ -94,7 +94,7 @@ function contentColumns(series: TaskSeries) {
     list_id: series.listId,
     start_minute: series.startMinute,
     duration_minutes: series.durationMinutes,
-    reminder: encodeReminder(series.reminder),
+    reminder: encodeSeriesReminder(series.reminder),
     is_important: series.isImportant ? 1 : 0,
   };
 }

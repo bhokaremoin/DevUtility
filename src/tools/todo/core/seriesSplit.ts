@@ -4,19 +4,23 @@
 import type {Statement} from './database';
 import {addDays} from './days';
 import {createId} from './ids';
-import {newOccurrence, repeatableReminder, seriesValuesOf} from './occurrences';
+import {newOccurrence, seriesValuesOf} from './occurrences';
 import {firstOccurrenceDay, isHit, ruleMovedTo} from './repeatRules';
+import {reminderOn} from './seriesReminder';
 import {encodeRule, hasSameContent, insertSeries, isTextCleared} from './seriesRows';
 import {TaskFields, withChanges} from './taskFields';
 import {ChangeOrigin, recordChange, repeatChange} from './taskHistory';
 import {TaskRow, updateTaskColumns} from './taskRows';
 import {planStatusChange, REMOVE} from './taskStatus';
-import type {RepeatingTask, RepeatRule, Task, TaskSeries} from './types';
+import type {RepeatingTask, RepeatRule, SeriesReminder, Task, TaskSeries} from './types';
 
 export type OccurrenceRow = TaskRow & {series_id: string; occurrence_day: string};
 
+/** Changes that go to every occurrence, each keeping its own day. */
+export type SharedChanges = Partial<Omit<TaskFields, 'day' | 'reminder'> & {reminder: SeriesReminder}>;
+
 export interface FutureChange {
-  changes: Partial<TaskFields>;
+  changes: SharedChanges;
   rule: RepeatRule | undefined;
   /** The day all of them move to, if the change moves them. */
   newDay: string | null;
@@ -186,14 +190,18 @@ export function planDetachAndRemove(row: TaskRow, rule: RepeatRule, origin: Chan
   return [...planDetach(row.id, rule, origin), ...planStatusChange(row, REMOVE, origin)];
 }
 
-function changedValues(series: TaskSeries, changes: Partial<TaskFields>) {
+function changedValues(series: TaskSeries, changes: SharedChanges) {
   const occurrence = newOccurrence(series, series.firstDay, series.createdAt);
-  return seriesValuesOf(withChanges(occurrence, changesForOther(occurrence, changes)));
+  return seriesValuesOf(withChanges(occurrence, changesForOther(occurrence, changes)), series.firstDay);
 }
 
 /** The changes as they apply to another occurrence, or to the series. */
-export function changesForOther(other: Task, changes: Partial<TaskFields>): Partial<TaskFields> {
-  return changesKeepingDay(other, {...changes, reminder: changes.reminder && repeatableReminder(changes.reminder)});
+export function changesForOther(other: Task, {reminder, ...changes}: SharedChanges): Partial<TaskFields> {
+  if (reminder?.kind === 'at') {
+    const ownReminder = other.day === null ? undefined : reminderOn(other.day, reminder);
+    return changesKeepingDay(other, {...changes, reminder: ownReminder});
+  }
+  return changesKeepingDay(other, {...changes, reminder});
 }
 
 /** Without its day, and without what depends on a day or start time that the task does not have. */

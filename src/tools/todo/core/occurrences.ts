@@ -2,24 +2,23 @@
 
 import type {Statement} from './database';
 import {createId, derivedId} from './ids';
+import {reminderOn, seriesReminderFrom} from './seriesReminder';
 import {TaskFields, newTask} from './taskFields';
 import {ChangeOrigin, recordChange, statusChange} from './taskHistory';
 import {insertTask} from './taskRows';
-import type {Reminder, RepeatRule, Task, TaskSeries} from './types';
+import type {RepeatRule, SeriesReminder, Task, TaskSeries} from './types';
 
-type SeriesValues = Omit<TaskFields, 'day'>;
+type SeriesValues = Omit<TaskFields, 'day' | 'reminder'> & {reminder: SeriesReminder};
 
-/** A reminder at a fixed moment belongs to one occurrence: on the others it would ring on the wrong day. */
-export const repeatableReminder = (reminder: Reminder): Reminder => (reminder?.kind === 'at' ? null : reminder);
-
-export function seriesValuesOf(task: Task): SeriesValues {
+/** `day` is the day of the task that its reminder is counted from. */
+export function seriesValuesOf(task: Task, day: string): SeriesValues {
   return {
     title: task.title,
     notes: task.notes,
     listId: task.listId,
     startMinute: task.startMinute,
     durationMinutes: task.durationMinutes,
-    reminder: repeatableReminder(task.reminder),
+    reminder: seriesReminderFrom(task.reminder, day),
     isImportant: task.isImportant,
   };
 }
@@ -30,7 +29,7 @@ export function newSeries(firstTask: Task, firstDay: string, repeatRule: RepeatR
     id,
     originalSeriesId: id,
     repeatRule,
-    ...seriesValuesOf(firstTask),
+    ...seriesValuesOf(firstTask, firstDay),
     firstDay,
     lastDay: null,
     createdAt,
@@ -39,7 +38,8 @@ export function newSeries(firstTask: Task, firstDay: string, repeatRule: RepeatR
 }
 
 export function newOccurrence(series: TaskSeries, day: string, createdAt: string): Task {
-  const {title, notes, listId, startMinute, durationMinutes, reminder, isImportant} = series;
+  const {title, notes, listId, startMinute, durationMinutes, isImportant} = series;
+  const reminder = reminderOn(day, series.reminder);
   return {
     ...newTask({title, notes, listId, day, startMinute, durationMinutes, reminder, isImportant}, createdAt),
     id: derivedId(series.id, day),

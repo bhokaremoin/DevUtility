@@ -24,6 +24,12 @@ export function addDays(day: string, count: number): string {
   return toDay(atNoon(day, count));
 }
 
+/** Negative if `to` is the earlier day. */
+export function daysBetween(from: string, to: string): number {
+  // Rounded, as a clock change makes one of the days an hour shorter or longer.
+  return Math.round((atNoon(to).getTime() - atNoon(from).getTime()) / (24 * 60 * 60_000));
+}
+
 /** 0 is Sunday, as in a repeat rule. */
 export function weekdayOf(day: string): number {
   return atNoon(day).getDay();
