@@ -70,7 +70,8 @@ the top of today *(call)*. Nothing moves by itself. A task moved 3 or more times
 
 - Each occurrence is its own task with its own done mark and history.
 - At most one occurrence of a series is open. When the next occurrence's day arrives, an older open one
-  becomes `skipped`, recorded in the history as automatic.
+  becomes `skipped`, recorded in the history as automatic. Exception *(call)*: one the owner moved to today
+  or later stays open until that day has passed.
 - Consequence *(call)*: a missed **daily** task is not in Overdue, because today's occurrence has
   replaced it; a missed **weekly** one stays in Overdue until its next day comes.
 - Finishing an occurrence early does not create the next one until its own day.
