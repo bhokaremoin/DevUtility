@@ -71,9 +71,11 @@ export function recordChange(taskId: string, change: TaskChange, origin: ChangeO
 }
 
 /**
- * One editing session owns one entry per thing it changes: the entry keeps the first old value and
- * takes each new one, and goes away if the session ends where it started. Its id is derived from the
- * session, which is how a later save finds it.
+ * Saves of one editing session share an entry per thing they change: it keeps the first old value,
+ * takes each new one, and goes away if they end where they started. That holds only while it is the
+ * last entry written for that thing. After another change the session starts a new entry, so that the
+ * entries always lead from one value to the next. The id derived from the session marks the entry a
+ * later save may merge into.
  */
 export async function recordSessionChange(
   database: Database,
@@ -81,18 +83,28 @@ export async function recordSessionChange(
   change: TaskChange,
   origin: ChangeOrigin,
   editSessionId: string,
-): Promise<Statement> {
-  const id = derivedId('edit', taskId, editSessionId, change.field ?? change.kind);
-  const [entry] = await database.query<{old_value: string | null}>('SELECT old_value FROM task_history WHERE id = ?', [id]);
+): Promise<Statement[]> {
+  const sessionEntryId = derivedId('edit', taskId, editSessionId, change.field ?? change.kind);
+  // By rowid, which is the order of writing: entries can share a timestamp.
+  const [latest] = await database.query<{id: string; old_value: string | null}>(
+    'SELECT id, old_value FROM task_history WHERE task_id = ? AND kind = ? AND field IS ? ORDER BY rowid DESC LIMIT 1',
+    [taskId, change.kind, change.field],
+  );
 
-  if (!entry) {
-    return recordChange(taskId, change, origin, id);
+  if (latest?.id !== sessionEntryId) {
+    // An entry the session can no longer merge into gives up the id to the new one.
+    return [
+      {sql: 'UPDATE task_history SET id = ? WHERE id = ?', params: [createId(), sessionEntryId]},
+      recordChange(taskId, change, origin, sessionEntryId),
+    ];
   }
-  if (entry.old_value === change.newValue) {
-    return {sql: 'DELETE FROM task_history WHERE id = ?', params: [id]};
+  if (latest.old_value === change.newValue) {
+    return [{sql: 'DELETE FROM task_history WHERE id = ?', params: [sessionEntryId]}];
   }
-  return {
-    sql: 'UPDATE task_history SET new_value = ?, changed_at = ?, updated_at = ? WHERE id = ?',
-    params: [change.newValue, origin.changedAt, origin.changedAt, id],
-  };
+  return [
+    {
+      sql: 'UPDATE task_history SET new_value = ?, changed_at = ?, updated_at = ? WHERE id = ?',
+      params: [change.newValue, origin.changedAt, origin.changedAt, sessionEntryId],
+    },
+  ];
 }

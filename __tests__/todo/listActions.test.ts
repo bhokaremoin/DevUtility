@@ -118,6 +118,36 @@ describe('todo lists', () => {
     expect(names(await getLists(database))).toEqual(['Work', 'Personal']);
   });
 
+  it('keeps each history an unbroken chain while editing sessions overlap other changes', async () => {
+    const {database, tasks, lists, createTask} = await createTodoFixture();
+    const home = await lists.create('Home', '#112233');
+    const task = await createTask({day: '2027-01-04', startMinute: 540, durationMinutes: 30});
+    const save = (changes: Parameters<typeof tasks.update>[1]) => tasks.update(task.id, changes, 'session-1');
+
+    await save({listId: home.id, day: '2027-01-02', durationMinutes: 45});
+    await tasks.moveToToday([task.id]);
+    await lists.remove(home.id, PERSONAL);
+    await save({listId: WORK, day: '2027-01-08', startMinute: 600, durationMinutes: 60});
+    await save({listId: PERSONAL, day: '2027-01-02', durationMinutes: 15});
+    await tasks.moveToToday([task.id]);
+    await save({day: '2027-01-04', startMinute: 540, durationMinutes: 30, listId: WORK});
+
+    const history = (await getHistory(database, task.id)).reverse();
+    const chainOf = (key: string, first: string) => {
+      const entries = history.filter(entry => (entry.field ?? entry.kind) === key);
+      const oldValues = entries.map(entry => entry.oldValue);
+      // Each entry starts where the one before it ended.
+      expect(oldValues).toEqual([first, ...entries.slice(0, -1).map(entry => entry.newValue)]);
+      return entries.at(-1)?.newValue;
+    };
+    const current = (await getTask(database, task.id))!;
+    expect(chainOf('listId', WORK)).toBe(current.listId);
+    expect(chainOf('durationMinutes', '30')).toBe(String(current.durationMinutes));
+    expect(chainOf('moved', JSON.stringify({day: '2027-01-04', startMinute: 540}))).toBe(
+      JSON.stringify({day: current.day, startMinute: current.startMinute}),
+    );
+  });
+
   it('waits its turn behind task changes on the same database', async () => {
     const {database, tasks, lists, createTask, changesOf} = await createTodoFixture();
     const task = await createTask();

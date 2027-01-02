@@ -122,6 +122,57 @@ describe('updating a task', () => {
     expect(await changesOf(task.id)).toHaveLength(3);
   });
 
+  describe('when something else changes the field between two saves of a session', () => {
+    const movedFrom = (from: string, to: string) => ['moved', null, schedule(from, null), schedule(to, null)];
+
+    const sessionThenMoveToToday = async () => {
+      const fixture = await createTodoFixture();
+      const task = await fixture.createTask({day: '2027-01-04'});
+      await fixture.tasks.update(task.id, {day: '2027-01-03'}, 'session-1');
+      await fixture.tasks.moveToToday([task.id]);
+      return {...fixture, task};
+    };
+
+    it('records the next save as a change from the value it replaced', async () => {
+      const {tasks, task, changesOf} = await sessionThenMoveToToday();
+
+      await tasks.update(task.id, {day: '2027-01-08'}, 'session-1');
+
+      expect((await changesOf(task.id)).slice(1)).toEqual([
+        movedFrom('2027-01-04', '2027-01-03'),
+        movedFrom('2027-01-03', '2027-01-05'),
+        movedFrom('2027-01-05', '2027-01-08'),
+      ]);
+    });
+
+    it('keeps the entries when the next save returns to where the session started', async () => {
+      const {tasks, task, changesOf} = await sessionThenMoveToToday();
+
+      await tasks.update(task.id, {day: '2027-01-04'}, 'session-1');
+
+      expect((await changesOf(task.id)).slice(1)).toEqual([
+        movedFrom('2027-01-04', '2027-01-03'),
+        movedFrom('2027-01-03', '2027-01-05'),
+        movedFrom('2027-01-05', '2027-01-04'),
+      ]);
+    });
+
+    it('starts a new entry even if the field is back at the session value, and merges later saves into it', async () => {
+      const {tasks, task, changesOf} = await sessionThenMoveToToday();
+      await tasks.update(task.id, {day: '2027-01-03'});
+
+      await tasks.update(task.id, {day: '2027-01-08'}, 'session-1');
+      await tasks.update(task.id, {day: '2027-01-09'}, 'session-1');
+
+      expect((await changesOf(task.id)).slice(1)).toEqual([
+        movedFrom('2027-01-04', '2027-01-03'),
+        movedFrom('2027-01-03', '2027-01-05'),
+        movedFrom('2027-01-05', '2027-01-03'),
+        movedFrom('2027-01-03', '2027-01-09'),
+      ]);
+    });
+  });
+
   it('clears what depends on the day when the day is cleared', async () => {
     const {tasks, createTask, changesOf} = await createTodoFixture();
     const task = await createTask({day: '2027-01-05', startMinute: 600, durationMinutes: 30, reminder: beforeStart});

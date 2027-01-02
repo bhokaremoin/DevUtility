@@ -197,11 +197,11 @@ export class TaskActions {
 
     const statements = [saveTaskEdit(task)];
     for (const change of history) {
-      statements.push(
-        editSessionId === undefined
-          ? recordChange(task.id, change, origin)
-          : await recordSessionChange(this.database, task.id, change, origin, editSessionId),
-      );
+      if (editSessionId === undefined) {
+        statements.push(recordChange(task.id, change, origin));
+      } else {
+        statements.push(...(await recordSessionChange(this.database, task.id, change, origin, editSessionId)));
+      }
     }
     return {task, statements};
   }
