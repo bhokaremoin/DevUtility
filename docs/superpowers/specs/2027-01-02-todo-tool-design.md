@@ -1,7 +1,7 @@
 # Todo tool: design
 
 Date: 2027-01-02
-Status: approved 2027-01-02; mockup next
+Status: design and look approved 2027-01-02; experiments in progress
 
 ## Intent
 
@@ -167,6 +167,18 @@ Every field can also be set with pickers in the task's detail view.
   refused until the local tasks are removed, so two people's tasks never mix *(call)*.
 - **Only the owner can sign in at first** *(call)*. DevUtility is public, so an open sign-up would let
   strangers store data in the owner's Supabase project. Others see "Sync isn't available yet".
+
+### Look (approved from a clickable mockup)
+
+- **Mac:** the add field spans the top, the task list is on the left and the calendar on the right. Task
+  details and meetings open in a pane on the right, over part of the calendar, so the list stays visible.
+  In the week view the list gets narrower. Header: Day and Week switch, Completed, Deleted, Settings.
+- **Free time:** the day view labels gaps of 45 minutes or more between 9:00 and 18:00 ("2 h free"), from
+  now on for today.
+- **Tasks and meetings:** tasks are solid blocks in their list's color; meetings are grey and striped;
+  future repeats have a dashed outline.
+- **iPhone:** one scroll with tasks first, then the hours. The add field stays at the bottom. It uses
+  Toolbox's own colors, light and dark.
 
 ## Architecture
 
