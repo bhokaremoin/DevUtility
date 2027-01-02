@@ -59,6 +59,13 @@ export interface TaskSeries {
   updatedAt: string;
 }
 
+/** A repeating task as one line of series: a change to "this and future ones" adds the next part. */
+export interface RepeatingTask {
+  /** The part the occurrence in question belongs to. */
+  current: TaskSeries;
+  parts: TaskSeries[];
+}
+
 /** A future day of a series that is drawn in the calendar but is not a task yet. */
 export interface PreviewOccurrence {
   seriesId: string;

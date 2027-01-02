@@ -5,7 +5,7 @@ import {addDays} from './days';
 import {occurrenceDays} from './repeatRules';
 import {seriesFromRow, SeriesRow} from './seriesRows';
 import {taskFromRow, TaskRow} from './taskRows';
-import type {HistoryEntry, PreviewOccurrence, Task, TaskList, TaskSeries} from './types';
+import type {HistoryEntry, PreviewOccurrence, RepeatingTask, Task, TaskList, TaskSeries} from './types';
 
 interface HistoryRow {
   id: string;
@@ -62,6 +62,38 @@ export function getDeleted(database: Database): Promise<Task[]> {
 export async function getAllSeries(database: Database): Promise<TaskSeries[]> {
   const rows = await database.query<SeriesRow>('SELECT * FROM task_series WHERE deleted_at IS NULL ORDER BY first_day, id');
   return rows.map(seriesFromRow);
+}
+
+/**
+ * The repeat an occurrence belongs to, or `null` once no part of it reaches both today and that
+ * occurrence. What is left of an ended repeat are ordinary tasks, even though they still name their series.
+ */
+export async function getRepeatingTask(
+  database: Database,
+  {seriesId, occurrenceDay}: Pick<Task, 'seriesId' | 'occurrenceDay'>,
+  today: string,
+): Promise<RepeatingTask | null> {
+  const allSeries = await getAllSeries(database);
+  const current = allSeries.find(series => series.id === seriesId);
+  if (!current || occurrenceDay === null) {
+    return null;
+  }
+  const parts = allSeries.filter(series => series.originalSeriesId === current.originalSeriesId);
+  // A part can hold no days at all: one whose first day was moved past its last.
+  const isRunning = parts.some(
+    ({firstDay, lastDay}) =>
+      lastDay === null || (lastDay >= firstDay && lastDay >= today && lastDay >= occurrenceDay),
+  );
+  return isRunning ? {current, parts} : null;
+}
+
+/** Whether a change has to ask "Only this one" or "This and future ones". */
+export async function isStillRepeating(
+  database: Database,
+  task: Pick<Task, 'seriesId' | 'occurrenceDay'>,
+  today: string,
+): Promise<boolean> {
+  return (await getRepeatingTask(database, task, today)) !== null;
 }
 
 /** Days after today on which a repeating task will come, unless it has a task for that day already. */

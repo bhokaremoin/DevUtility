@@ -1,33 +1,32 @@
 // Every change to a repeating task as a whole. Changing one occurrence is `TaskActions.update`.
 
 import type {Database, Statement} from './database';
+import {toDay} from './days';
 import {insertOccurrence, newOccurrence, newSeries} from './occurrences';
 import {firstOccurrenceDay, occurrenceDays, validatedRule} from './repeatRules';
 import {planRollForward} from './rollForward';
 import {insertSeries} from './seriesRows';
 import {
   changesForOther,
+  changesKeepingDay,
   endSeriesBefore,
-  isStillHit,
   OccurrenceRow,
   planDetach,
   planDetachAndRemove,
-  planRuleChange,
+  planMoveToNewPart,
   planSplit,
-  RepeatingTask,
-  replacementOf,
   SeriesSplit,
   splitSeries,
 } from './seriesSplit';
 import type {TaskActions} from './taskActions';
 import {newTask, TaskFields} from './taskFields';
 import {recordChange, repeatChange} from './taskHistory';
-import {getAllSeries} from './taskQueries';
+import {getAllSeries, getRepeatingTask} from './taskQueries';
 import {taskFromRow, TaskRow, updateTaskColumns} from './taskRows';
-import type {Clock, RepeatRule, Task} from './types';
+import type {Clock, RepeatingTask, RepeatRule, Task} from './types';
 import {queueWrite} from './writeQueue';
 
-/** A task belongs to a series exactly as long as it repeats: one whose repeat ended is an ordinary task. */
+/** An occurrence whose repeat has ended counts as an ordinary task here: see `getRepeatingTask`. */
 export class SeriesActions {
   constructor(
     private readonly database: Database,
@@ -59,7 +58,7 @@ export class SeriesActions {
     return queueWrite(this.database, async () => {
       const task = taskFromRow(await this.tasks.readRow(taskId));
       const repeatRule = validatedRule(rule);
-      if (task.seriesId !== null) {
+      if ((await getRepeatingTask(this.database, task, this.today())) !== null) {
         throw new Error('This task already repeats.');
       }
       if (task.day === null) {
@@ -68,7 +67,13 @@ export class SeriesActions {
       const origin = this.changeOrigin();
       const series = newSeries(task, task.day, repeatRule, origin.changedAt);
 
+      const statements: Statement[] = [];
+      if (task.seriesId !== null && task.occurrenceDay !== null) {
+        // The ended repeat would take the day for a missing one and create it again.
+        statements.push(endSeriesBefore(task.seriesId, task.occurrenceDay, origin));
+      }
       await this.database.runBatch([
+        ...statements,
         insertSeries(series),
         updateTaskColumns(taskId, {series_id: series.id, occurrence_day: task.day, updated_at: origin.changedAt}),
         recordChange(taskId, repeatChange(null, repeatRule), origin),
@@ -95,7 +100,7 @@ export class SeriesActions {
 
   /**
    * Only what `changes` holds is passed on, not what this occurrence had of its own. A new day moves the
-   * rule along with it; clearing the day stops the repeat.
+   * rule along with it; clearing the day stops the repeat. A done or skipped occurrence keeps its own day.
    */
   updateThisAndFuture(taskId: string, {rule, ...changes}: Partial<TaskFields> & {rule?: RepeatRule}): Promise<void> {
     return queueWrite(this.database, async () => {
@@ -103,25 +108,26 @@ export class SeriesActions {
       const occurrence = {...taskFromRow(row), occurrenceDay: row.occurrence_day};
       const repeatingTask = await this.readRepeatingTask(row);
       const origin = this.changeOrigin();
-      const edit = await this.tasks.planEdit(occurrence, changes);
-      const isDayChanged = edit.task.day !== occurrence.day;
+      const newDay = changes.day === occurrence.day ? undefined : changes.day;
+      const ownChanges = occurrence.status === 'open' ? changes : changesKeepingDay(occurrence, changes);
+      const {statements} = await this.tasks.planEdit(occurrence, ownChanges);
 
-      if (isDayChanged && edit.task.day === null) {
+      if (newDay === null) {
         if (rule !== undefined) {
           throw new Error('Set a day first.');
         }
-        await this.database.runBatch([...edit.statements, ...(await this.planStop(row, repeatingTask))]);
+        await this.database.runBatch([...statements, ...(await this.planStop(row, repeatingTask))]);
         return;
       }
 
-      const futureChange = {changes, rule: rule && validatedRule(rule), newDay: isDayChanged ? edit.task.day : null};
+      const futureChange = {changes, rule: rule && validatedRule(rule), newDay: newDay ?? null};
       const split = splitSeries(repeatingTask, occurrence, futureChange, origin.changedAt);
-      const statements = [...edit.statements];
       if (split !== null) {
-        statements.push(...planSplit(split, repeatingTask.parts, occurrence, origin));
+        statements.push(...planSplit(split, repeatingTask, occurrence, origin));
       }
-      for (const later of await this.readOpenOccurrences(repeatingTask, split?.from ?? row.occurrence_day, taskId)) {
-        statements.push(...(await this.planLaterChange(later, changes, split)));
+      const isMovedBack = split !== null && split.from < row.occurrence_day;
+      for (const later of await this.readOpenOccurrences(repeatingTask, isMovedBack ? split.from : row.occurrence_day, taskId)) {
+        statements.push(...(await this.planLaterChange(later, repeatingTask, changes, split)));
       }
 
       if (statements.length > 0) {
@@ -172,17 +178,17 @@ export class SeriesActions {
 
   private async planLaterChange(
     later: OccurrenceRow,
+    repeatingTask: RepeatingTask,
     changes: Partial<TaskFields>,
     split: SeriesSplit | null,
   ): Promise<Statement[]> {
-    const origin = this.changeOrigin();
-    if (split !== null && !isStillHit(split, later)) {
-      return planDetachAndRemove(later, replacementOf(split, later.series_id).old.repeatRule, origin);
-    }
     const task = taskFromRow(later);
     const edit = await this.tasks.planEdit(task, changesForOther(task, changes));
-    const ruleChange = split === null ? [] : planRuleChange(later.id, replacementOf(split, later.series_id), origin);
-    return [...edit.statements, ...ruleChange];
+    if (split === null || later.occurrence_day < split.from) {
+      return edit.statements;
+    }
+    const move = planMoveToNewPart(split, later, ruleOf(repeatingTask, later.series_id), this.changeOrigin());
+    return move.isStillHit ? [...edit.statements, ...move.statements] : move.statements;
   }
 
   private async planStop(row: OccurrenceRow, repeatingTask: RepeatingTask): Promise<Statement[]> {
@@ -195,12 +201,11 @@ export class SeriesActions {
   /** Ends the repeat before this occurrence and removes the open ones after it. */
   private async planEnd(row: OccurrenceRow, repeatingTask: RepeatingTask): Promise<Statement[]> {
     const origin = this.changeOrigin();
-    const ruleOf = (seriesId: string) => repeatingTask.parts.find(part => part.id === seriesId)!.repeatRule;
     const laterOccurrences = await this.readOpenOccurrences(repeatingTask, row.occurrence_day, row.id);
 
     return [
-      endSeriesBefore(repeatingTask.current, row.occurrence_day, origin),
-      ...laterOccurrences.flatMap(later => planDetachAndRemove(later, ruleOf(later.series_id), origin)),
+      endSeriesBefore(row.series_id, row.occurrence_day, origin),
+      ...laterOccurrences.flatMap(later => planDetachAndRemove(later, ruleOf(repeatingTask, later.series_id), origin)),
     ];
   }
 
@@ -213,9 +218,12 @@ export class SeriesActions {
   }
 
   private async readRepeatingTask(row: OccurrenceRow): Promise<RepeatingTask> {
-    const allSeries = await getAllSeries(this.database);
-    const current = allSeries.find(series => series.id === row.series_id)!;
-    return {current, parts: allSeries.filter(series => series.originalSeriesId === current.originalSeriesId)};
+    const occurrence = {seriesId: row.series_id, occurrenceDay: row.occurrence_day};
+    const repeatingTask = await getRepeatingTask(this.database, occurrence, this.today());
+    if (repeatingTask === null) {
+      throw new Error('This task no longer repeats.');
+    }
+    return repeatingTask;
   }
 
   private readOpenOccurrences(repeatingTask: RepeatingTask, from: string, exceptId: string): Promise<OccurrenceRow[]> {
@@ -227,7 +235,14 @@ export class SeriesActions {
     );
   }
 
+  private today(): string {
+    return toDay(this.clock.now());
+  }
+
   private changeOrigin() {
     return {changedAt: this.clock.now().toISOString(), deviceName: this.deviceName};
   }
 }
+
+const ruleOf = (repeatingTask: RepeatingTask, seriesId: string) =>
+  repeatingTask.parts.find(part => part.id === seriesId)!.repeatRule;

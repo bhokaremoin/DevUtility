@@ -5,21 +5,15 @@ import type {Statement} from './database';
 import {addDays} from './days';
 import {createId} from './ids';
 import {newOccurrence, repeatableReminder, seriesValuesOf} from './occurrences';
-import {isHit, ruleMovedTo} from './repeatRules';
+import {firstOccurrenceDay, isHit, ruleMovedTo} from './repeatRules';
 import {encodeRule, hasSameContent, insertSeries, isTextCleared} from './seriesRows';
 import {TaskFields, withChanges} from './taskFields';
 import {ChangeOrigin, recordChange, repeatChange} from './taskHistory';
 import {TaskRow, updateTaskColumns} from './taskRows';
 import {planStatusChange, REMOVE} from './taskStatus';
-import type {RepeatRule, Task, TaskSeries} from './types';
+import type {RepeatingTask, RepeatRule, Task, TaskSeries} from './types';
 
 export type OccurrenceRow = TaskRow & {series_id: string; occurrence_day: string};
-
-/** A repeating task as one line of series: a change to "this and future ones" adds the next part. */
-export interface RepeatingTask {
-  current: TaskSeries;
-  parts: TaskSeries[];
-}
 
 export interface FutureChange {
   changes: Partial<TaskFields>;
@@ -28,17 +22,20 @@ export interface FutureChange {
   newDay: string | null;
 }
 
-interface SeriesReplacement {
-  old: TaskSeries;
-  new: TaskSeries;
+/** Which days go over to the new parts. */
+interface SplitDays {
+  /** The old parts end before this day. */
+  from: string;
+  /** The day the changed occurrence takes in the new part, or `null` if it stays in its old one. */
+  occurrenceDay: string | null;
+  /** From here on the new parts can have other occurrences. */
+  othersFrom: string;
 }
 
-export interface SeriesSplit {
-  /** Parts from this day on are replaced. */
-  from: string;
-  firstDay: string;
-  current: SeriesReplacement;
-  following: SeriesReplacement[];
+export interface SeriesSplit extends SplitDays {
+  current: TaskSeries;
+  /** New parts by the id of the part split off earlier that each one replaces. */
+  following: Map<string, TaskSeries>;
 }
 
 /**
@@ -51,81 +48,129 @@ export function splitSeries(
   change: FutureChange,
   now: string,
 ): SeriesSplit | null {
-  const {occurrenceDay} = occurrence;
   const withText = (part: TaskSeries): TaskSeries =>
     isTextCleared(part) ? {...part, title: occurrence.title, notes: occurrence.notes} : part;
   const current = withText(repeatingTask.current);
-  const following = repeatingTask.parts.map(withText).filter(
-    part => part.id !== current.id && part.firstDay >= occurrenceDay && (part.lastDay ?? part.firstDay) >= part.firstDay,
-  );
+  const following = repeatingTask.parts
+    .map(withText)
+    .filter(
+      part =>
+        part.id !== current.id &&
+        part.firstDay >= occurrence.occurrenceDay &&
+        (part.lastDay ?? part.firstDay) >= part.firstDay,
+    );
 
-  const newRuleFor = (part: TaskSeries) =>
-    change.rule ?? (change.newDay === null ? part.repeatRule : ruleMovedTo(part.repeatRule, change.newDay));
-  const isRuleChanged = [current, ...following].some(part => encodeRule(newRuleFor(part)) !== encodeRule(part.repeatRule));
-  // A new rule counts from where the occurrence is now, which may not be the day it was created for.
-  const firstDay = change.newDay ?? (isRuleChanged ? occurrence.day ?? occurrenceDay : occurrenceDay);
-
-  const replace = (part: TaskSeries, partFirstDay: string): SeriesReplacement => ({
-    old: part,
-    new: {
-      ...part,
-      ...changedValues(part, change.changes),
-      id: createId(),
-      repeatRule: newRuleFor(part),
-      firstDay: partFirstDay,
-      createdAt: now,
-      updatedAt: now,
-    },
+  const withChange = (part: TaskSeries): TaskSeries => ({
+    ...part,
+    ...changedValues(part, change.changes),
+    id: createId(),
+    repeatRule: change.rule ?? (change.newDay === null ? part.repeatRule : ruleMovedTo(part.repeatRule, change.newDay)),
+    createdAt: now,
+    updatedAt: now,
   });
-  const split: SeriesSplit = {
-    from: firstDay < occurrenceDay ? firstDay : occurrenceDay,
-    firstDay,
-    current: replace(current, firstDay),
-    following: following.map(part => replace(part, part.firstDay > firstDay ? part.firstDay : firstDay)),
-  };
+  const replaced = [current, ...following].map(part => ({old: part, new: withChange(part)}));
+  const isMoved = occurrence.status === 'open' && change.newDay !== null;
+  if (!isMoved && replaced.every(each => hasSameContent(each.old, each.new))) {
+    return null;
+  }
 
-  const isSame = [split.current, ...split.following].every(each => hasSameContent(each.old, each.new));
-  return change.newDay === null && isSame ? null : split;
+  const isRuleChanged = replaced.some(each => !isSameRule(each.old.repeatRule, each.new.repeatRule));
+  const days = splitDays(occurrence, change.newDay, isRuleChanged);
+  const [newCurrent, ...newFollowing] = replaced;
+  return {
+    ...days,
+    current: {
+      ...newCurrent.new,
+      firstDay: days.occurrenceDay ?? firstOccurrenceDay(newCurrent.new.repeatRule, days.othersFrom),
+    },
+    following: new Map(
+      newFollowing.map(each => [
+        each.old.id,
+        {...each.new, firstDay: laterOf(each.old.firstDay, days.occurrenceDay ?? days.othersFrom)},
+      ]),
+    ),
+  };
 }
 
-export function planSplit(split: SeriesSplit, parts: TaskSeries[], occurrence: Task, origin: ChangeOrigin): Statement[] {
-  return [
-    endSeriesBefore(split.current.old, split.from, origin),
-    insertSeries(split.current.new),
-    ...split.following.map(each => insertSeries(each.new)),
+function splitDays(
+  {status, day, occurrenceDay}: Task & {occurrenceDay: string},
+  newDay: string | null,
+  isRuleChanged: boolean,
+): SplitDays {
+  // Done or skipped is done or skipped: new days only count for what comes after it.
+  if (status !== 'open' && isRuleChanged) {
+    const nextDay = addDays(laterOf(day ?? occurrenceDay, occurrenceDay), 1);
+    return {from: nextDay, occurrenceDay: null, othersFrom: nextDay};
+  }
+  let firstDay = occurrenceDay;
+  if (status === 'open' && newDay !== null) {
+    firstDay = newDay;
+  } else if (isRuleChanged && day !== null) {
+    // A new rule counts from where the occurrence is now, which may not be the day it was created for.
+    firstDay = day;
+  }
+  return {
+    from: firstDay < occurrenceDay ? firstDay : occurrenceDay,
+    occurrenceDay: firstDay,
+    othersFrom: addDays(firstDay, 1),
+  };
+}
+
+export function planSplit(
+  split: SeriesSplit,
+  {current, parts}: RepeatingTask,
+  occurrence: Task,
+  origin: ChangeOrigin,
+): Statement[] {
+  const statements = [
+    endSeriesBefore(current.id, split.from, origin),
+    insertSeries(split.current),
+    ...[...split.following.values()].map(insertSeries),
     ...parts.map(part => ({
       sql: 'UPDATE tasks SET series_id = ?, updated_at = ? WHERE series_id = ? AND occurrence_day >= ?',
-      params: [replacementOf(split, part.id).new.id, origin.changedAt, part.id, split.from],
+      params: [newPartOf(split, part.id).id, origin.changedAt, part.id, split.from],
     })),
-    updateTaskColumns(occurrence.id, {series_id: split.current.new.id, occurrence_day: split.firstDay}),
-    ...planRuleChange(occurrence.id, split.current, origin),
   ];
+  if (split.occurrenceDay !== null) {
+    statements.push(updateTaskColumns(occurrence.id, {series_id: split.current.id, occurrence_day: split.occurrenceDay}));
+  }
+  return [...statements, ...planRuleChange(occurrence.id, current.repeatRule, split.current.repeatRule, origin)];
+}
+
+/** What the split means for another open occurrence that goes over to a new part. `oldRule` is that of its own part. */
+export function planMoveToNewPart(
+  split: SeriesSplit,
+  later: OccurrenceRow,
+  oldRule: RepeatRule,
+  origin: ChangeOrigin,
+): {isStillHit: boolean; statements: Statement[]} {
+  const newRule = newPartOf(split, later.series_id).repeatRule;
+  const isHitByNewRule = isSameRule(oldRule, newRule) || isHit(newRule, later.occurrence_day);
+
+  return later.occurrence_day >= split.othersFrom && isHitByNewRule
+    ? {isStillHit: true, statements: planRuleChange(later.id, oldRule, newRule, origin)}
+    : {isStillHit: false, statements: planDetachAndRemove(later, oldRule, origin)};
 }
 
 /** Parts that only the new first day reaches into belong to the changed series from there on. */
-export function replacementOf(split: SeriesSplit, seriesId: string): SeriesReplacement {
-  return split.following.find(each => each.old.id === seriesId) ?? split.current;
-}
+const newPartOf = (split: SeriesSplit, oldSeriesId: string) => split.following.get(oldSeriesId) ?? split.current;
 
-/** Whether a later occurrence still falls on a day of its new series. */
-export function isStillHit(split: SeriesSplit, later: OccurrenceRow): boolean {
-  const replacement = replacementOf(split, later.series_id);
-  const isRuleKept = encodeRule(replacement.old.repeatRule) === encodeRule(replacement.new.repeatRule);
-  return later.occurrence_day > split.firstDay && (isRuleKept || isHit(replacement.new.repeatRule, later.occurrence_day));
-}
+const isSameRule = (one: RepeatRule, other: RepeatRule) => encodeRule(one) === encodeRule(other);
 
-export function planRuleChange(taskId: string, {old, new: changed}: SeriesReplacement, origin: ChangeOrigin): Statement[] {
-  const isChanged = encodeRule(old.repeatRule) !== encodeRule(changed.repeatRule);
-  return isChanged ? [recordChange(taskId, repeatChange(old.repeatRule, changed.repeatRule), origin)] : [];
+const laterOf = (day: string, otherDay: string) => (day > otherDay ? day : otherDay);
+
+function planRuleChange(taskId: string, oldRule: RepeatRule, newRule: RepeatRule, origin: ChangeOrigin): Statement[] {
+  return isSameRule(oldRule, newRule) ? [] : [recordChange(taskId, repeatChange(oldRule, newRule), origin)];
 }
 
 /** Ends every part of the repeating task that reaches the day. */
-export function endSeriesBefore(series: TaskSeries, day: string, origin: ChangeOrigin): Statement {
+export function endSeriesBefore(seriesId: string, day: string, origin: ChangeOrigin): Statement {
   const lastDay = addDays(day, -1);
   return {
     sql: `UPDATE task_series SET last_day = ?, updated_at = ?
-      WHERE original_series_id = ? AND (last_day IS NULL OR last_day > ?)`,
-    params: [lastDay, origin.changedAt, series.originalSeriesId, lastDay],
+      WHERE original_series_id = (SELECT original_series_id FROM task_series WHERE id = ?)
+        AND (last_day IS NULL OR last_day > ?)`,
+    params: [lastDay, origin.changedAt, seriesId, lastDay],
   };
 }
 
@@ -146,20 +191,21 @@ function changedValues(series: TaskSeries, changes: Partial<TaskFields>) {
   return seriesValuesOf(withChanges(occurrence, changesForOther(occurrence, changes)));
 }
 
-/**
- * The changes as far as they fit another occurrence. It keeps its own day, and one without a day or
- * start time of its own cannot take what depends on them.
- */
+/** The changes as they apply to another occurrence, or to the series. */
 export function changesForOther(other: Task, changes: Partial<TaskFields>): Partial<TaskFields> {
-  const startMinute = other.day === null ? undefined : changes.startMinute;
-  const hasStartTime = (startMinute === undefined ? other.startMinute : startMinute) !== null;
-  const reminder = changes.reminder && repeatableReminder(changes.reminder);
+  return changesKeepingDay(other, {...changes, reminder: changes.reminder && repeatableReminder(changes.reminder)});
+}
+
+/** Without its day, and without what depends on a day or start time that the task does not have. */
+export function changesKeepingDay(task: Task, changes: Partial<TaskFields>): Partial<TaskFields> {
+  const startMinute = task.day === null ? undefined : changes.startMinute;
+  const hasStartTime = (startMinute === undefined ? task.startMinute : startMinute) !== null;
 
   return {
     ...changes,
     day: undefined,
     startMinute,
     durationMinutes: hasStartTime ? changes.durationMinutes : undefined,
-    reminder: hasStartTime || reminder?.kind !== 'beforeStart' ? reminder : undefined,
+    reminder: hasStartTime || changes.reminder?.kind !== 'beforeStart' ? changes.reminder : undefined,
   };
 }
