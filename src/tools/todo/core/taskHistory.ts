@@ -1,0 +1,98 @@
+// What the history records about a task, and how those records are written.
+
+import type {Database, Statement} from './database';
+import {createId, derivedId} from './ids';
+import {encodeReminder} from './taskRows';
+import type {HistoryField, HistoryKind, Schedule, Task} from './types';
+
+export interface TaskChange {
+  kind: HistoryKind;
+  field: HistoryField | null;
+  oldValue: string | null;
+  newValue: string | null;
+}
+
+export interface ChangeOrigin {
+  changedAt: string;
+  deviceName: string;
+}
+
+export const statusChange = (kind: HistoryKind): TaskChange => ({kind, field: null, oldValue: null, newValue: null});
+
+export const fieldChange = (field: HistoryField, oldValue: string | null, newValue: string | null): TaskChange => ({
+  kind: 'changed',
+  field,
+  oldValue,
+  newValue,
+});
+
+const encodeSchedule = ({day, startMinute}: Schedule) => JSON.stringify({day, startMinute});
+
+const FIELD_VALUES: Record<HistoryField, (task: Task) => string | null> = {
+  title: task => task.title,
+  notes: task => task.notes,
+  listId: task => task.listId,
+  durationMinutes: task => (task.durationMinutes === null ? null : String(task.durationMinutes)),
+  reminder: task => encodeReminder(task.reminder),
+  isImportant: task => (task.isImportant ? '1' : '0'),
+};
+
+export function changesBetween(before: Task, after: Task): TaskChange[] {
+  const changes: TaskChange[] = [];
+  if (before.day !== after.day || before.startMinute !== after.startMinute) {
+    changes.push({kind: 'moved', field: null, oldValue: encodeSchedule(before), newValue: encodeSchedule(after)});
+  }
+  for (const [field, valueOf] of Object.entries(FIELD_VALUES) as Array<[HistoryField, (task: Task) => string | null]>) {
+    if (valueOf(before) !== valueOf(after)) {
+      changes.push(fieldChange(field, valueOf(before), valueOf(after)));
+    }
+  }
+  return changes;
+}
+
+export function recordChange(taskId: string, change: TaskChange, origin: ChangeOrigin, id = createId()): Statement {
+  return {
+    sql: `INSERT INTO task_history
+      (id, task_id, kind, field, old_value, new_value, changed_at, device_name, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    params: [
+      id,
+      taskId,
+      change.kind,
+      change.field,
+      change.oldValue,
+      change.newValue,
+      origin.changedAt,
+      origin.deviceName,
+      origin.changedAt,
+      origin.changedAt,
+    ],
+  };
+}
+
+/**
+ * One editing session owns one entry per thing it changes: the entry keeps the first old value and
+ * takes each new one, and goes away if the session ends where it started. Its id is derived from the
+ * session, which is how a later save finds it.
+ */
+export async function recordSessionChange(
+  database: Database,
+  taskId: string,
+  change: TaskChange,
+  origin: ChangeOrigin,
+  editSessionId: string,
+): Promise<Statement> {
+  const id = derivedId('edit', taskId, editSessionId, change.field ?? change.kind);
+  const [entry] = await database.query<{old_value: string | null}>('SELECT old_value FROM task_history WHERE id = ?', [id]);
+
+  if (!entry) {
+    return recordChange(taskId, change, origin, id);
+  }
+  if (entry.old_value === change.newValue) {
+    return {sql: 'DELETE FROM task_history WHERE id = ?', params: [id]};
+  }
+  return {
+    sql: 'UPDATE task_history SET new_value = ?, changed_at = ?, updated_at = ? WHERE id = ?',
+    params: [change.newValue, origin.changedAt, origin.changedAt, id],
+  };
+}

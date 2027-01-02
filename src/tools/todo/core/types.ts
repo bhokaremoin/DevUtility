@@ -9,6 +9,10 @@ export type RepeatRule =
   | {kind: 'weekdays'; weekdays: number[]}
   | {kind: 'monthly'; dayOfMonth: number};
 
+export interface Clock {
+  now(): Date;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -53,11 +57,23 @@ export interface TaskSeries {
   updatedAt: string;
 }
 
+/** Where a task sits in time: the value a `moved` history entry keeps. */
+export interface Schedule {
+  day: string | null;
+  startMinute: number | null;
+}
+
+export type HistoryKind = 'created' | 'changed' | 'moved' | 'completed' | 'reopened' | 'skipped' | 'deleted' | 'restored';
+
+/** What a `changed` entry is about. Day and start time are recorded together, as `moved`. */
+export type HistoryField = 'title' | 'notes' | 'listId' | 'durationMinutes' | 'reminder' | 'isImportant';
+
+/** Old and new values are stored as ids, numbers and JSON, not as sentences, so the wording can change later. */
 export interface HistoryEntry {
   id: string;
   taskId: string;
-  kind: string;
-  field: string | null;
+  kind: HistoryKind;
+  field: HistoryField | null;
   oldValue: string | null;
   newValue: string | null;
   changedAt: string;
