@@ -29,10 +29,12 @@ const BETWEEN_WEEKDAYS = '(?:\\s*,\\s*(?:and\\s+|&\\s*)?|\\s*&\\s*|\\s+and\\s+|\
 const MONTH =
   '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** `am` or `pm`, also dotted as `a.m.`, with or without the last dot. */
+const AM_PM = '[ap](?:\\.m\\.?|m)';
 /** Keeps a time from being read without the am or pm behind it, as in `7:30 pm.`, which is no whole word. */
-const NO_AM_PM_LEFT = '(?!\\s*[ap]m(?![\\w-]))';
+const NO_AM_PM_LEFT = `(?!\\s*${AM_PM}(?![\\w-]))`;
 /** Hour, minutes and am or pm, in the three groups `readMinute` takes. */
-const CLOCK_AFTER_AT = `(\\d{1,2})(?::(\\d{2}))?(?:\\s*(am|pm)|${NO_AM_PM_LEFT})`;
+const CLOCK_AFTER_AT = `(\\d{1,2})(?::(\\d{2}))?(?:\\s*(${AM_PM})|${NO_AM_PM_LEFT})`;
 /** Hours and minutes in three groups, or minutes alone in the third. */
 const LENGTH = '(?:(\\d{1,3})h(?:\\s*(\\d{1,3})m)?|(\\d{1,4})m)';
 
@@ -116,7 +118,7 @@ export function quickAddMatchers(today: string, lists: TaskList[]): Matcher[] {
     {
       field: 'time',
       pattern: wholeWords(
-        `at\\s+${CLOCK_AFTER_AT}|(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)|(\\d{1,2}):(\\d{2})${NO_AM_PM_LEFT}`,
+        `at\\s+${CLOCK_AFTER_AT}|(\\d{1,2})(?::(\\d{2}))?\\s*(${AM_PM})|(\\d{1,2}):(\\d{2})${NO_AM_PM_LEFT}`,
       ),
       read: match => {
         const [hour, minutes, meridiem] = match[1]
@@ -165,7 +167,7 @@ function readMinute(hourText: string, minutesText = '0', meridiem?: string): num
     return null;
   }
   if (meridiem) {
-    return ((hour % 12) + (meridiem.toLowerCase() === 'pm' ? 12 : 0)) * 60 + minutes;
+    return ((hour % 12) + (meridiem.toLowerCase().startsWith('p') ? 12 : 0)) * 60 + minutes;
   }
   const isAfternoon = !hourText.startsWith('0') && hour >= 1 && hour <= 6;
   return (isAfternoon ? hour + 12 : hour) * 60 + minutes;
