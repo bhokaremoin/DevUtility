@@ -21,6 +21,7 @@ PURE_APP_SOURCES = %w[
   Panels/OutsideClickRule.swift
   Settings/ShortcutConflictResolver.swift
   DevUtilityKey/DevUtilityKeyChoice.swift
+  Storage/SqliteConnection.swift
 ].freeze
 
 def compiled_files_under(directory)

@@ -13,6 +13,7 @@
 		09484E3D4287AF6D2FBF83FE /* ShortcutConflictResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A46DD6CF3AC6D3092421F9C8 /* ShortcutConflictResolver.swift */; };
 		0C73760BD7A937346874170E /* ToolRootViewsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22019E1110D9FC97A1A1D6F /* ToolRootViewsTests.swift */; };
 		1A9260C4A457BA6E410B6E22 /* OutsideClickRuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30F426746B1CCE5C7CC58C3 /* OutsideClickRuleTests.swift */; };
+		1D775741FF4E2064C0451EBA /* SqliteConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF49A675493FA9596AB12FC6 /* SqliteConnection.swift */; };
 		23B6FE9745344DD28004B7C6 /* Mouse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88A17E1DBCE96C3E11976075 /* Mouse.swift */; };
 		28C8897ABF69151B8EEC0570 /* ToolRootViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59073ECFAD91970679520C80 /* ToolRootViews.swift */; };
 		295386C95669F44D3CF1FF94 /* GlobalShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF9C8DE7BC84EE3772CC1653 /* GlobalShortcuts.swift */; };
@@ -43,8 +44,10 @@
 		7F0A37443207622515531AAD /* KeyboardNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4B13E76C391B35BF5BC3421 /* KeyboardNavigationTests.swift */; };
 		8295E139C25E304526173EF3 /* AppLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23351A8825B9A54328E3CBB4 /* AppLauncher.swift */; };
 		8DF1DCD0D481CE83587E6472 /* ShortcutConflictResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A46DD6CF3AC6D3092421F9C8 /* ShortcutConflictResolver.swift */; };
+		8E0FE50DDB54D80CE1A6AD53 /* SqliteConnectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8B06C2AD9863DB187BEBD8B /* SqliteConnectionTests.swift */; };
 		94468109F914844C27DC8665 /* DevUtilityKeyController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3037AFB3AF02D05C962776F /* DevUtilityKeyController.swift */; };
 		961F759800AD27B0D87D5A09 /* GlobalShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F2D1B387ECEFC8A63A6AF61 /* GlobalShortcutTests.swift */; };
+		96267B413F8F6B5939363249 /* SqliteModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75363E0A874C8A1E5139A649 /* SqliteModule.swift */; };
 		9A0827DD1DD4A44A38EEA82C /* ToolPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F63693C600976CB9A2E443F4 /* ToolPanelController.swift */; };
 		9B101D0C1EA3F6C040A5C9B1 /* SnippetsPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64B262418B4A3539057BD7E4 /* SnippetsPanel.swift */; };
 		9B10C96D1D8A0727A8D4F1CC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 43EB1BCE8D00C2D564D36A9F /* PrivacyInfo.xcprivacy */; };
@@ -54,10 +57,12 @@
 		A194CB074101AF91A04D3F0B /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB0DF0F3B4FD34C0531334E9 /* SettingsTests.swift */; };
 		A247450907168F750B724DF0 /* OtherApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F42A2816C19C46A5A1A53AA5 /* OtherApp.swift */; };
 		A4FEBADCC5FD7239DE350FC3 /* XCUIElement+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 156543116F4D53849AFB5136 /* XCUIElement+Text.swift */; };
+		A695C6EFD6C15B6514B1F62C /* SqliteModuleBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 0632F6235F4E105218DCD1DD /* SqliteModuleBridge.m */; };
 		AD797539670ED4C279477222 /* ClipboardPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79C1DF19033DC192837DCD96 /* ClipboardPanel.swift */; };
 		AF6F24B89050162B459B9F27 /* ToolRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368CD29EC7A39FD0AB9979BC /* ToolRegistryTests.swift */; };
 		BA891C8B8C953CABBDC47695 /* DevUtilityKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E16C515CFA959ED152B03D /* DevUtilityKeyTests.swift */; };
 		BB0001000000000000000007 /* KeyboardShortcuts in Frameworks */ = {isa = PBXBuildFile; productRef = CC0001000000000000000002 /* KeyboardShortcuts */; };
+		BD0C7A6D99606AFB74475ED2 /* SqliteConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF49A675493FA9596AB12FC6 /* SqliteConnection.swift */; };
 		C5FBB1F6EB08E61ED9A7122E /* ShortcutRecorderViewManagerBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = FF77C29BAF772365458D1462 /* ShortcutRecorderViewManagerBridge.m */; };
 		C872BC57BC83F010BC32AB11 /* SettingsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFF5E064F8643A7A4E366D62 /* SettingsWindow.swift */; };
 		CA1D68FEE49D1868478B99E0 /* Screen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6661BC4DF68FC5DE3D6D7B12 /* Screen.swift */; };
@@ -94,6 +99,7 @@
 
 /* Begin PBXFileReference section */
 		02F90F8E4D90D9291DD3F91A /* libPods-DevUtility-macOS.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-DevUtility-macOS.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		0632F6235F4E105218DCD1DD /* SqliteModuleBridge.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SqliteModuleBridge.m; sourceTree = "<group>"; };
 		07386466F6C65B1EB21FC1DE /* PanelFrameCalculator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PanelFrameCalculator.swift; sourceTree = "<group>"; };
 		0C70FAAD161AE16FE8D1187C /* PageObjectSmokeTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PageObjectSmokeTests.swift; sourceTree = "<group>"; };
 		0E5429CB3044A249E7C1AAC6 /* KeyEventModuleBridge.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = KeyEventModuleBridge.m; sourceTree = "<group>"; };
@@ -131,6 +137,7 @@
 		64B262418B4A3539057BD7E4 /* SnippetsPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SnippetsPanel.swift; sourceTree = "<group>"; };
 		651D59305133BD3F88CB61BE /* ToolPanels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolPanels.swift; sourceTree = "<group>"; };
 		6661BC4DF68FC5DE3D6D7B12 /* Screen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Screen.swift; sourceTree = "<group>"; };
+		75363E0A874C8A1E5139A649 /* SqliteModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SqliteModule.swift; sourceTree = "<group>"; };
 		777DFF98A4A572EAC44F431A /* ToolPanelModuleBridge.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ToolPanelModuleBridge.m; sourceTree = "<group>"; };
 		77D0304AE41E6F09A9E80F94 /* SnippetsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SnippetsTests.swift; sourceTree = "<group>"; };
 		79C1DF19033DC192837DCD96 /* ClipboardPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ClipboardPanel.swift; sourceTree = "<group>"; };
@@ -166,8 +173,10 @@
 		F63693C600976CB9A2E443F4 /* ToolPanelController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolPanelController.swift; sourceTree = "<group>"; };
 		F68A2572F0D10DD5B61A67CF /* GlobalShortcutModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GlobalShortcutModule.swift; sourceTree = "<group>"; };
 		F6DEC51B83A3F3E9CD7E06FA /* ToolDefinition.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolDefinition.swift; sourceTree = "<group>"; };
+		F8B06C2AD9863DB187BEBD8B /* SqliteConnectionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SqliteConnectionTests.swift; sourceTree = "<group>"; };
 		F8D8EE80FD4DB0E3CB95DE7C /* DevUtilityKeyChoice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyChoice.swift; sourceTree = "<group>"; };
 		FF185CCC9FBE1355401B1E39 /* GlobalShortcutModuleBridge.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = GlobalShortcutModuleBridge.m; sourceTree = "<group>"; };
+		FF49A675493FA9596AB12FC6 /* SqliteConnection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SqliteConnection.swift; sourceTree = "<group>"; };
 		FF77C29BAF772365458D1462 /* ShortcutRecorderViewManagerBridge.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = ShortcutRecorderViewManagerBridge.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -268,6 +277,7 @@
 				60D5DF4D952364B4D07C23E8 /* Tools */,
 				6027513C6021E8BEA8D5E6DD /* Bridge */,
 				CD9C2828708066ECFBAB3F4B /* DevUtilityKey */,
+				D9BDCEC0537B9A4945C09099 /* Storage */,
 			);
 			path = "DevUtility-macOS";
 			sourceTree = "<group>";
@@ -405,6 +415,7 @@
 				368CD29EC7A39FD0AB9979BC /* ToolRegistryTests.swift */,
 				C22019E1110D9FC97A1A1D6F /* ToolRootViewsTests.swift */,
 				417EF786AC70D98D451EB38D /* DevUtilityKeyChoiceTests.swift */,
+				F8B06C2AD9863DB187BEBD8B /* SqliteConnectionTests.swift */,
 			);
 			name = DevUtilityNativeTests;
 			path = DevUtilityNativeTests;
@@ -427,6 +438,17 @@
 			children = (
 			);
 			name = "OS X";
+			sourceTree = "<group>";
+		};
+		D9BDCEC0537B9A4945C09099 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				FF49A675493FA9596AB12FC6 /* SqliteConnection.swift */,
+				75363E0A874C8A1E5139A649 /* SqliteModule.swift */,
+				0632F6235F4E105218DCD1DD /* SqliteModuleBridge.m */,
+			);
+			name = Storage;
+			path = Storage;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -731,6 +753,9 @@
 				3F24798AA23466BAC711C6FA /* DevUtilityKeyHint.swift in Sources */,
 				F2A085D2020D8EE434EF2C97 /* TemporaryHotKeys.swift in Sources */,
 				34F6E9657097009A244135B0 /* WindowStyle.swift in Sources */,
+				1D775741FF4E2064C0451EBA /* SqliteConnection.swift in Sources */,
+				96267B413F8F6B5939363249 /* SqliteModule.swift in Sources */,
+				A695C6EFD6C15B6514B1F62C /* SqliteModuleBridge.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -751,6 +776,8 @@
 				28C8897ABF69151B8EEC0570 /* ToolRootViews.swift in Sources */,
 				47B518E5272CDF87CB861B97 /* DevUtilityKeyChoiceTests.swift in Sources */,
 				CADFF3E19E8BED552FFEC868 /* DevUtilityKeyChoice.swift in Sources */,
+				8E0FE50DDB54D80CE1A6AD53 /* SqliteConnectionTests.swift in Sources */,
+				BD0C7A6D99606AFB74475ED2 /* SqliteConnection.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
