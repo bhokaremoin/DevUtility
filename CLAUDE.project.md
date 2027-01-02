@@ -123,5 +123,6 @@ Gatekeeper warning. `build-release.sh` runs `scripts/release/sign-app.sh`, `nota
   which repeats the header color from `theme.ts`.
 - `patches/react-native-macos+*.patch` (applied by `patch-package` after `npm install`) makes text
   fields report `onBlur`: React Native macOS 0.76.12 never does. Focus outlines and ↑/↓ after leaving an
-  editor depend on it. Drop it when an upgrade includes the fix.
+  editor depend on it. It also makes `blurOnSubmit={false}` work in single-line fields, so that the Todo
+  add field keeps the focus after Return. Drop each part when an upgrade includes the fix.
 - Type definitions: `react-native` is mapped to `react-native-macos` in `tsconfig.json`.

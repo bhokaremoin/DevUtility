@@ -1,3 +1,17 @@
+diff --git a/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBackedTextInputDelegateAdapter.mm b/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBackedTextInputDelegateAdapter.mm
+index 54befd8..f9385ac 100644
+--- a/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBackedTextInputDelegateAdapter.mm
++++ b/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBackedTextInputDelegateAdapter.mm
+@@ -198,7 +198,8 @@ - (BOOL)control:(NSControl *)control textView:(NSTextView *)fieldEditor doComman
+   // enter/return
+   if (commandSelector == @selector(insertNewline:) || commandSelector == @selector(insertNewlineIgnoringFieldEditor:)) {
+     [self textFieldDidEndEditingOnExit];
+-    if ([textInputDelegate textInputShouldSubmitOnReturn]) {
++    // Only `blurAndSubmit` gives up the focus; `submit` keeps it, as on iOS.
++    if ([textInputDelegate textInputShouldSubmitOnReturn] && [textInputDelegate textInputShouldReturn]) {
+       [[_backedTextInputView window] makeFirstResponder:nil];
+     }
+     commandHandled = YES;
 diff --git a/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBaseTextInputView.mm b/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBaseTextInputView.mm
 index 2d8f76f..a4c86a4 100644
 --- a/node_modules/react-native-macos/Libraries/Text/TextInput/RCTBaseTextInputView.mm
