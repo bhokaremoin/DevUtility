@@ -4,6 +4,7 @@ extension KeyboardShortcuts.Name {
   static let devUtilityKey = Self("devUtilityKey", default: .init(.quote, modifiers: [.command]))
   static let toggleClipboard = Self("toggleClipboard", default: .init(.v, modifiers: [.control, .option]))
   static let toggleSnippets = Self("toggleSnippets", default: .init(.s, modifiers: [.control, .option]))
+  static let toggleTodo = Self("toggleTodo", default: .init(.t, modifiers: [.control, .option]))
 }
 
 /// A shortcut the user can change in Settings: the DevUtility key, or one tool's own shortcut.
@@ -29,6 +30,7 @@ enum GlobalShortcuts {
     switch toolId {
     case "clipboard": return .toggleClipboard
     case "snippets": return .toggleSnippets
+    case "todo": return .toggleTodo
     default: return nil
     }
   }
@@ -50,14 +52,16 @@ enum GlobalShortcuts {
     return idsToClear
   }
 
-  /// The DevUtility key came with an update. Someone who had already given its default keys to a tool
-  /// keeps them there; the DevUtility key starts without a shortcut instead.
+  /// The order the shortcuts were added to the app in. A new one goes last.
+  private static let idsOldestFirst = ["clipboard", "snippets", "devUtilityKey", "todo"]
+
+  /// Someone who had already given a new shortcut's default keys to another one keeps them there; the
+  /// new one starts without a shortcut instead. Run it at launch, before any shortcut is registered.
   @MainActor
-  static func removeDevUtilityKeyIfAToolHasIt() {
-    guard let devUtilityKey = binding(for: .devUtilityKey) else { return }
-    let isTaken = all.contains { $0.name != .devUtilityKey && binding(for: $0.name) == devUtilityKey }
-    if isTaken {
-      KeyboardShortcuts.setShortcut(nil, for: .devUtilityKey)
+  static func clearNewShortcutsWhoseKeysAreTaken() {
+    let shortcuts = idsOldestFirst.map { id in (id: id, binding: name(for: id).flatMap { binding(for: $0) }) }
+    for clearedName in ShortcutConflictResolver.idsToClear(oldestFirst: shortcuts).compactMap({ name(for: $0) }) {
+      KeyboardShortcuts.setShortcut(nil, for: clearedName)
     }
   }
 

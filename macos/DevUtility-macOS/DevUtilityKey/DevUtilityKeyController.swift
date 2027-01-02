@@ -24,7 +24,6 @@ extension Notification.Name {
   private var isWaitingForChoice: Bool { timeout != nil }
 
   @MainActor @objc func setUp() {
-    GlobalShortcuts.removeDevUtilityKeyIfAToolHasIt()
     KeyboardShortcuts.onKeyDown(for: .devUtilityKey) { [weak self] in
       guard let self else { return }
       if self.isWaitingForChoice {

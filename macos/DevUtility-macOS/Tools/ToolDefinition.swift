@@ -27,4 +27,7 @@ struct ToolDefinition {
   let minimumSize: NSSize
   let openingPosition: OpeningPosition
   let closingRule: ClosingRule
+  /// Whether dragging anywhere in the panel moves it. If not, only the header does, which leaves drags
+  /// inside the panel to the tool.
+  let isMovableByBackground: Bool
 }

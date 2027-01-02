@@ -20,6 +20,7 @@ export const DEVUTILITY_KEY_SECTION: ShortcutSection = {
   rows: [
     {action: 'Clipboard', keys: ['⌘', "'", '1']},
     {action: 'Snippets', keys: ['⌘', "'", '2']},
+    {action: 'Todo', keys: ['⌘', "'", '3']},
     {action: 'New snippet', keys: ['⌘', "'", 'N']},
     {action: 'Settings', keys: ['⌘', "'", ',']},
     {action: 'Shortcuts', keys: ['⌘', "'", '/']},

@@ -17,6 +17,20 @@
 #endif
 }
 
+/// The value of `--flag=value`, or nil.
+- (NSString *)valueOfE2EFlag:(NSString *)flag
+{
+#if E2E_BUILD
+  NSString *prefix = [flag stringByAppendingString:@"="];
+  for (NSString *argument in [[NSProcessInfo processInfo] arguments]) {
+    if ([argument hasPrefix:prefix]) {
+      return [argument substringFromIndex:prefix.length];
+    }
+  }
+#endif
+  return nil;
+}
+
 - (BOOL)isE2EResetRequested
 {
   return [self isE2EFlagSet:@"--e2e-reset"];
@@ -24,29 +38,35 @@
 
 // MARK: - Onboarding
 
-static NSString *const HasShownDevUtilityKeyOnboardingKey = @"hasShownDevUtilityKeyOnboarding";
+static NSString *const HasShownTodoOnboardingKey = @"hasShownTodoOnboarding";
 
-// The first launch after the update that added the DevUtility key opens Settings once, because the
-// key takes ⌘' from every other app and can be changed there; later launches open nothing.
-- (void)showDevUtilityKeyOnboardingIfNeeded
+// The first launch after the update that added Todo opens Settings once, because Todo takes ⌃⌥T from
+// every other app and can be changed there; later launches open nothing. An update that adds another
+// shortcut needs a new key here.
+- (void)showTodoOnboardingIfNeeded
 {
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-  if ([self isE2EFlagSet:@"--e2e-skip-onboarding"] || [defaults boolForKey:HasShownDevUtilityKeyOnboardingKey]) {
+  if ([self isE2EFlagSet:@"--e2e-skip-onboarding"] || [defaults boolForKey:HasShownTodoOnboardingKey]) {
     return;
   }
   [[SettingsWindowController shared] showWithOpenedFromToolId:nil];
-  [defaults setBool:YES forKey:HasShownDevUtilityKeyOnboardingKey];
+  [defaults setBool:YES forKey:HasShownTodoOnboardingKey];
 }
 
 // MARK: - Lifecycle
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
-  NSDictionary *initialProperties = @{@"isE2EReset": @([self isE2EResetRequested])};
+  NSDictionary *initialProperties = [self initialPropertiesOfEveryRoot];
   if ([self isE2EResetRequested]) {
     [GlobalShortcutModule resetShortcutsForE2E];
-    [[NSUserDefaults standardUserDefaults] removeObjectForKey:HasShownDevUtilityKeyOnboardingKey];
+    [[NSUserDefaults standardUserDefaults] removeObjectForKey:HasShownTodoOnboardingKey];
+    [SqliteModule deleteDatabaseForE2E];
   }
+  if ([self isE2EFlagSet:@"--e2e-break-todo-database"]) {
+    [SqliteModule breakDatabaseForE2E];
+  }
+  [GlobalShortcutModule clearNewShortcutsWhoseKeysAreTaken];
 
   // RCTAppDelegate starts the bridge and puts the first tool's root view in a default window.
   // That root moves into its tool panel; the other roots come from the same bridge.
@@ -66,10 +86,21 @@ static NSString *const HasShownDevUtilityKeyOnboardingKey = @"hasShownDevUtility
 
   [[DevUtilityKeyController shared] setUp];
 
-  NSView *settingsRootView = [self.rootViewFactory viewWithModuleName:@"Settings" initialProperties:@{}];
+  NSView *settingsRootView = [self.rootViewFactory viewWithModuleName:@"Settings" initialProperties:initialProperties];
   [[SettingsWindowController shared] setUpWithRootView:settingsRootView];
 
-  [self showDevUtilityKeyOnboardingIfNeeded];
+  [self showTodoOnboardingIfNeeded];
+}
+
+- (NSDictionary *)initialPropertiesOfEveryRoot
+{
+  NSMutableDictionary *properties = [@{
+    @"isE2EReset": @([self isE2EResetRequested]),
+    // What the user calls this Mac.
+    @"deviceName": [[NSHost currentHost] localizedName] ?: @"Mac",
+  } mutableCopy];
+  properties[@"e2eNow"] = [self valueOfE2EFlag:@"--e2e-now"];
+  return properties;
 }
 
 - (NSView *)takeRootViewFromDefaultWindow

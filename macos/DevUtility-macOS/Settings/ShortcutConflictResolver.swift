@@ -18,4 +18,13 @@ enum ShortcutConflictResolver {
       .filter { $0.id != id && $0.binding == binding }
       .map(\.id)
   }
+
+  /// A shortcut that comes with an update gives way to an older one the user has given the same keys.
+  static func idsToClear(oldestFirst shortcuts: [(id: String, binding: ShortcutBinding?)]) -> [String] {
+    shortcuts.enumerated()
+      .filter { index, shortcut in
+        shortcut.binding != nil && shortcuts.prefix(index).contains { $0.binding == shortcut.binding }
+      }
+      .map(\.element.id)
+  }
 }

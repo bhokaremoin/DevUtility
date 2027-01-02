@@ -10,6 +10,7 @@ import Cocoa
 /// - `onArrowNavigation`: ↑ or ↓, body `{direction: "up" | "down"}`
 /// - `onPanelShown`: the tool's panel has just opened
 /// - `onShowShortcuts`, `onNewSnippet`: chosen with the DevUtility key
+/// - `onSystemWake`: the Mac woke from sleep; the only event without a `toolId`
 ///
 /// ⌘, opens Settings here, without a JS round trip.
 @objc(KeyEventModule)
@@ -25,12 +26,16 @@ final class KeyEventModule: RCTEventEmitter {
 
   private var localMonitor: Any?
   private var notificationObservers: [NSObjectProtocol] = []
+  private var wakeObserver: NSObjectProtocol?
   private var hasListeners = false
 
   override static func requiresMainQueueSetup() -> Bool { true }
 
   override func supportedEvents() -> [String] {
-    ["onCopyAction", "onEscape", "onSearch", "onArrowNavigation", "onPanelShown", "onShowShortcuts", "onNewSnippet"]
+    [
+      "onCopyAction", "onEscape", "onSearch", "onArrowNavigation", "onPanelShown", "onShowShortcuts", "onNewSnippet",
+      "onSystemWake",
+    ]
   }
 
   override func startObserving() {
@@ -64,6 +69,12 @@ final class KeyEventModule: RCTEventEmitter {
       forward(.toolShortcutsRequested, as: "onShowShortcuts"),
       forward(.newSnippetRequested, as: "onNewSnippet"),
     ]
+    wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+      forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      guard let self, self.hasListeners else { return }
+      self.sendEvent(withName: "onSystemWake", body: nil)
+    }
     localMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
       guard let self, self.hasListeners else { return event }
       return self.handleKeyEvent(event)
@@ -73,6 +84,10 @@ final class KeyEventModule: RCTEventEmitter {
   private func removeMonitor() {
     notificationObservers.forEach { NotificationCenter.default.removeObserver($0) }
     notificationObservers = []
+    if let wakeObserver {
+      NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
+    }
+    wakeObserver = nil
     guard let monitor = localMonitor else { return }
     NSEvent.removeMonitor(monitor)
     localMonitor = nil

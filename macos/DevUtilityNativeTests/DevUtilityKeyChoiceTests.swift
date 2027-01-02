@@ -6,15 +6,18 @@ final class DevUtilityKeyChoiceTests: XCTestCase {
     (1...count).map { number in
       ToolDefinition(
         id: "tool\(number)", displayName: "Tool \(number)", moduleName: "Tool\(number)", icon: .systemSymbol("star"),
-        size: .zero, minimumSize: .zero, openingPosition: .atMousePointer, closingRule: .closesOnlyExplicitly)
+        size: .zero, minimumSize: .zero, openingPosition: .atMousePointer, closingRule: .closesOnlyExplicitly,
+        isMovableByBackground: true)
     }
   }
 
   func test_toolsAreNumberedInRegistryOrder() {
     let choices = DevUtilityKeyChoice.all(for: ToolRegistry.all)
 
-    XCTAssertEqual(choices.prefix(2).map(\.keyLabel), ["1", "2"])
-    XCTAssertEqual(choices.prefix(2).map(\.action), [.toggleTool(id: "clipboard"), .toggleTool(id: "snippets")])
+    XCTAssertEqual(choices.prefix(3).map(\.keyLabel), ["1", "2", "3"])
+    XCTAssertEqual(
+      choices.prefix(3).map(\.action),
+      [.toggleTool(id: "clipboard"), .toggleTool(id: "snippets"), .toggleTool(id: "todo")])
   }
 
   func test_aNewToolGetsTheNextNumber() {

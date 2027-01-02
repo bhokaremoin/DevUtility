@@ -7,11 +7,11 @@ const emitter = KeyEventModule ? new NativeEventEmitter(KeyEventModule) : null;
 
 interface Handlers {
   /** Return outside a text input, or ⌘Return anywhere. */
-  onCopyAction: () => void;
+  onCopyAction?: () => void;
   onEscape: (isTextInputFocused: boolean) => void;
   /** ⌘F */
   onSearch?: () => void;
-  onArrowNavigation: (direction: 'up' | 'down') => void;
+  onArrowNavigation?: (direction: 'up' | 'down') => void;
   /** The tool's panel has just opened. */
   onPanelShown?: () => void;
   /** `/` after the DevUtility key. */
@@ -43,7 +43,7 @@ export function useKeyboardShortcuts(toolId: ToolId, handlers: Handlers) {
     const subscriptions = [
       emitter.addListener('onCopyAction', (event: ToolKeyEvent) => {
         if (isForThisTool(event)) {
-          handlersRef.current.onCopyAction();
+          handlersRef.current.onCopyAction?.();
         }
       }),
       emitter.addListener('onEscape', (event: ToolKeyEvent & {isTextInputFocused: boolean}) => {
@@ -73,7 +73,7 @@ export function useKeyboardShortcuts(toolId: ToolId, handlers: Handlers) {
       }),
       emitter.addListener('onArrowNavigation', (event: ToolKeyEvent & {direction: 'up' | 'down'}) => {
         if (isForThisTool(event)) {
-          handlersRef.current.onArrowNavigation(event.direction);
+          handlersRef.current.onArrowNavigation?.(event.direction);
         }
       }),
     ];

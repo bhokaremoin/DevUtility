@@ -81,7 +81,7 @@ final class SettingsTests: XCTestCase {
     settings.recordShortcut(for: "clipboard", "s", modifiers: [.control, .option], shownAs: "⌃⌥S")
     Wait.until("the note is shown") { settings.conflictNote(for: "clipboard").exists }
     let margin: CGFloat = 16
-    let lastControl = settings.resetButton(for: "snippets").frame
+    let lastControl = settings.resetButton(for: "todo").frame
     XCTAssertLessThanOrEqual(lastControl.maxY + margin, settings.window.frame.maxY, "Settings is cut off at the bottom")
   }
 

@@ -39,6 +39,17 @@ final class DevUtilityKeyTests: XCTestCase {
     snippets.waitUntilHidden()
   }
 
+  func test_threeOpensAndClosesOnlyTodo() {
+    let todo = TodoPanel(app: app)
+    OtherApp.bringToFront()
+    hint.choose("3")
+    todo.waitUntilVisible()
+    XCTAssertFalse(clipboard.isVisible, "3 opened Clipboard")
+    XCTAssertFalse(snippets.isVisible, "3 opened Snippets")
+    hint.choose("3")
+    todo.waitUntilHidden()
+  }
+
   func test_commaOpensSettings() {
     OtherApp.bringToFront()
     hint.choose(",")
@@ -90,7 +101,7 @@ final class DevUtilityKeyTests: XCTestCase {
   func test_theHintListsEveryChoiceAndLeavesTheOtherAppInFront() {
     OtherApp.bringToFront()
     hint.pressDevUtilityKey()
-    XCTAssertEqual(hint.choices, ["1 Clipboard", "2 Snippets", "N New snippet", ", Settings", "/ Shortcuts"])
+    XCTAssertEqual(hint.choices, ["1 Clipboard", "2 Snippets", "3 Todo", "N New snippet", ", Settings", "/ Shortcuts"])
     XCTAssertTrue(OtherApp.isFrontmost, "the hint took the front from the other app")
   }
 

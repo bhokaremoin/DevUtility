@@ -20,6 +20,12 @@ final class LaunchTests: XCTestCase {
     XCTAssertTrue(SettingsWindow(app: app).staysHidden(for: 2), "Settings opened again on a later launch")
   }
 
+  func test_anInstallThatHasSeenAnEarlierUpdatesSettingsSeesThemOnceMoreForTodo() {
+    app = AppLauncher.launch(
+      XCUIApplication(), arguments: ["-hasShownDevUtilityKeyOnboarding", "YES", "--e2e-reset"])
+    SettingsWindow(app: app).waitUntilShown()
+  }
+
   func test_copiesAreCapturedBeforeTheClipboardPanelWasEverOpened() {
     app = AppLauncher.launchFresh()
     let clipboard = ClipboardPanel(app: app)

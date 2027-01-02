@@ -33,9 +33,9 @@ export function SettingsScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.description}>
-        Press the DevUtility key in any app, then 1 for Clipboard, 2 for Snippets, N for a new
-        snippet, comma for Settings or / for all shortcuts. Other apps don't get that key while it
-        is set. To change a shortcut, click it and press the new keys.
+        Press the DevUtility key in any app, then 1 for Clipboard, 2 for Snippets, 3 for Todo, N for
+        a new snippet, comma for Settings or / for all shortcuts. Other apps don't get that key while
+        it is set. To change a shortcut, click it and press the new keys.
       </Text>
       {GlobalShortcut.all.map(shortcut => (
         <GlobalShortcutRow

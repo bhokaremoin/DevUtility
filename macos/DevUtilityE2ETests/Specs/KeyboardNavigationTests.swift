@@ -188,7 +188,7 @@ final class KeyboardNavigationTests: XCTestCase {
   }
 
   func test_eachHelpSheetListsItsToolsShortcutsAndTheDevUtilityKeys() {
-    let devUtilityKeyActions = ["Clipboard", "Snippets", "New snippet", "Settings", "Shortcuts"]
+    let devUtilityKeyActions = ["Clipboard", "Snippets", "Todo", "New snippet", "Settings", "Shortcuts"]
     let clipboard = ClipboardPanel(app: app).open()
     clipboard.openShortcutsHelp()
     XCTAssertEqual(clipboard.shortcutsHelpRows.map(\.action), [
@@ -196,7 +196,7 @@ final class KeyboardNavigationTests: XCTestCase {
     ] + devUtilityKeyActions)
     XCTAssertEqual(
       clipboard.shortcutsHelpRows.suffix(devUtilityKeyActions.count).map(\.keys),
-      ["⌘ + ' + 1", "⌘ + ' + 2", "⌘ + ' + N", "⌘ + ' + ,", "⌘ + ' + /"])
+      ["⌘ + ' + 1", "⌘ + ' + 2", "⌘ + ' + 3", "⌘ + ' + N", "⌘ + ' + ,", "⌘ + ' + /"])
     XCTAssertEqual(clipboard.shortcutsHelpRows.first { $0.action == "Open Settings" }?.keys, "⌘ + ,")
     XCTAssertEqual(clipboard.shortcutsHelpRows.first { $0.action == "Close window" }?.keys, "⌘ + W")
     clipboard.closeShortcutsHelp()
@@ -206,6 +206,13 @@ final class KeyboardNavigationTests: XCTestCase {
     XCTAssertEqual(snippets.shortcutsHelpRows.map(\.action), [
       "Open / close Snippets", "Move selection", "Focus search", "Copy selected", "Copy stored text",
       "Clear search / stop editing", "Open Settings", "Close window",
+    ] + devUtilityKeyActions)
+    snippets.closeShortcutsHelp()
+
+    let todo = TodoPanel(app: app).open()
+    todo.openShortcutsHelp()
+    XCTAssertEqual(todo.shortcutsHelpRows.map(\.action), [
+      "Open / close Todo", "Add the typed task", "Clear the add field / stop typing", "Open Settings", "Close window",
     ] + devUtilityKeyActions)
   }
 

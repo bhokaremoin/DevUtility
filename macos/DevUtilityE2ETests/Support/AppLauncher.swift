@@ -3,14 +3,20 @@ import XCTest
 enum AppLauncher {
   static let launchTimeout: TimeInterval = 20
 
-  /// A clean app: no history, snippets or custom shortcuts, and no first-launch Settings window.
-  static func launchFresh() -> XCUIApplication {
-    launch(XCUIApplication(), arguments: ["--e2e-reset", "--e2e-skip-onboarding"])
+  /// A clean app: no history, snippets, tasks or custom shortcuts, and no first-launch Settings window.
+  /// `now` is the local time Todo's clock starts at, e.g. `2027-01-05T11:20:00`.
+  static func launchFresh(now: String? = nil, extraArguments: [String] = []) -> XCUIApplication {
+    let arguments = ["--e2e-reset", "--e2e-skip-onboarding"] + clockArguments(now) + extraArguments
+    return launch(XCUIApplication(), arguments: arguments)
   }
 
-  static func relaunchKeepingData(_ app: XCUIApplication) -> XCUIApplication {
+  static func relaunchKeepingData(_ app: XCUIApplication, now: String? = nil) -> XCUIApplication {
     app.terminate()
-    return launch(app, arguments: ["--e2e-skip-onboarding"])
+    return launch(app, arguments: ["--e2e-skip-onboarding"] + clockArguments(now))
+  }
+
+  private static func clockArguments(_ now: String?) -> [String] {
+    now.map { ["--e2e-now=\($0)"] } ?? []
   }
 
   /// For specs about launch itself, such as the first-launch Settings window.
@@ -36,7 +42,7 @@ enum AppLauncher {
   // No panel opens at launch, so the app is ready once every tool's menu-bar icon is there.
   private static func waitUntilReady(_ app: XCUIApplication) {
     let menuBar = MenuBar(app: app)
-    for toolId in ["clipboard", "snippets"] {
+    for toolId in ["clipboard", "snippets", "todo"] {
       XCTAssertTrue(
         menuBar.icon(for: toolId).waitForExistence(timeout: launchTimeout),
         "the \(toolId) menu-bar icon did not appear"

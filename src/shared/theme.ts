@@ -40,6 +40,7 @@ export const colors = {
     successBg: '#24392F',
     danger:    '#FF9592',
     dangerBg:  '#43292D',
+    important: '#F4CF65',   // the star of an important task
   },
 
   overlay: 'rgba(10, 12, 16, 0.6)',

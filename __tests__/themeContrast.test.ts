@@ -37,6 +37,8 @@ describe('theme contrast', () => {
     ['success on its own tint', semantic.success, semantic.successBg],
     ['danger on its own tint', semantic.danger, semantic.dangerBg],
     ['danger on the window', semantic.danger, bg.window],
+    ['danger on the sidebar', semantic.danger, bg.sidebar],
+    ['the star on the sidebar', semantic.important, bg.sidebar],
   ])('%s is readable', (_pair, foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(READABLE_TEXT);
   });
@@ -47,6 +49,10 @@ describe('theme contrast', () => {
     ['a field edge on the window', border.strong, bg.window],
     ['a field edge in a dialog', border.strong, bg.raised],
     ['the main button on the window', accent.fill, bg.window],
+    ['the Work circle on the sidebar', '#8CC4EE', bg.sidebar],
+    ['the Personal circle on the sidebar', '#F0B58A', bg.sidebar],
+    ['the tick on the Work circle', bg.window, '#8CC4EE'],
+    ['the tick on the Personal circle', bg.window, '#F0B58A'],
   ])('%s is visible', (_pair, foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(VISIBLE_EDGE);
   });

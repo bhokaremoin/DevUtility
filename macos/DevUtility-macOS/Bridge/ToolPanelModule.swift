@@ -1,7 +1,7 @@
 import Foundation
 
-/// Lets a tool's JS close its own panel, for example when Esc has nothing else to do, and end
-/// text editing in it.
+/// Lets a tool's JS close its own panel, for example when Esc has nothing else to do, end
+/// text editing in it, and open Settings.
 @objc(ToolPanelModule)
 final class ToolPanelModule: NSObject {
   @objc static func requiresMainQueueSetup() -> Bool { false }
@@ -18,6 +18,12 @@ final class ToolPanelModule: NSObject {
     DispatchQueue.main.async {
       guard let panel = ToolPanels.shared.controller(for: toolId)?.panel else { return }
       panel.makeFirstResponder(nil)
+    }
+  }
+
+  @objc func openSettings(_ toolId: String) {
+    DispatchQueue.main.async {
+      SettingsWindowController.shared.show(openedFromToolId: toolId)
     }
   }
 }

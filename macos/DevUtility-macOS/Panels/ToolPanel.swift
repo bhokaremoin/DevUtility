@@ -15,7 +15,7 @@ final class ToolPanel: NSPanel {
     )
     applyDevUtilityStyle()
     titleVisibility = .hidden
-    isMovableByWindowBackground = true
+    isMovableByWindowBackground = tool.isMovableByBackground
     level = .floating
     collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     hidesOnDeactivate = false

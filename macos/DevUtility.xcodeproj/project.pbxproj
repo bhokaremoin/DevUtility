@@ -8,9 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		01BB78EE2C3054D2D7AE30EC /* ToolPanelPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23A4799A8790A3C6111108E1 /* ToolPanelPage.swift */; };
+		04322AEC8A4EDDF7124D930D /* TodoPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C56FE1340FC685AFDB78CDCF /* TodoPanel.swift */; };
 		04B34795800C53DEA6D954EA /* GlobalShortcutModuleBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = FF185CCC9FBE1355401B1E39 /* GlobalShortcutModuleBridge.m */; };
 		07776D634EF65760CEF0BE42 /* ToolRootViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59073ECFAD91970679520C80 /* ToolRootViews.swift */; };
 		09484E3D4287AF6D2FBF83FE /* ShortcutConflictResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A46DD6CF3AC6D3092421F9C8 /* ShortcutConflictResolver.swift */; };
+		0C26CE1FB5C256FDC07901DE /* TodoPanelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF2862DA667BC5D14A235C2 /* TodoPanelTests.swift */; };
 		0C73760BD7A937346874170E /* ToolRootViewsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22019E1110D9FC97A1A1D6F /* ToolRootViewsTests.swift */; };
 		1A9260C4A457BA6E410B6E22 /* OutsideClickRuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30F426746B1CCE5C7CC58C3 /* OutsideClickRuleTests.swift */; };
 		1D775741FF4E2064C0451EBA /* SqliteConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF49A675493FA9596AB12FC6 /* SqliteConnection.swift */; };
@@ -24,6 +26,7 @@
 		338FFCF097EBA4B6F6C22104 /* ToolPanels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 651D59305133BD3F88CB61BE /* ToolPanels.swift */; };
 		34F6E9657097009A244135B0 /* WindowStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 255681195CC11BB47CD7A0CA /* WindowStyle.swift */; };
 		37359FE9758096F4AC5A40A4 /* libPods-DevUtility-macOS.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 02F90F8E4D90D9291DD3F91A /* libPods-DevUtility-macOS.a */; };
+		3D845FE26C302680874E6D3B /* TodoTaskTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20DC4E4FB73F79390E3A0862 /* TodoTaskTests.swift */; };
 		3F24798AA23466BAC711C6FA /* DevUtilityKeyHint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF964C6E005F984A17027BA /* DevUtilityKeyHint.swift */; };
 		4270F4F1968239CA74D4173A /* MenuBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ADCEF1A1CB4A15BD5550EAA /* MenuBarTests.swift */; };
 		47B518E5272CDF87CB861B97 /* DevUtilityKeyChoiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417EF786AC70D98D451EB38D /* DevUtilityKeyChoiceTests.swift */; };
@@ -110,6 +113,7 @@
 		156543116F4D53849AFB5136 /* XCUIElement+Text.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "XCUIElement+Text.swift"; sourceTree = "<group>"; };
 		1D382E70902E64DF335413EF /* SettingsWindowController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		2038A9D1D730742A96AF8032 /* ToolPanelModule.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolPanelModule.swift; sourceTree = "<group>"; };
+		20DC4E4FB73F79390E3A0862 /* TodoTaskTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodoTaskTests.swift; sourceTree = "<group>"; };
 		23351A8825B9A54328E3CBB4 /* AppLauncher.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppLauncher.swift; sourceTree = "<group>"; };
 		23A4799A8790A3C6111108E1 /* ToolPanelPage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolPanelPage.swift; sourceTree = "<group>"; };
 		255681195CC11BB47CD7A0CA /* WindowStyle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WindowStyle.swift; sourceTree = "<group>"; };
@@ -142,6 +146,7 @@
 		77D0304AE41E6F09A9E80F94 /* SnippetsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SnippetsTests.swift; sourceTree = "<group>"; };
 		79C1DF19033DC192837DCD96 /* ClipboardPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ClipboardPanel.swift; sourceTree = "<group>"; };
 		7F2D1B387ECEFC8A63A6AF61 /* GlobalShortcutTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GlobalShortcutTests.swift; sourceTree = "<group>"; };
+		7FF2862DA667BC5D14A235C2 /* TodoPanelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodoPanelTests.swift; sourceTree = "<group>"; };
 		7FF964C6E005F984A17027BA /* DevUtilityKeyHint.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyHint.swift; sourceTree = "<group>"; };
 		88A17E1DBCE96C3E11976075 /* Mouse.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Mouse.swift; sourceTree = "<group>"; };
 		8BB2D1C61E31F0FEB6673FC9 /* DevUtilityNativeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DevUtilityNativeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -159,6 +164,7 @@
 		B4E255207EFB9601F497CE62 /* PanelFrameCalculatorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PanelFrameCalculatorTests.swift; sourceTree = "<group>"; };
 		BFF5E064F8643A7A4E366D62 /* SettingsWindow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsWindow.swift; sourceTree = "<group>"; };
 		C22019E1110D9FC97A1A1D6F /* ToolRootViewsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolRootViewsTests.swift; sourceTree = "<group>"; };
+		C56FE1340FC685AFDB78CDCF /* TodoPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TodoPanel.swift; sourceTree = "<group>"; };
 		C86A7797F223C0DED616C02D /* ToolPanel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolPanel.swift; sourceTree = "<group>"; };
 		CB0DF0F3B4FD34C0531334E9 /* SettingsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
 		D4E16C515CFA959ED152B03D /* DevUtilityKeyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DevUtilityKeyTests.swift; sourceTree = "<group>"; };
@@ -314,6 +320,8 @@
 				F09605E128548FB7CCB14D38 /* PanelBehaviorTests.swift */,
 				48062AB45E1C4241FEC355E1 /* LaunchTests.swift */,
 				D4E16C515CFA959ED152B03D /* DevUtilityKeyTests.swift */,
+				7FF2862DA667BC5D14A235C2 /* TodoPanelTests.swift */,
+				20DC4E4FB73F79390E3A0862 /* TodoTaskTests.swift */,
 			);
 			name = Specs;
 			path = Specs;
@@ -401,6 +409,7 @@
 				64B262418B4A3539057BD7E4 /* SnippetsPanel.swift */,
 				23A4799A8790A3C6111108E1 /* ToolPanelPage.swift */,
 				AA0D29D69835CC0AAE4ECC1D /* DevUtilityKeyHint.swift */,
+				C56FE1340FC685AFDB78CDCF /* TodoPanel.swift */,
 			);
 			name = Pages;
 			path = Pages;
@@ -711,6 +720,9 @@
 				E382975C506F420E57467E5B /* LaunchTests.swift in Sources */,
 				530D2BAB2021D076D666AE4E /* DevUtilityKeyHint.swift in Sources */,
 				BA891C8B8C953CABBDC47695 /* DevUtilityKeyTests.swift in Sources */,
+				04322AEC8A4EDDF7124D930D /* TodoPanel.swift in Sources */,
+				0C26CE1FB5C256FDC07901DE /* TodoPanelTests.swift in Sources */,
+				3D845FE26C302680874E6D3B /* TodoTaskTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

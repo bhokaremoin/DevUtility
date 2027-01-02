@@ -14,7 +14,7 @@ final class SettingsPanel: NSPanel {
 @objc final class SettingsWindowController: NSObject, NSWindowDelegate {
   @objc static let shared = SettingsWindowController()
 
-  private static let size = NSSize(width: 520, height: 360)
+  private static let size = NSSize(width: 520, height: 420)
 
   let window = SettingsPanel(
     contentRect: NSRect(origin: .zero, size: SettingsWindowController.size),

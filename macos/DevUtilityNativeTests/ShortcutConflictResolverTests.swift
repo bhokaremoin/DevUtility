@@ -36,4 +36,24 @@ final class ShortcutConflictResolverTests: XCTestCase {
 
     XCTAssertEqual(cleared, [])
   }
+
+  // MARK: - Shortcuts that came with an update
+
+  func test_aNewShortcutGivesWayToAnOlderOneWithTheSameKeys() {
+    let oldestFirst: [(id: String, binding: ShortcutBinding?)] = [
+      (id: "clipboard", binding: controlOptionX), (id: "snippets", binding: controlOptionS),
+      (id: "todo", binding: controlOptionX),
+    ]
+
+    XCTAssertEqual(ShortcutConflictResolver.idsToClear(oldestFirst: oldestFirst), ["todo"])
+  }
+
+  func test_shortcutsWithTheirOwnKeysOrNoneAllStay() {
+    let oldestFirst: [(id: String, binding: ShortcutBinding?)] = [
+      (id: "clipboard", binding: nil), (id: "snippets", binding: controlOptionS), (id: "devUtilityKey", binding: nil),
+      (id: "todo", binding: controlOptionX),
+    ]
+
+    XCTAssertEqual(ShortcutConflictResolver.idsToClear(oldestFirst: oldestFirst), [])
+  }
 }

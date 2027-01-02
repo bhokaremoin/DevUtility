@@ -33,6 +33,10 @@ final class GlobalShortcutModule: RCTEventEmitter {
     KeyboardShortcuts.reset(GlobalShortcuts.allNames)
   }
 
+  @MainActor @objc static func clearNewShortcutsWhoseKeysAreTaken() {
+    GlobalShortcuts.clearNewShortcutsWhoseKeysAreTaken()
+  }
+
   /// `shortcuts`: every global shortcut in display order, as `{id, displayName, defaultShortcutLabel}`.
   /// React Native reads constants on the main queue because of requiresMainQueueSetup.
   override func constantsToExport() -> [AnyHashable: Any]! {
