@@ -85,6 +85,19 @@ const EXAMPLES: Row[] = [
   ['x at 6', plain('x', {day: '2027-01-05', startMinute: 1080})],
   ['x at 7', plain('x', {day: '2027-01-06', startMinute: 420})],
   ['x at 9', plain('x', {day: '2027-01-06', startMinute: 540})],
+  ['Dinner 7:30 pm', plain('Dinner', {day: '2027-01-05', startMinute: 1170})],
+  ['x 10:30 pm', plain('x', {day: '2027-01-05', startMinute: 1350})],
+  ['Flight 12:00 am', plain('Flight', {day: '2027-01-06', startMinute: 0})],
+  ['x 12:15 am', plain('x', {day: '2027-01-06', startMinute: 15})],
+  ['x 3 pm', plain('x', {day: '2027-01-05', startMinute: 900})],
+  ['x 7:30 PM, y', plain('x y', {day: '2027-01-05', startMinute: 1170})],
+  ['x 03:00 pm', plain('x', {day: '2027-01-05', startMinute: 900})],
+  ['x at 3 pm', plain('x', {day: '2027-01-05', startMinute: 900})],
+  ['x at 7:30 pm', plain('x', {day: '2027-01-05', startMinute: 1170})],
+  ['x at 3 pm-tools', plain('x pm-tools', {day: '2027-01-05', startMinute: 900})],
+  ['x 7:30 amazing', plain('x amazing', {day: '2027-01-06', startMinute: 450})],
+  ['x remind at 9 am', plain('x', {reminder: reminderAt('2027-01-06', 540)})],
+  ['x remind at 7:00 pm', plain('x', {reminder: reminderAt('2027-01-05', 1140)})],
   ['x at 9 pm', plain('x', {day: '2027-01-05', startMinute: 1260})],
   ['x 15:00', plain('x', {day: '2027-01-05', startMinute: 900})],
   ['x 3:45pm', plain('x', {day: '2027-01-05', startMinute: 945})],
@@ -139,7 +152,11 @@ const EXAMPLES: Row[] = [
   ['x remind at 9am', plain('x', {reminder: reminderAt('2027-01-06', 540)})],
   ['x remind at 3', plain('x', {reminder: reminderAt('2027-01-05', 900)})],
   ['x fri remind at 9am', plain('x', {day: '2027-01-08', reminder: reminderAt('2027-01-08', 540)})],
-  ['x today remind at 9am', plain('x', {day: '2027-01-05', reminder: reminderAt('2027-01-05', 540)})],
+  ['x today remind at 3pm', plain('x', {day: '2027-01-05', reminder: reminderAt('2027-01-05', 900)})],
+  // The reminder is on the task's day, wherever the task's time put it.
+  ['x 9am remind at 3pm', plain('x', {day: '2027-01-06', startMinute: 540, reminder: reminderAt('2027-01-06', 900)})],
+  ['x 9am remind at 8am', plain('x', {day: '2027-01-06', startMinute: 540, reminder: reminderAt('2027-01-06', 480)})],
+  ['x remind at 11:20', plain('x', {reminder: reminderAt('2027-01-06', 680)})],
   ['x every fri remind at 9am', plain('x', {day: '2027-01-08', reminder: reminderAt('2027-01-08', 540)}, weekdays(5))],
   ['Buy milk !', plain('Buy milk', {isImportant: true})],
   ['x #side PROJECT', plain('x', {listId: 'Side project'})],
@@ -193,6 +210,18 @@ const LEFT_ALONE = [
   'x 12:60',
   'x at 13pm',
   'x at 13 pm',
+  'x 13 pm',
+  'x 13 PM, y',
+  'x 15:00 pm',
+  'x 15:00pm',
+  'x at 15:00 pm',
+  'x remind at 15:00 pm',
+  '3 amazing books',
+  'x 3 pm-tools',
+  // Punctuation other than a comma is no part of a time, and half of one must not be read.
+  'x 7:30 pm.',
+  'x at 7:30 pm.',
+  'x remind at 7:00 pm.',
   'x 0am',
   'x at 24',
   'x 31 feb',
@@ -236,6 +265,8 @@ const LEFT_ALONE = [
   'sat nav',
 ];
 
+const PASSED = 'That reminder time has already passed.';
+
 const WITH_A_MESSAGE: Array<[string, Partial<QuickAddResult>]> = [
   ['x #foo', {title: 'x #foo', fields: {}, message: 'There is no list called "foo".'}],
   ['x #foo #bar', {title: 'x #foo #bar', message: 'There is no list called "foo".'}],
@@ -248,6 +279,12 @@ const WITH_A_MESSAGE: Array<[string, Partial<QuickAddResult>]> = [
       message: 'Add a start time to be reminded before it.',
     },
   ],
+  ...['x 3pm remind at 9am', 'x at 2 remind at 11am', 'x today remind at 9am', 'x today remind at 11:20'].map(
+    (text): [string, Partial<QuickAddResult>] => [text, {title: 'x', message: PASSED}],
+  ),
+  ['x every day remind at 9am', {title: 'x', rule: {kind: 'daily'}, fields: {day: '2027-01-05'}, message: PASSED}],
+  ['today remind at 9am', {title: '', message: 'Type a title for the task.'}],
+  ['x today remind at 9am #foo for 30m', {message: PASSED}],
   ['tomorrow 3pm', {title: '', message: 'Type a title for the task.'}],
   ['Friday 3pm', {title: '', message: 'Type a title for the task.'}],
   ['x #foo, y', {title: 'x #foo, y', message: 'There is no list called "foo".'}],
@@ -312,6 +349,13 @@ describe('quick add', () => {
       {field: 'day', text: 'tomorrow,', start: 2},
       {field: 'list', text: '#work,', start: 12},
     ]);
+  });
+
+  it('sets no reminder that has passed, and still shows the part', () => {
+    const result = parse('x 3pm remind at 9am');
+
+    expect(result.fields).toEqual({day: '2027-01-05', startMinute: 900});
+    expect(result.parts.map(part => part.text)).toEqual(['3pm', 'remind at 9am']);
   });
 
   it('takes a whole list of weekdays as one part, as typed', () => {

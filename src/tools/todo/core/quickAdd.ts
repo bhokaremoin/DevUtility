@@ -23,7 +23,7 @@ export function parseQuickAdd(
   {now, lists, plainText}: {now: Date; lists: TaskList[]; plainText: PlainText},
 ): QuickAddResult {
   const line = readLine(text, quickAddMatchers(toDay(now), lists), plainText);
-  const {fields, rule, problem} = schedule(line.recognized, now);
+  const {fields, rule, passedReminder, problem} = schedule(line.recognized, now);
   const isOnlyParts = line.title === '' && line.parts.length > 0;
   const unknownList = line.unknownList === null ? null : `There is no list called "${line.unknownList}".`;
 
@@ -32,22 +32,22 @@ export function parseQuickAdd(
     fields,
     rule,
     parts: line.parts,
-    message: isOnlyParts ? 'Type a title for the task.' : unknownList ?? problem,
+    message: isOnlyParts ? 'Type a title for the task.' : passedReminder ?? unknownList ?? problem,
   };
 }
 
 function schedule(recognized: Recognized, now: Date) {
   const {day, time, duration, repeat, reminder, list, important} = recognized;
   const today = toDay(now);
-  /** The day a time means when the line names none. */
-  const dayFor = (minute: number | undefined) =>
-    minute !== undefined && minute < minuteOfDay(now) ? addDays(today, 1) : today;
+  const nowMinute = minuteOfDay(now);
+  const tomorrow = addDays(today, 1);
 
-  const firstDay = day ?? dayFor(time ?? (reminder?.kind === 'at' ? reminder.minute : undefined));
+  const firstDay = day ?? (time !== undefined && time < nowMinute ? tomorrow : today);
   const rule = repeat === undefined ? null : repeatRule(repeat, firstDay);
   const taskDay = rule ? firstOccurrenceDay(rule, firstDay) : day ?? (time === undefined ? undefined : firstDay);
 
   const fields: Partial<TaskFields> = {};
+  let passedReminder: string | null = null;
   let problem: string | null = null;
   if (taskDay !== undefined) {
     fields.day = taskDay;
@@ -63,8 +63,13 @@ function schedule(recognized: Recognized, now: Date) {
     }
   }
   if (reminder?.kind === 'at') {
-    const reminderDay = day !== undefined || rule ? taskDay! : dayFor(reminder.minute);
-    fields.reminder = {kind: 'at', day: reminderDay, minute: reminder.minute};
+    // It rings on the task's day. A line that says nothing else about when means the next such time.
+    const reminderDay = taskDay ?? (reminder.minute <= nowMinute ? tomorrow : today);
+    if (reminderDay === today && reminder.minute <= nowMinute) {
+      passedReminder = 'That reminder time has already passed.';
+    } else {
+      fields.reminder = {kind: 'at', day: reminderDay, minute: reminder.minute};
+    }
   } else if (reminder !== undefined) {
     if (time === undefined) {
       problem ??= 'Add a start time to be reminded before it.';
@@ -78,7 +83,7 @@ function schedule(recognized: Recognized, now: Date) {
   if (important) {
     fields.isImportant = true;
   }
-  return {fields, rule, problem};
+  return {fields, rule, passedReminder, problem};
 }
 
 function repeatRule(repeat: NonNullable<Recognized['repeat']>, firstDay: string): RepeatRule {

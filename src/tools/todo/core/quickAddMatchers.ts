@@ -29,8 +29,10 @@ const BETWEEN_WEEKDAYS = '(?:\\s*,\\s*(?:and\\s+|&\\s*)?|\\s*&\\s*|\\s+and\\s+|\
 const MONTH =
   '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** Keeps a time from being read without the am or pm behind it, as in `7:30 pm.`, which is no whole word. */
+const NO_AM_PM_LEFT = '(?!\\s*[ap]m(?![\\w-]))';
 /** Hour, minutes and am or pm, in the three groups `readMinute` takes. */
-const CLOCK_AFTER_AT = '(\\d{1,2})(?::(\\d{2}))?(?:\\s*(am|pm))?';
+const CLOCK_AFTER_AT = `(\\d{1,2})(?::(\\d{2}))?(?:\\s*(am|pm)|${NO_AM_PM_LEFT})`;
 /** Hours and minutes in three groups, or minutes alone in the third. */
 const LENGTH = '(?:(\\d{1,3})h(?:\\s*(\\d{1,3})m)?|(\\d{1,4})m)';
 
@@ -113,7 +115,9 @@ export function quickAddMatchers(today: string, lists: TaskList[]): Matcher[] {
     },
     {
       field: 'time',
-      pattern: wholeWords(`at\\s+${CLOCK_AFTER_AT}|(\\d{1,2})(?::(\\d{2}))?(am|pm)|(\\d{1,2}):(\\d{2})`),
+      pattern: wholeWords(
+        `at\\s+${CLOCK_AFTER_AT}|(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)|(\\d{1,2}):(\\d{2})${NO_AM_PM_LEFT}`,
+      ),
       read: match => {
         const [hour, minutes, meridiem] = match[1]
           ? match.slice(1, 4)
