@@ -63,6 +63,21 @@ const EXAMPLES: Row[] = [
   ['x 5 jan', plain('x', {day: '2027-01-05'})],
   ['x 4 jan', plain('x', {day: '2028-01-04'})],
   ['x 29 feb', plain('x', {day: '2028-02-29'})],
+  ['x 5 January', plain('x', {day: '2027-01-05'})],
+  ['x 5 january plan', plain('x plan', {day: '2027-01-05'})],
+  ['x 3 FEBRUARY', plain('x', {day: '2027-02-03'})],
+  ['x 3 march', plain('x', {day: '2027-03-03'})],
+  ['x 3 april', plain('x', {day: '2027-04-03'})],
+  ['x 3 may', plain('x', {day: '2027-05-03'})],
+  ['x 3 june', plain('x', {day: '2027-06-03'})],
+  ['x 3 july', plain('x', {day: '2027-07-03'})],
+  ['x 3 august', plain('x', {day: '2027-08-03'})],
+  ['x 3 sep', plain('x', {day: '2027-09-03'})],
+  ['x 3 Sept', plain('x', {day: '2027-09-03'})],
+  ['x 3 september', plain('x', {day: '2027-09-03'})],
+  ['x 3 october', plain('x', {day: '2027-10-03'})],
+  ['x 3 november', plain('x', {day: '2027-11-03'})],
+  ['x 3 december', plain('x', {day: '2027-12-03'})],
   ['x in 3 days', plain('x', {day: '2027-01-08'})],
   ['x in 1 day', plain('x', {day: '2027-01-06'})],
   ['x in 0 days', plain('x', {day: '2027-01-05'})],
@@ -73,6 +88,12 @@ const EXAMPLES: Row[] = [
   ['x at 9 pm', plain('x', {day: '2027-01-05', startMinute: 1260})],
   ['x 15:00', plain('x', {day: '2027-01-05', startMinute: 900})],
   ['x 3:45pm', plain('x', {day: '2027-01-05', startMinute: 945})],
+  ['x 3:00', plain('x', {day: '2027-01-05', startMinute: 900})],
+  ['x 03:00', plain('x', {day: '2027-01-06', startMinute: 180})],
+  ['x at 03:00', plain('x', {day: '2027-01-06', startMinute: 180})],
+  ['x at 06', plain('x', {day: '2027-01-06', startMinute: 360})],
+  ['x 03:00pm', plain('x', {day: '2027-01-05', startMinute: 900})],
+  ['x remind at 06:00', plain('x', {reminder: reminderAt('2027-01-06', 360)})],
   ['x 11:20', plain('x', {day: '2027-01-05', startMinute: 680})],
   ['x 12am', plain('x', {day: '2027-01-06', startMinute: 0})],
   ['x 12pm', plain('x', {day: '2027-01-05', startMinute: 720})],
@@ -124,6 +145,29 @@ const EXAMPLES: Row[] = [
   ],
   ['Friday send the report', plain('send the report', {day: '2027-01-08'})],
   ['next monday standup', plain('standup', {day: '2027-01-11'})],
+  // A time in the line makes a leading weekday a day, however little else there is.
+  ['Friday 3pm gym', plain('gym', {day: '2027-01-08', startMinute: 900})],
+  ['Sunday Times 3pm', plain('Times', {day: '2027-01-10', startMinute: 900})],
+  ['Friday, 3pm gym', plain('gym', {day: '2027-01-08', startMinute: 900})],
+  ['Call bank tomorrow, 3pm, #work', plain('Call bank', {day: '2027-01-06', startMinute: 900, listId: 'Work'})],
+  [
+    'x for 30m, at 4, remind 5m before, !,',
+    plain('x', {
+      day: '2027-01-05',
+      startMinute: 960,
+      durationMinutes: 30,
+      reminder: beforeStart(5),
+      isImportant: true,
+    }),
+  ],
+  ['x every day, #work', plain('x', {day: '2027-01-05', listId: 'Work'}, {kind: 'daily'})],
+  [
+    'x every month, remind at 3,',
+    plain('x', {day: '2027-01-05', reminder: reminderAt('2027-01-05', 900)}, {kind: 'monthly', dayOfMonth: 5}),
+  ],
+  ['x every mon wed, 5 jan,', plain('x', {day: '2027-01-06'}, weekdays(1, 3))],
+  ['x today, tomorrow,', plain('x tomorrow,', {day: '2027-01-05'})],
+  ['Call mom, tomorrow', plain('Call mom,', {day: '2027-01-06'})],
   // With one other word the weekday is part of a name, so the date after it is the first one.
   ['Sunday tomorrow', plain('Sunday', {day: '2027-01-06'})],
   // The first of a kind counts, and a later one is not read as anything else either.
@@ -143,7 +187,14 @@ const LEFT_ALONE = [
   'x at 24',
   'x 31 feb',
   'x 0 jan',
-  'x 5 january plan',
+  'x 5 janitors',
+  'x 5 marchers',
+  'x 5 septem',
+  'x tomorrow.',
+  'x tomorrow;',
+  'x tomorrow,,',
+  'x tomorrow,3pm',
+  'x ,tomorrow',
   'x in 9999999 days',
   'x for 0m',
   'x for 0h 0m',
@@ -171,6 +222,7 @@ const LEFT_ALONE = [
   'issue#work',
   'Sunday Times',
   'Friday',
+  'Friday,',
   'sat nav',
 ];
 
@@ -187,6 +239,8 @@ const WITH_A_MESSAGE: Array<[string, Partial<QuickAddResult>]> = [
     },
   ],
   ['tomorrow 3pm', {title: '', message: 'Type a title for the task.'}],
+  ['Friday 3pm', {title: '', message: 'Type a title for the task.'}],
+  ['x #foo, y', {title: 'x #foo, y', message: 'There is no list called "foo".'}],
   ['!', {title: '', message: 'Type a title for the task.'}],
   ['for 30m', {title: '', message: 'Type a title for the task.'}],
 ];
@@ -243,6 +297,13 @@ describe('quick add', () => {
     expect(parse('x tomorrow').parts).toEqual([{field: 'day', text: 'tomorrow', start: 2}]);
   });
 
+  it('counts a comma after a part as that part', () => {
+    expect(parse('x tomorrow, #work,').parts).toEqual([
+      {field: 'day', text: 'tomorrow,', start: 2},
+      {field: 'list', text: '#work,', start: 12},
+    ]);
+  });
+
   it('shows a part it cannot use, so that it can be made plain again', () => {
     expect(parse('x for 30m').parts).toEqual([{field: 'duration', text: 'for 30m', start: 2}]);
     expect(parse('x remind 10m before').parts).toEqual([{field: 'reminder', text: 'remind 10m before', start: 2}]);
@@ -269,6 +330,11 @@ describe('quick add', () => {
 
       expect(understood(result)).toEqual(plain('x tomorrow', {day: '2027-01-05', startMinute: 900}));
       expect(result.parts).toEqual([{field: 'time', text: '3pm', start: 11}]);
+    });
+
+    it('stays plain when a comma is typed after it', () => {
+      expect(parse('x tomorrow, y', [{text: 'tomorrow', start: 2}]).title).toBe('x tomorrow, y');
+      expect(parse('x tomorrow, y', [{text: 'tomorrow,', start: 2}]).title).toBe('x tomorrow, y');
     });
 
     it('takes the next one of its kind instead', () => {

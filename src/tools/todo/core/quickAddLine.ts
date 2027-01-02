@@ -28,7 +28,7 @@ export function readLine(text: string, matchers: Matcher[], plainText: PlainText
     // Text that has grown or moved since it was made plain is no longer that part.
     .filter(plain => {
       const end = plain.start + plain.text.length;
-      return text.slice(plain.start, end) === plain.text && /^(\s|$)/.test(text.slice(end));
+      return text.slice(plain.start, end) === plain.text && /^,?(\s|$)/.test(text.slice(end));
     })
     .map(plain => ({start: plain.start, end: plain.start + plain.text.length}));
   const recognized: Recognized = {};
@@ -52,15 +52,15 @@ export function readLine(text: string, matchers: Matcher[], plainText: PlainText
   parts.sort((first, second) => first.start - second.start);
   const title = textAround(text, parts);
 
-  // `Sunday Times` is a name, `Friday send the report` is a plan.
+  // `Sunday Times` is a name, `Friday send the report` and `Friday 3pm gym` are plans.
   const leadingWeekday = parts.find(
     part => part.field === 'day' && isBareWeekday(part.text) && text.slice(0, part.start).trim() === '',
   );
-  if (leadingWeekday && title.split(/\s+/).filter(Boolean).length < 2) {
+  if (leadingWeekday && recognized.time === undefined && title.split(/\s+/).filter(Boolean).length < 2) {
     return readLine(text, matchers, [...plainText, leadingWeekday]);
   }
 
-  const unknownList = [...text.matchAll(wholeWords('#(\\S+)'))].find(match => !overlapsAny(rangeOf(match), taken));
+  const unknownList = [...text.matchAll(wholeWords('#(\\S+?)'))].find(match => !overlapsAny(rangeOf(match), taken));
   return {title, recognized, parts, unknownList: unknownList?.[1] ?? null};
 }
 

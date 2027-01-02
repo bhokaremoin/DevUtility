@@ -23,16 +23,22 @@ export interface Matcher {
 
 const WEEKDAY =
   '(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)';
+/** In calendar order, each known by its first three letters. */
+const MONTH =
+  '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 /** Hour, minutes and am or pm, in the three groups `readMinute` takes. */
 const CLOCK_AFTER_AT = '(\\d{1,2})(?::(\\d{2}))?(?:\\s*(am|pm))?';
 /** Hours and minutes in three groups, or minutes alone in the third. */
 const LENGTH = '(?:(\\d{1,3})h(?:\\s*(\\d{1,3})m)?|(\\d{1,4})m)';
 
-/** Parts are whole words: nothing is found inside `Mondays` or `email@3pm.com`. */
-export const wholeWords = (source: string) => new RegExp(`(?<=^|\\s)(?:${source})(?=\\s|$)`, 'gi');
+/**
+ * Parts are whole words: nothing is found inside `Mondays` or `email@3pm.com`. A comma right after
+ * one belongs to it.
+ */
+export const wholeWords = (source: string) => new RegExp(`(?<=^|\\s)(?:${source}),?(?=\\s|$)`, 'gi');
 
-export const isBareWeekday = (text: string) => new RegExp(`^${WEEKDAY}$`, 'i').test(text);
+export const isBareWeekday = (text: string) => new RegExp(`^${WEEKDAY},?$`, 'i').test(text);
 
 /** In the order they are tried: a part can hold what a later matcher would also take, as `remind at 9` does. */
 export function quickAddMatchers(today: string, lists: TaskList[]): Matcher[] {
@@ -58,9 +64,9 @@ export function quickAddMatchers(today: string, lists: TaskList[]): Matcher[] {
     },
     {
       field: 'repeat',
-      pattern: wholeWords(`every\\s+(?:day|month|${WEEKDAY}(?:\\s+${WEEKDAY}(?!\\S))*)`),
-      read: ([phrase]) => {
-        const words = phrase.toLowerCase().split(/\s+/).slice(1);
+      pattern: wholeWords(`every\\s+(day|month|${WEEKDAY}(?:\\s+${WEEKDAY}(?=,?(?:\\s|$)))*)`),
+      read: ([, interval]) => {
+        const words = interval.toLowerCase().split(/\s+/);
         if (words[0] === 'day') {
           return {repeat: 'daily'};
         }
@@ -80,7 +86,7 @@ export function quickAddMatchers(today: string, lists: TaskList[]): Matcher[] {
     {
       field: 'day',
       pattern: wholeWords(
-        `(today|tomorrow)|(next\\s+)?(${WEEKDAY})|(\\d{1,2})\\s+(${MONTHS.join('|')})|in\\s+(\\d{1,4})\\s+days?`,
+        `(today|tomorrow)|(next\\s+)?(${WEEKDAY})|(\\d{1,2})\\s+(${MONTH})|in\\s+(\\d{1,4})\\s+days?`,
       ),
       read: ([, relativeDay, next, weekday, dayOfMonth, month, daysAhead]) => {
         if (relativeDay) {
@@ -94,7 +100,7 @@ export function quickAddMatchers(today: string, lists: TaskList[]): Matcher[] {
           };
         }
         if (month) {
-          const day = comingDate(today, MONTHS.indexOf(month.toLowerCase()) + 1, Number(dayOfMonth));
+          const day = comingDate(today, MONTHS.indexOf(month.slice(0, 3).toLowerCase()) + 1, Number(dayOfMonth));
           return day === null ? null : {day};
         }
         return {day: addDays(today, Number(daysAhead))};
@@ -141,7 +147,7 @@ function listMatchers(lists: TaskList[]): Matcher[] {
 
 const toMinutes = (hours = '0', minutes = '0') => Number(hours) * 60 + Number(minutes);
 
-/** Without am or pm, the hours 1 to 6 are the afternoon's. */
+/** Without am or pm, the hours 1 to 6 are the afternoon's. A leading zero, as in `03:00`, means the 24-hour clock. */
 function readMinute(hourText: string, minutesText = '0', meridiem?: string): number | null {
   const hour = Number(hourText);
   const minutes = Number(minutesText);
@@ -152,7 +158,8 @@ function readMinute(hourText: string, minutesText = '0', meridiem?: string): num
   if (meridiem) {
     return ((hour % 12) + (meridiem.toLowerCase() === 'pm' ? 12 : 0)) * 60 + minutes;
   }
-  return (hour >= 1 && hour <= 6 ? hour + 12 : hour) * 60 + minutes;
+  const isAfternoon = !hourText.startsWith('0') && hour >= 1 && hour <= 6;
+  return (isAfternoon ? hour + 12 : hour) * 60 + minutes;
 }
 
 const weekdayNumber = (word: string) =>
