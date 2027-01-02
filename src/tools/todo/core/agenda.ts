@@ -21,24 +21,27 @@ interface Agenda {
 }
 
 export function buildAgenda({tasks, overdue, undated, day, today, listFilter}: AgendaInput): Agenda {
-  const section = (candidates: Task[], belongs: (task: Task) => boolean) =>
-    candidates
-      .filter(task => (listFilter === null || task.listId === listFilter) && belongs(task))
-      .sort(compareInAgenda);
+  const section = (candidates: Task[], belongs: (task: Task) => boolean, compare = compareWithinDay) =>
+    candidates.filter(task => (listFilter === null || task.listId === listFilter) && belongs(task)).sort(compare);
 
   // A finished task without a day stays in sight for the rest of the day it was done on.
   const isStillUndated = (task: Task) =>
     task.status === 'open' || (task.status === 'done' && toDay(new Date(task.doneAt!)) === today);
 
   return {
-    overdue: day === today ? section(overdue, task => task.status === 'open') : [],
+    overdue: day === today ? section(overdue, task => task.status === 'open', compareOverdue) : [],
     planned: section(tasks, task => task.day === day && (task.status === 'open' || task.status === 'done')),
     undated: section(undated, isStillUndated),
   };
 }
 
+/** The oldest day on top. */
+function compareOverdue(one: Task, other: Task): number {
+  return one.day!.localeCompare(other.day!) || compareWithinDay(one, other);
+}
+
 /** Open before done, important first, then those without a time, then by start. */
-function compareInAgenda(one: Task, other: Task): number {
+function compareWithinDay(one: Task, other: Task): number {
   return (
     Number(one.status === 'done') - Number(other.status === 'done') ||
     Number(other.isImportant) - Number(one.isImportant) ||

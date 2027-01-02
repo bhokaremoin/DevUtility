@@ -60,6 +60,17 @@ describe('todo agenda', () => {
     expect(ids(agenda({overdue: [...overdue].reverse()}).overdue)).toEqual(ids(overdue));
   });
 
+  it('lists the overdue tasks oldest day first, whatever their order within a day', () => {
+    const overdue = [
+      task('older untimed', {day: '2027-01-02'}),
+      task('older timed', {day: '2027-01-02', startMinute: 900}),
+      task('newer starred', {day: YESTERDAY, isImportant: true}),
+      task('newer untimed', {day: YESTERDAY, createdAt: '2026-12-01T10:00:00.000Z'}),
+    ];
+
+    expect(ids(agenda({overdue: [...overdue].reverse()}).overdue)).toEqual(ids(overdue));
+  });
+
   it('orders the undated tasks the same way', () => {
     const undated = inOrder({day: null});
 
